@@ -6,10 +6,17 @@ import { childBuilds, type SavedBuild } from "@/features/collection/queries";
 import { earnedCertificates, type EarnedCertificate } from "@/features/certificates/queries";
 import type { CampOffer } from "@/features/camp/offer";
 import { parentCampOffer } from "@/features/camp/parent-offer";
-import { coursePath, type PathLesson } from "./model";
+import { COURSE_2_SLUG } from "@/features/lessons/content";
+import { coursePath, nextCourseOffer, type NextCourse, type PathLesson } from "./model";
 
 /** Lobby čte jediný kurz, dokud je jediný (návrh §5.2). */
 const LOBBY_COURSE = "iot";
+
+/**
+ * Kurz, na který lobby ukáže, až je ten její hotový. Nepublikovaný kurz
+ * `getCourseOutline` nevrátí, takže odkaz se do zveřejnění neukáže.
+ */
+const NEXT_COURSE = COURSE_2_SLUG;
 
 export interface LobbyStats {
   lessons: number;
@@ -26,6 +33,8 @@ export interface LobbyData {
   certificate: EarnedCertificate | null;
   camp: CampOffer;
   stats: LobbyStats;
+  /** Navazující kurz po dokončení tohohle; jinak null. */
+  nextCourse: NextCourse | null;
 }
 
 /**
@@ -42,7 +51,7 @@ export interface LobbyData {
 export async function getLobbyData(child: ChildSummary, parentId: string): Promise<LobbyData> {
   const supabase = await createClient();
 
-  const [outline, progress, builds, certificates, camp] = await Promise.all([
+  const [outline, progress, builds, certificates, camp, nextOutline] = await Promise.all([
     getCourseOutline(LOBBY_COURSE),
     supabase
       .from("progress")
@@ -61,6 +70,11 @@ export async function getLobbyData(child: ChildSummary, parentId: string): Promi
       console.error("[lobby] nabídka tábora se nenačetla", error);
       return null;
     }),
+    /* Doplněk: bez něj lobby jen neukáže odkaz na další kurz. */
+    getCourseOutline(NEXT_COURSE).catch((error: unknown) => {
+      console.error("[lobby] navazující kurz se nenačetl", error);
+      return null;
+    }),
   ]);
 
   /* Bez postupu by hero lhal („Postavíme první obvod?" dítěti, které má
@@ -71,6 +85,21 @@ export async function getLobbyData(child: ChildSummary, parentId: string): Promi
   const doneIds = new Set((progress.data ?? []).map((p) => p.lesson_id));
   const completed = new Set(published.filter((l) => doneIds.has(l.id)).map((l) => l.slug));
   const path = coursePath(published, completed);
+
+  const nextPublished = (nextOutline?.lessons ?? []).filter((l) => l.isPublished);
+  const nextCourse = nextCourseOffer(
+    path,
+    nextOutline
+      ? {
+          slug: nextOutline.slug,
+          title: nextOutline.title,
+          path: coursePath(
+            nextPublished,
+            new Set(nextPublished.filter((l) => doneIds.has(l.id)).map((l) => l.slug)),
+          ),
+        }
+      : null,
+  );
 
   return {
     course: { slug: outline?.slug ?? LOBBY_COURSE, title: outline?.title ?? "Kurz" },
@@ -83,5 +112,6 @@ export async function getLobbyData(child: ChildSummary, parentId: string): Promi
       builds: completed.size,
       certificates: certificates.length,
     },
+    nextCourse,
   };
 }

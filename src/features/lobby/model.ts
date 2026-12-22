@@ -112,3 +112,30 @@ export function lobbyBuilds(
   }
   return tiles.slice(-limit);
 }
+
+/** Navazující kurz, na který lobby ukáže po dokončení toho svého. */
+export interface NextCourse {
+  slug: string;
+  title: string;
+  /** První nedokončená lekce navazujícího kurzu. */
+  lesson: PathLesson;
+  /** Dítě už v navazujícím kurzu něco dokončilo. */
+  started: boolean;
+}
+
+/**
+ * Nabídka navazujícího kurzu: jen když je hotový ten v lobby a v dalším
+ * zbývá aspoň jedna publikovaná lekce. `next` je null, dokud navazující
+ * kurz není publikovaný – odkaz se tak objeví sám, až ho Lukáš zveřejní.
+ */
+export function nextCourseOffer(
+  path: PathLesson[],
+  next: { slug: string; title: string; path: PathLesson[] } | null,
+): NextCourse | null {
+  if (!next || !isCourseDone(path.map((l) => l.slug), new Set(path.filter((l) => l.done).map((l) => l.slug)))) {
+    return null;
+  }
+  const lesson = next.path.find((l) => !l.done);
+  if (!lesson) return null;
+  return { slug: next.slug, title: next.title, lesson, started: next.path.some((l) => l.done) };
+}
