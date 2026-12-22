@@ -44,7 +44,7 @@ export default async function AccountUnsubscribePage({
           <>
             <p className="mb-6 text-ink-500">
               Kliknutím na tlačítko přestaneme posílat tipy z{NBSP}učebny, novinky o{NBSP}nových
-              lekcích a{NBSP}nabídky táborů Weeks. Účet i{NBSP}postup dítěte zůstávají
+              lekcích a{NBSP}nabídky táborů Weeks. Účet i{NBSP}postup v{NBSP}učebně zůstávají
               a{NBSP}souhlas můžete kdykoli znovu udělit v{NBSP}sekci Účet → Souhlasy.
             </p>
             <UnsubscribeButton token={token} action={unsubscribeAccountAction} />
