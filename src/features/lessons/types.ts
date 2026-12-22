@@ -233,6 +233,16 @@ export function buzzerSounded(frames: SimulationFrame[]): boolean {
   return frames.some((f) => f.buzzers.some((b) => b.frequency > 0));
 }
 
+/**
+ * Nejvyšší frekvence bzučáku během běhu (Hz), 0 když mlčel.
+ *
+ * Theremin se ptá „jak vysoko hraje“: knoflík dole má dát hluboký tón,
+ * nahoře vysoký. Vstup se během jednoho běhu nemění, takže tón je stálý.
+ */
+export function buzzerMaxFrequency(frames: SimulationFrame[]): number {
+  return Math.max(0, ...frames.flatMap((f) => f.buzzers.map((b) => b.frequency)));
+}
+
 /** Objevilo se v sériovém monitoru něco? */
 export function serialHasOutput(frames: SimulationFrame[]): boolean {
   return frames.some((f) => f.serial.join("").trim().length > 0);

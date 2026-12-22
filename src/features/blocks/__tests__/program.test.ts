@@ -18,6 +18,7 @@ import {
   pinMode,
   program,
   repeat,
+  toneValue,
   wait,
   type WorkspaceState,
 } from "../program";
@@ -121,6 +122,33 @@ describe("přepočet rozsahu (map)", () => {
     );
     const block = palette.find((b) => b.type === "map_range");
     expect(block?.fields).toEqual({ FROM_LOW: 0, FROM_HIGH: 1023, TO_LOW: 0, TO_HIGH: 255 });
+    expect(block?.inputs).toBeUndefined();
+  });
+});
+
+describe("tón s výškou z okénka", () => {
+  it("se přeloží na tone() s vloženou hodnotou", () => {
+    const { code } = blocksToArduino(
+      program({ loop: [toneValue(8, mapRange(analogRead("A0"), 0, 1023, 200, 2000)), wait(50)] }),
+    );
+    expect(code).toContain("tone(8, map(analogRead(A0), 0, 1023, 200, 2000));");
+    expect(compile(code).ok).toBe(true);
+  });
+
+  it("prázdné okénko zahraje 440 Hz, ne chybu překladu", () => {
+    const { code } = blocksToArduino(
+      program({ loop: [{ type: "tone_value", fields: { PIN: 8 } }] }),
+    );
+    expect(code).toContain("tone(8, 440);");
+    expect(compile(code).ok).toBe(true);
+  });
+
+  it("v paletě je s pinem, ale bez vložené výšky", () => {
+    const palette = paletteFor(
+      program({ loop: [toneValue(8, mapRange(analogRead("A0"), 0, 1023, 200, 2000))] }),
+    );
+    const block = palette.find((b) => b.type === "tone_value");
+    expect(block?.fields).toEqual({ PIN: 8 });
     expect(block?.inputs).toBeUndefined();
   });
 });

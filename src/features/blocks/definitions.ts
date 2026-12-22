@@ -99,6 +99,16 @@ export const BLOCK_DEFINITIONS = [
     tooltip: "Čím větší číslo, tím vyšší tón. 440 Hz je komorní A.",
   },
   {
+    type: "tone_value",
+    message0: "tón na pinu %1 s výškou %2 Hz",
+    args0: [PIN, { type: "input_value", name: "HZ", check: "Number" }],
+    inputsInline: true,
+    previousStatement: null,
+    nextStatement: null,
+    colour: C.time,
+    tooltip: "Výška tónu z okénka. Vlož do něj třeba přepočet knoflíku – tón se pak mění s otočením.",
+  },
+  {
     type: "tone_stop",
     message0: "ztiš pin %1",
     args0: [PIN],

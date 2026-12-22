@@ -25,7 +25,7 @@ insert into public.courses (slug, title, summary, order_index, is_published)
 values (
   'iot-2',
   'Elektronika a IoT 2',
-  'Pokračování pro ty, kdo postavili noční světlo. Otočný knoflík, který řídí jas, a další zařízení, která poslouchají senzory.',
+  'Pokračování pro ty, kdo postavili noční světlo. Stmívač, ukazatel hladiny, theremin, alarm a chytrá lampička: pět lekcí, ve kterých senzory řídí jas, světla i zvuk. Dohromady asi dvě hodiny.',
   20,
   false
 )
@@ -42,7 +42,11 @@ select
   c.id, v.slug, v.title, v.summary, v.order_index, v.legacy_task_id, v.minutes, true
 from public.courses c
 cross join (values
-  ('stmivac', 'Stmívač', 'Naučíš se přepočítat číslo z jednoho rozsahu do jiného – z otočení knoflíku uděláš jas LED.', 1, 'beginner-potentiometer', 25)
+  ('stmivac', 'Stmívač', 'Naučíš se přepočítat číslo z jednoho rozsahu do jiného – z otočení knoflíku uděláš jas LED.', 1, 'beginner-potentiometer', 25),
+  ('ukazatel-hladiny', 'Ukazatel hladiny', 'Naučíš se rozhodovat podle víc hranic naráz – každá LED má svou.', 2, 'advanced-distance-bar', 25),
+  ('theremin', 'Knoflíkový theremin', 'Zjistíš, že číslo ze senzoru může řídit cokoli – třeba výšku tónu.', 3, 'expert-arduino-piano', 20),
+  ('alarm', 'Alarm na krabičku', 'Naučíš se, že podmínka může spustit celou posloupnost kroků s časováním.', 4, 'advanced-door-alarm', 25),
+  ('chytra-lampicka', 'Chytrá lampička', 'Postavíš lampičku, která se rozsvítí ve tmě a jejíž jas si nastavíš knoflíkem.', 5, 'beginner-and-or', 30)
 ) as v(slug, title, summary, order_index, legacy_task_id, minutes)
 where c.slug = 'iot-2'
 on conflict (course_id, slug) do update

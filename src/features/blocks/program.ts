@@ -43,6 +43,7 @@ export const BLOCK_TYPES = [
   "delay_ms",
   "analog_write",
   "tone_play",
+  "tone_value",
   "tone_stop",
   "serial_begin",
   "serial_println",
@@ -119,6 +120,18 @@ export const analogWrite = (pin: number, value: Value): Statement => ({
 export const tone = (pin: number, hz: number): Statement => ({
   type: "tone_play",
   fields: { PIN: pin, HZ: hz },
+});
+
+/**
+ * Tón, jehož výška přijde z okénka – třeba z přepočtu knoflíku.
+ *
+ * `tone_play` má výšku jako pevné číslo v poli. Theremin potřebuje výšku,
+ * která se mění s knoflíkem, a pole hodnotu z jiného bloku nepřijme.
+ */
+export const toneValue = (pin: number, hz: Value): Statement => ({
+  type: "tone_value",
+  fields: { PIN: pin },
+  inputs: { HZ: { block: hz } },
 });
 
 export const noTone = (pin: number): Statement => ({ type: "tone_stop", fields: { PIN: pin } });
@@ -296,6 +309,13 @@ function statements(first: BlockState | undefined, depth: number, loops: string[
         break;
       case "tone_play":
         lines.push(`${pad}tone(${pinField(block)}, ${numField(block, "HZ", 440)});`);
+        break;
+      case "tone_value":
+        /* Prázdné okénko by byl tón 0 Hz, tedy ticho. Výchozí 440 Hz je
+           menší překvapení než bzučák, který mlčí bez důvodu. */
+        lines.push(
+          `${pad}tone(${pinField(block)}, ${inputBlock(block, "HZ") ? value(inputBlock(block, "HZ"), loops) : "440"});`,
+        );
         break;
       case "tone_stop":
         lines.push(`${pad}noTone(${pinField(block)});`);

@@ -7,6 +7,10 @@ import { lesson5 } from "./05-plynuly-jas";
 import { lesson6 } from "./06-zvuk";
 import { lesson7 } from "./07-nocni-svetlo";
 import { stmivac } from "./kurz-2/01-stmivac";
+import { ukazatelHladiny } from "./kurz-2/02-ukazatel-hladiny";
+import { theremin } from "./kurz-2/03-theremin";
+import { alarm } from "./kurz-2/04-alarm";
+import { chytraLampicka } from "./kurz-2/05-chytra-lampicka";
 
 /**
  * Kurz 1 — Elektronika a IoT.
@@ -48,12 +52,23 @@ export const COURSE_LESSONS: Lesson[] = [
  *
  * Každá lekce staví na jedné nové myšlence, jako v kurzu 1:
  *
- *   1. přepočet   – číslo ze vstupu se stane hodnotou výstupu (map)
+ *   1. přepočet     – číslo ze vstupu se stane hodnotou výstupu (map)
+ *   2. víc hranic   – tři nezávislé otázky, sloupec ze tří LED
+ *   3. parametr     – hodnota senzoru řídí výšku tónu
+ *   4. posloupnost  – podmínka spouští blikání a pípání s časováním
+ *   5. projekt      – dva vstupy naráz, napájení přes lištu +
  *
- * Další lekce jsou v plánu; přibývají sem až s hotovým obsahem a testy.
+ * Chytrá lampička je finále ze stejného důvodu jako noční světlo v kurzu 1:
+ * jde předvést. Její název nese certifikát kurzu (`CERTIFICATES`).
  */
 export const COURSE_2_SLUG = "iot-2";
-export const COURSE_2_LESSONS: Lesson[] = [stmivac];
+export const COURSE_2_LESSONS: Lesson[] = [
+  stmivac,
+  ukazatelHladiny,
+  theremin,
+  alarm,
+  chytraLampicka,
+];
 
 /** Obsah všech kurzů podle slugu kurzu v databázi. */
 export const COURSES: Readonly<Record<string, Lesson[]>> = {
@@ -79,4 +94,17 @@ export function lessonByOrder(order: number): Lesson | null {
   return COURSE_LESSONS.find((l) => l.order === order) ?? null;
 }
 
-export { lesson1, lesson2, lesson3, lesson4, lesson5, lesson6, lesson7, stmivac };
+export {
+  lesson1,
+  lesson2,
+  lesson3,
+  lesson4,
+  lesson5,
+  lesson6,
+  lesson7,
+  stmivac,
+  ukazatelHladiny,
+  theremin,
+  alarm,
+  chytraLampicka,
+};
