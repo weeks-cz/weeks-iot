@@ -11,8 +11,12 @@ import { createHmac, timingSafeEqual } from "node:crypto";
  * Token je vázaný na účel: `open` (odkaz do lekce, může se přeposlat dál)
  * a `unsub` (odhlášení) mají každý jiný podpis. Uniklý odkaz do lekce tak
  * nejde použít k odhlášení a naopak.
+ *
+ * `account-unsub` podepisuje id rodiče pro odhlášení z obchodních sdělení
+ * účtu (`features/email-unsubscribe`). Sdílí secret, ale ne podpis: token
+ * žádosti o odkaz neodhlásí účet a naopak.
  */
-export type TokenPurpose = "open" | "unsub";
+export type TokenPurpose = "open" | "unsub" | "account-unsub";
 
 function mac(id: string, secret: string, purpose: TokenPurpose): Buffer {
   return createHmac("sha256", secret).update(`${purpose}:${id}`).digest();

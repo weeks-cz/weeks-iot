@@ -11,9 +11,18 @@ const EMPTY: ActionState = {};
 /**
  * Odhlášení je akce, ne odkaz: GET stránka nic nemění (e-mailové klienty
  * a skenery odkazy předem otevírají), změnu provede až tlačítko.
+ *
+ * `action` je server action, která token ověří a odhlásí. Výchozí je
+ * odkaz na počítač; odhlášení účtu (`/odhlasit/ucet/`) předá svou.
  */
-export function UnsubscribeButton({ token }: { token: string }) {
-  const [state, submit, pending] = useActionState(unsubscribeDeviceLink, EMPTY);
+export function UnsubscribeButton({
+  token,
+  action = unsubscribeDeviceLink,
+}: {
+  token: string;
+  action?: (prev: ActionState, formData: FormData) => Promise<ActionState>;
+}) {
+  const [state, submit, pending] = useActionState(action, EMPTY);
 
   /* Token drží skryté pole formuláře; z adresního řádku (historie, odkazující
      stránka při kliku ven) ho po vykreslení odstraníme. */
