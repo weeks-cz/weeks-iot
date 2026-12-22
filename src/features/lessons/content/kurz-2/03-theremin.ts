@@ -44,11 +44,12 @@ export const theremin: Lesson = {
   ],
 
   concept: {
-    title: "Výška tónu z proměnné",
+    title: "Výška tónu z knoflíku",
     body:
-      "tone(bzucak, 440) hraje pořád stejně. Místo čísla ale můžeš napsat proměnnou: tone(bzucak, vyska). " +
-      "A vyska spočítáš z knoflíku přes map(), jako jas u stmívače – jen do jiného rozsahu, " +
-      "třeba 200 až 2000 Hz. Číslo ze senzoru tak může řídit cokoli, co bere číslo.",
+      "tone(8, 440) hraje pořád stejně. Místo pevného čísla ale můžeš dát hodnotu, kterou " +
+      "spočítáš z knoflíku přes map(), jako jas u stmívače – jen do jiného rozsahu, třeba " +
+      "200 až 2000 Hz: tone(8, map(analogRead(A0), 0, 1023, 200, 2000)). V blocích vložíš " +
+      "přepočet do okénka bloku tónu. Číslo ze senzoru tak může řídit cokoli, co bere číslo.",
   },
 
   palette: ["breadboard-half", "potentiometer", "piezo-buzzer"],
