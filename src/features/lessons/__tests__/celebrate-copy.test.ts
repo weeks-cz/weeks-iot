@@ -1,9 +1,9 @@
 import { describe, it, expect } from "vitest";
-import { COURSE_LESSONS, lesson4 } from "../content";
+import { ALL_LESSONS, COURSE_LESSONS, lesson4 } from "../content";
 import { waitingLine } from "@/features/lobby/copy";
 
 describe("texty oslavy", () => {
-  it.each(COURSE_LESSONS.map((l) => [l.slug, l] as const))("%s má dovětek a větu", (_s, l) => {
+  it.each(ALL_LESSONS.map((l) => [l.slug, l] as const))("%s má dovětek a větu", (_s, l) => {
     expect(l.celebrate.title.length).toBeGreaterThanOrEqual(2);
     expect(l.celebrate.title.length).toBeLessThanOrEqual(20);
     expect(l.celebrate.title).toMatch(/[.!]$/);

@@ -94,13 +94,12 @@ function conductivePairs(
     case "resistor-220":
       return [["a", "b"]];
 
-    case "potentiometer":
-      /* Běžec dělí dráhu na dvě části; proud teče oběma i celou dráhou. */
-      return [
-        ["terminal-a", "signal"],
-        ["signal", "terminal-b"],
-        ["terminal-a", "terminal-b"],
-      ];
+    /* Potenciometr tu schválně NENÍ, ze stejného důvodu jako fotorezistor:
+       jeho hodnota se čte přes analogRead (`sensorReading`), ne z napětí
+       v sítích. Jako vodič by spojil 5 V se zemí – síť napájení by se
+       tvářila jako zem a zem jako napájení, a obráceně zapojená LED mezi
+       lištami by se pak rozsvítila. Model zná jen „je tam napětí“, ne
+       úbytek na odporové dráze, takže vodivý potenciometr by lhal. */
 
     case "pushbutton":
       return isPressed
@@ -563,7 +562,10 @@ class ShortCircuitSignal extends Error {}
 /** Senzory, které dávají analogový signál: součástka → (signální pin, napájení, zem). */
 const SENSOR_PINS: Partial<Record<ComponentType, { signal: string; vcc: string; gnd: string }>> = {
   photoresistor: { signal: "aout", vcc: "vcc", gnd: "gnd" },
-  potentiometer: { signal: "signal", vcc: "terminal-a", gnd: "terminal-b" },
+  /* Podle popisků na kresbě (Wokwi): vlevo GND, uprostřed SIG, vpravo VCC.
+     Dřív tu bylo napájení na levé nožičce – kdo zapojil podle popisků,
+     četl trvale nulu. */
+  potentiometer: { signal: "signal", vcc: "terminal-b", gnd: "terminal-a" },
 };
 
 /**

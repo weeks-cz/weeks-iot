@@ -1,5 +1,5 @@
 import type { Lesson } from "@/features/lessons/types";
-import type { HeroState } from "./model";
+import type { HeroState, NextCourse } from "./model";
 
 /** Výchozí dovětky za názvem lekce v lobby: „Semafor čeká na dráty." */
 export const WAITING_DEFAULTS = {
@@ -62,4 +62,16 @@ export function heroCopy(state: HeroState, lesson: Lesson | null): HeroCopy {
         line: STEP_LINE[state.step],
       };
   }
+}
+
+/** Popisek hlavního tlačítka, když po hotovém kurzu navazuje další. */
+export function nextCourseButton(next: NextCourse): string {
+  return next.started ? "Pokračovat v dalším kurzu →" : "Začít další kurz →";
+}
+
+/** Věta pod nadpisem hotového kurzu, když navazuje další. */
+export function nextCourseLine(next: NextCourse): string {
+  return next.started
+    ? `Certifikát máš ve sbírce. V kurzu ${next.title} tě čeká lekce ${next.lesson.title}.`
+    : `Certifikát máš ve sbírce. Navazuje kurz ${next.title} – začíná lekcí ${next.lesson.title}.`;
 }

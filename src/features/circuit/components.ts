@@ -107,7 +107,7 @@ const PIN_SHORT: Partial<Record<ComponentType, Record<string, string>>> = {
   "resistor-220": { a: "nožička", b: "nožička" },
   "pushbutton": { "1a": "strana 1", "1b": "strana 1", "2a": "strana 2", "2b": "strana 2" },
   "piezo-buzzer": { "+": "+", "-": "−" },
-  "potentiometer": { "terminal-a": "kraj", signal: "střed", "terminal-b": "druhý kraj" },
+  "potentiometer": { "terminal-a": "GND", signal: "SIG", "terminal-b": "VCC" },
   "photoresistor": { vcc: "VCC", gnd: "GND", dout: "DO", aout: "AO" },
 };
 
@@ -127,9 +127,10 @@ const PIN_LABELS: Partial<Record<ComponentType, Record<string, string>>> = {
     "2a": "strana 2 (jedna z nožiček)", "2b": "strana 2 (druhá nožička)",
   },
   "piezo-buzzer": { "+": "nožička +", "-": "nožička −" },
+  /* Jména podle popisků, které dítě vidí pod nožičkami na kresbě. */
   "potentiometer": {
-    "terminal-a": "krajní nožička", signal: "prostřední nožička (výstup)",
-    "terminal-b": "druhá krajní nožička",
+    "terminal-a": "GND (zem)", signal: "SIG (hodnota)",
+    "terminal-b": "VCC (napájení)",
   },
   "photoresistor": {
     vcc: "VCC (napájení)", gnd: "GND (zem)",
@@ -310,7 +311,7 @@ export const COMPONENT_REGISTRY: Record<ComponentType, ComponentSpec> = {
     type: "potentiometer",
     intro: {
       what: "Otočný knoflík. Podle toho, jak ho natočíš, posílá do Arduina číslo od 0 do 1023.",
-      why: "Krajní nožičky patří na napájení a na zem, prostřední posílá hodnotu.",
+      why: "Nožička VCC patří na 5V, GND na zem a prostřední SIG posílá hodnotu do Arduina.",
     }, label: "Potenciometr",
     wokwiTag: "wokwi-potentiometer",
     // scale=1.6: 76×76px; pins at y=68.5→dy=7; GND(29)→dx=3, SIG(39)→dx=4, VCC(49)→dx=5; spacing 10px×1.6=16=1 PITCH

@@ -25,4 +25,13 @@ export const CERTIFICATES: Record<string, CertificateContent> = {
       "Napsat program se smyčkou, podmínkou a časováním",
     ],
   },
+  "iot-2": {
+    projectLessonSlug: "chytra-lampicka",
+    skills: [
+      "Číst otočný knoflík a světelný senzor a přepočítat jejich hodnotu (map)",
+      "Rozhodovat podle víc hranic a podle dvou vstupů naráz",
+      "Řídit jas LED a výšku tónu hodnotou ze senzoru",
+      "Rozvést napájení a zem přes lišty breadboardu",
+    ],
+  },
 };

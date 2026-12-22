@@ -12,7 +12,14 @@ vi.mock("@/features/collection/components/CircuitThumb", () => ({
 }));
 
 import { heroCopy, plural } from "../copy";
-import { coursePath, heroState, lobbyBuilds, type HeroState, type PathLesson } from "../model";
+import {
+  coursePath,
+  heroState,
+  lobbyBuilds,
+  nextCourseOffer,
+  type HeroState,
+  type PathLesson,
+} from "../model";
 import { CoursePath } from "../components/CoursePath";
 import { LobbyBottom } from "../components/LobbyBottom";
 import { LobbyHero } from "../components/LobbyHero";
@@ -222,6 +229,7 @@ describe("LobbyHero — serverová obálka", () => {
           certificate: null,
           camp: null,
           stats,
+          nextCourse: null,
         },
         childId: "c1",
         nick: "Lukáš",
@@ -230,6 +238,77 @@ describe("LobbyHero — serverová obálka", () => {
     );
     expect(html).toContain("Pokračovat v lekci →");
     expect(html).not.toContain("pokracovat=1");
+  });
+});
+
+describe("navazující kurz po dokončení", () => {
+  const course2 = {
+    slug: "iot-2",
+    title: "Elektronika a IoT 2",
+    path: coursePath(
+      [
+        { slug: "stmivac", title: "Stmívač", orderIndex: 1, estimatedMinutes: 20 },
+        { slug: "ukazatel-hladiny", title: "Ukazatel hladiny", orderIndex: 2, estimatedMinutes: 25 },
+      ],
+      new Set<string>(),
+    ),
+  };
+
+  it("nabídne se jen po dokončení celého kurzu", () => {
+    expect(nextCourseOffer(pathWith(6), course2)).toBeNull();
+    expect(nextCourseOffer(pathWith(7), course2)).toMatchObject({
+      slug: "iot-2",
+      lesson: { slug: "stmivac" },
+      started: false,
+    });
+  });
+
+  it("nepublikovaný (nenačtený) kurz ani hotový kurz se nenabízí", () => {
+    expect(nextCourseOffer(pathWith(7), null)).toBeNull();
+    const done = { ...course2, path: course2.path.map((l) => ({ ...l, done: true })) };
+    expect(nextCourseOffer(pathWith(7), done)).toBeNull();
+  });
+
+  it("rozjetý kurz pokračuje první nedokončenou lekcí", () => {
+    const started = { ...course2, path: [{ ...course2.path[0]!, done: true }, course2.path[1]!] };
+    expect(nextCourseOffer(pathWith(7), started)).toMatchObject({
+      lesson: { slug: "ukazatel-hladiny" },
+      started: true,
+    });
+  });
+
+  const renderDone = (nextCourse: ReturnType<typeof nextCourseOffer>) =>
+    renderToStaticMarkup(
+      createElement(LobbyHero, {
+        data: {
+          course,
+          path: pathWith(7),
+          builds: new Map(),
+          certificate: null,
+          camp: null,
+          stats,
+          nextCourse,
+        },
+        childId: "c1",
+        nick: "Lukáš",
+        avatar: "robot",
+      }),
+    );
+
+  it("hlavní tlačítko vede do dalšího kurzu, certifikát je vedlejší odkaz", () => {
+    const html = renderDone(nextCourseOffer(pathWith(7), course2));
+    expect(html).toContain("Začít další kurz →");
+    expect(html).toContain('href="/kurz/iot-2/stmivac"');
+    expect(html).toContain("Prohlédnout certifikát<");
+    expect(html).toContain('href="/ucim-se/sbirka"');
+    expect(html).toContain("Navazuje kurz Elektronika a IoT 2");
+    expect(count(html, "bg-cta-500")).toBe(1);
+  });
+
+  it("bez navazujícího kurzu zůstává certifikát hlavní akcí", () => {
+    const html = renderDone(null);
+    expect(html).toContain("Prohlédnout certifikát →");
+    expect(html).not.toContain("/kurz/iot-2/");
   });
 });
 

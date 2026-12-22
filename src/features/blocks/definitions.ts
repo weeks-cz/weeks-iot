@@ -99,6 +99,16 @@ export const BLOCK_DEFINITIONS = [
     tooltip: "Čím větší číslo, tím vyšší tón. 440 Hz je komorní A.",
   },
   {
+    type: "tone_value",
+    message0: "tón na pinu %1 s výškou %2 Hz",
+    args0: [PIN, { type: "input_value", name: "HZ", check: "Number" }],
+    inputsInline: true,
+    previousStatement: null,
+    nextStatement: null,
+    colour: C.time,
+    tooltip: "Výška tónu z okénka. Vlož do něj třeba přepočet knoflíku – tón se pak mění s otočením.",
+  },
+  {
     type: "tone_stop",
     message0: "ztiš pin %1",
     args0: [PIN],
@@ -243,5 +253,20 @@ export const BLOCK_DEFINITIONS = [
     output: "Number",
     colour: C.values,
     tooltip: "Číslo, na kterém je právě opakování, ve kterém tenhle blok je.",
+  },
+  {
+    type: "map_range",
+    message0: "přepočítej %1 z %2 až %3 na %4 až %5",
+    args0: [
+      { type: "input_value", name: "VALUE", check: "Number" },
+      { type: "field_number", name: "FROM_LOW", value: 0, precision: 1 },
+      { type: "field_number", name: "FROM_HIGH", value: 1023, precision: 1 },
+      { type: "field_number", name: "TO_LOW", value: 0, precision: 1 },
+      { type: "field_number", name: "TO_HIGH", value: 255, precision: 1 },
+    ],
+    inputsInline: true,
+    output: "Number",
+    colour: C.values,
+    tooltip: "Převede číslo z jednoho rozsahu do jiného. Knoflík dává 0 až 1023, jas chce 0 až 255.",
   },
 ] as const;

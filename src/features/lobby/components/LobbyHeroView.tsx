@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import Link from "next/link";
 import { ButtonLink } from "@/components/ui/Button";
 import { cn } from "@/lib/cn";
 import { Avatar } from "@/features/children/avatars";
@@ -34,6 +35,8 @@ export interface LobbyHeroViewProps {
    * anonym ji otevřít nemůže, tak ho tlačítko pošle uložit postup.
    */
   doneAction?: { href: string; label: string; onClick?: () => void };
+  /** Vedlejší odkaz pod tlačítkem ve stavu `done` (certifikát, když hlavní akcí je další kurz). */
+  doneSecondary?: { href: string; label: string };
 }
 
 /** Výška náhledu na kartě. Karta má pevnou výšku, aby přepočet na klientovi nehnul stránkou. */
@@ -94,6 +97,7 @@ export function LobbyHeroView({
   certificate,
   thumbnail,
   doneAction,
+  doneSecondary,
 }: LobbyHeroViewProps) {
   const hasChild = nick !== undefined;
 
@@ -123,6 +127,7 @@ export function LobbyHeroView({
           labels={labels}
           nick={nick}
           doneAction={doneAction}
+          doneSecondary={doneSecondary}
         />
         <LessonCard
           state={state}
@@ -147,7 +152,11 @@ function Mission({
   labels,
   nick,
   doneAction,
-}: Pick<LobbyHeroViewProps, "state" | "course" | "path" | "labels" | "nick" | "doneAction">) {
+  doneSecondary,
+}: Pick<
+  LobbyHeroViewProps,
+  "state" | "course" | "path" | "labels" | "nick" | "doneAction" | "doneSecondary"
+>) {
   const position =
     state.kind === "done"
       ? "hotovo"
@@ -187,6 +196,14 @@ function Mission({
       >
         {action.label}
       </ButtonLink>
+      {state.kind === "done" && doneSecondary && (
+        <Link
+          href={doneSecondary.href}
+          className="mt-4 block min-h-11 py-2.5 text-sm font-medium text-paper/80 underline underline-offset-4 hover:text-paper sm:ml-6 sm:mt-0 sm:inline-block"
+        >
+          {doneSecondary.label}
+        </Link>
+      )}
     </div>
   );
 }

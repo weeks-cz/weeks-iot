@@ -269,6 +269,11 @@ export function groundRailFor(spot: Plugged): string {
   return GROUND_RAIL[spot.half].name;
 }
 
+/** Lišta +, kam vede napájení z poloviny, ve které nožička je. Ta bližší. */
+export function powerRailFor(spot: Plugged): string {
+  return spot.half === "top" ? "top-+" : "bot-+";
+}
+
 /**
  * Volná dírka na liště, co nejblíž danému sloupci / bodu.
  */
