@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { CERTIFICATES } from "@/features/certificates/content";
+import { COURSE_2_SLUG } from "@/features/lessons/content";
 import { celebrationAfter, lessonsDoneAfter, type DoneAfterInput } from "../course-done";
 
 const SLUGS = ["l1", "l2", "l3", "l4", "l5", "l6", "l7"];
@@ -71,5 +73,23 @@ describe("lessonsDoneAfter", () => {
         profileBacked: true,
       }),
     ).toBe("lesson");
+  });
+});
+
+describe("kurz bez finále (bez certifikátu)", () => {
+  it("ani celý hotový kurz nedostane finále, jen malou oslavu", () => {
+    expect(celebrationAfter(["stmivac"], new Set(["stmivac"]), false)).toBe("lesson");
+  });
+
+  it("kurz s finále se chová jako dřív", () => {
+    expect(celebrationAfter(["stmivac"], new Set(["stmivac"]), true)).toBe("finale");
+    expect(celebrationAfter(["stmivac"], new Set(["stmivac"]))).toBe("finale");
+  });
+});
+
+describe("kurzy z obsahu a certifikáty", () => {
+  it("kurz 1 má finále, kurz 2 zatím ne", () => {
+    expect(Object.hasOwn(CERTIFICATES, "iot")).toBe(true);
+    expect(Object.hasOwn(CERTIFICATES, COURSE_2_SLUG)).toBe(false);
   });
 });

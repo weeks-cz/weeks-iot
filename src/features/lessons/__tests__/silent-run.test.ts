@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { COURSE_LESSONS } from "../content";
+import { ALL_LESSONS, COURSE_LESSONS } from "../content";
 import { referenceCircuit } from "../reference-circuit";
 import { runLessonChecks } from "../run-check";
 
@@ -63,7 +63,7 @@ void loop() {
   });
 
   it("vzorové řešení mlčící není", () => {
-    for (const lesson of COURSE_LESSONS) {
+    for (const lesson of ALL_LESSONS) {
       const run = runLessonChecks(lesson, referenceCircuit(lesson.wiring), lesson.solution);
       expect(run.silent, lesson.slug).toBeNull();
     }
