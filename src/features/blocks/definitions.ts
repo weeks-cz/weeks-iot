@@ -244,4 +244,19 @@ export const BLOCK_DEFINITIONS = [
     colour: C.values,
     tooltip: "Číslo, na kterém je právě opakování, ve kterém tenhle blok je.",
   },
+  {
+    type: "map_range",
+    message0: "přepočítej %1 z %2 až %3 na %4 až %5",
+    args0: [
+      { type: "input_value", name: "VALUE", check: "Number" },
+      { type: "field_number", name: "FROM_LOW", value: 0, precision: 1 },
+      { type: "field_number", name: "FROM_HIGH", value: 1023, precision: 1 },
+      { type: "field_number", name: "TO_LOW", value: 0, precision: 1 },
+      { type: "field_number", name: "TO_HIGH", value: 255, precision: 1 },
+    ],
+    inputsInline: true,
+    output: "Number",
+    colour: C.values,
+    tooltip: "Převede číslo z jednoho rozsahu do jiného. Knoflík dává 0 až 1023, jas chce 0 až 255.",
+  },
 ] as const;

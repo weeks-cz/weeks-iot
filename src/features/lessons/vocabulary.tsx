@@ -77,6 +77,13 @@ const ENTRIES: VocabularyEntry[] = [
     what: "Rozhodnutí: když podmínka platí, udělá se první blok. Jinak ten za else.",
   },
   {
+    needle: "map(",
+    syntax: "map(hodnota, 0, 1023, 0, 255)",
+    what:
+      "Přepočítá číslo z jednoho rozsahu do jiného. Z knoflíku 0 až 1023 udělá jas 0 až 255 – " +
+      "napůl otočený knoflík dá napůl rozsvícenou LED.",
+  },
+  {
     needle: "for (",
     syntax: "for (int i = 0; i <= 255; i++) { … }",
     what: "Smyčka: zopakuje blok pro každé číslo od 0 do 255.",

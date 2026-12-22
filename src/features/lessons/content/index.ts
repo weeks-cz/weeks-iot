@@ -6,6 +6,7 @@ import { lesson4 } from "./04-semafor";
 import { lesson5 } from "./05-plynuly-jas";
 import { lesson6 } from "./06-zvuk";
 import { lesson7 } from "./07-nocni-svetlo";
+import { stmivac } from "./kurz-2/01-stmivac";
 
 /**
  * Kurz 1 — Elektronika a IoT.
@@ -36,12 +37,46 @@ export const COURSE_LESSONS: Lesson[] = [
   lesson7,
 ];
 
+/**
+ * Kurz 2 – pokračování pro ty, kdo dokončili noční světlo.
+ *
+ * Samostatný kurz, ne lekce 8 kurzu 1. Certifikát i finále kurzu se počítají
+ * ze VŠECH publikovaných lekcí (`earnedCertificate`, `isCourseDone`), takže
+ * osmá lekce v kurzu 1 by každému, kdo ho už dokončil, certifikát vzala,
+ * dokud by ji nedodělal. Kurz 1 navíc končí projektem, který jde ukázat –
+ * za něj nemá nic přibývat.
+ *
+ * Každá lekce staví na jedné nové myšlence, jako v kurzu 1:
+ *
+ *   1. přepočet   – číslo ze vstupu se stane hodnotou výstupu (map)
+ *
+ * Další lekce jsou v plánu; přibývají sem až s hotovým obsahem a testy.
+ */
+export const COURSE_2_SLUG = "iot-2";
+export const COURSE_2_LESSONS: Lesson[] = [stmivac];
+
+/** Obsah všech kurzů podle slugu kurzu v databázi. */
+export const COURSES: Readonly<Record<string, Lesson[]>> = {
+  iot: COURSE_LESSONS,
+  [COURSE_2_SLUG]: COURSE_2_LESSONS,
+};
+
+/**
+ * Všechny lekce napříč kurzy.
+ *
+ * Slug lekce je jedinečný napříč VŠEMI kurzy (hlídá test), takže
+ * `lessonBySlug` nepotřebuje vědět, ve kterém kurzu je – stejně jako
+ * dřív, kdy byl kurz jediný.
+ */
+export const ALL_LESSONS: Lesson[] = Object.values(COURSES).flat();
+
 export function lessonBySlug(slug: string): Lesson | null {
-  return COURSE_LESSONS.find((l) => l.slug === slug) ?? null;
+  return ALL_LESSONS.find((l) => l.slug === slug) ?? null;
 }
 
+/** Lekce kurzu 1 podle pořadí. Pořadí je jedinečné jen uvnitř kurzu. */
 export function lessonByOrder(order: number): Lesson | null {
   return COURSE_LESSONS.find((l) => l.order === order) ?? null;
 }
 
-export { lesson1, lesson2, lesson3, lesson4, lesson5, lesson6, lesson7 };
+export { lesson1, lesson2, lesson3, lesson4, lesson5, lesson6, lesson7, stmivac };

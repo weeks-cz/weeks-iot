@@ -217,6 +217,17 @@ export function ledStaysOn(frames: SimulationFrame[], comp?: string | null): boo
   return first >= 0 && states.slice(first).every(Boolean);
 }
 
+/**
+ * Nejvyšší jas LED během běhu (0–255).
+ *
+ * U stmívače se ptáme „jak moc svítí“, ne jen „svítí?“: knoflík napůl
+ * má dát LED napůl. Běh se vstupem, který se nemění, má jas stálý, takže
+ * maximum je zároveň ten jas, který dítě vidí.
+ */
+export function ledMaxBrightness(frames: SimulationFrame[], comp?: string | null): number {
+  return Math.max(0, ...brightnesses(frames, comp));
+}
+
 /** Rozezněl se bzučák? */
 export function buzzerSounded(frames: SimulationFrame[]): boolean {
   return frames.some((f) => f.buzzers.some((b) => b.frequency > 0));

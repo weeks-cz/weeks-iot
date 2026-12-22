@@ -55,6 +55,7 @@ export const BLOCK_TYPES = [
   "analog_read",
   "compare",
   "loop_value",
+  "map_range",
 ] as const;
 
 export type BlockType = (typeof BLOCK_TYPES)[number];
@@ -169,6 +170,25 @@ export const analogRead = (pin: "A0" | "A1" | "A2" | "A3" | "A4" | "A5"): Value 
 });
 export const loopValue = (): Value => ({ type: "loop_value" });
 
+/**
+ * Přepočet z jednoho rozsahu do jiného – Arduino `map`.
+ *
+ * Bez proměnných a bez aritmetiky je to v blocích jediný způsob, jak
+ * z knoflíku (0–1023) udělat jas (0–255). Rozsahy jsou pole, ne okénka:
+ * dítě je přepisuje jako čísla a nemusí skládat další bloky.
+ */
+export const mapRange = (
+  input: Value,
+  fromLow: number,
+  fromHigh: number,
+  toLow: number,
+  toHigh: number,
+): Value => ({
+  type: "map_range",
+  fields: { FROM_LOW: fromLow, FROM_HIGH: fromHigh, TO_LOW: toLow, TO_HIGH: toHigh },
+  inputs: { VALUE: { block: input } },
+});
+
 const OPS = { "==": "EQ", "!=": "NEQ", "<": "LT", "<=": "LTE", ">": "GT", ">=": "GTE" } as const;
 
 export const compare = (a: Value, op: keyof typeof OPS, b: Value): Value => ({
@@ -245,6 +265,8 @@ function value(block: BlockState | undefined, loops: string[]): string {
     case "loop_value":
       /* Mimo opakování žádná hodnota není. Nula je nejmenší překvapení. */
       return loops.at(-1) ?? "0";
+    case "map_range":
+      return `map(${value(inputBlock(block, "VALUE"), loops)}, ${numField(block, "FROM_LOW", 0)}, ${numField(block, "FROM_HIGH", 1023)}, ${numField(block, "TO_LOW", 0)}, ${numField(block, "TO_HIGH", 255)})`;
     default:
       return "0";
   }
