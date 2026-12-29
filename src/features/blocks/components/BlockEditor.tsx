@@ -192,6 +192,13 @@ export function BlockEditor({ initial, palette, onChange, pushState, height = 46
       } as unknown as Parameters<typeof Blockly.serialization.blocks.append>[0],
       ws,
     );
+    /* Tlačítka jsou nad plochou, blok se objeví v její spodní části – ta je na
+       telefonu pod okrajem a po klepnutí by se zdánlivě nic nestalo. Když je
+       plocha celá vidět, stránka se nehne. */
+    const bottom = host.current?.getBoundingClientRect().bottom ?? 0;
+    if (bottom > window.innerHeight) {
+      outer.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+    }
   }, []);
 
   /* Blockly si velikost neměří samo — po změně rozložení (lg sloupce,

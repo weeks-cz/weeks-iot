@@ -110,6 +110,9 @@ test.describe("telefon – program", () => {
     const before = await blocks.count();
     await chips.first().tap();
     await expect(blocks).toHaveCount(before + 1);
+    // Nový blok i místo, kam patří, musí být vidět najednou.
+    await expect(blocks.last()).toBeInViewport({ ratio: 1 });
+    await expect(target).toBeInViewport({ ratio: 1 });
 
     // Po úspěchu musí být vidět svítící LED i tlačítko dál, ne jen tlačítko.
     while (await hint.count()) await hint.first().click();
