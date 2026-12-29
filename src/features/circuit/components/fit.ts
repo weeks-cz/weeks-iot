@@ -97,17 +97,21 @@ export function ensureVisible(
   pins: PinRef[],
   viewport: Viewport,
   view: { zoom: number; pan: { x: number; y: number } },
+  /* Spodní pruh výřezu, přes který leží ovládání (zoom, Smazat, Začít
+     znovu). Pin pod ním bliká, ale klepnout se na něj nedá. */
+  options: { bottomInset?: number } = {},
 ): { x: number; y: number } | null {
   if (pins.length === 0) return null;
+  const visibleHeight = viewport.height - (options.bottomInset ?? 0);
 
-  const points = pins
+  const located = pins
     .map((pin) => {
       const comp = circuit.comps.find((c) => c.id === pin.compId);
-      return comp ? resolvePinPosition(comp, pin.pinName) : null;
+      return comp ? { compId: pin.compId, ...resolvePinPosition(comp, pin.pinName) } : null;
     })
-    .filter((p): p is { x: number; y: number } => p !== null);
+    .filter((p): p is { compId: string; x: number; y: number } => p !== null);
 
-  if (points.length === 0) return null;
+  if (located.length === 0) return null;
 
   /* Kde piny leží na obrazovce při současném výřezu. */
   const toScreen = (p: { x: number; y: number }) => ({
@@ -115,15 +119,26 @@ export function ensureVisible(
     y: PLANE_OFFSET + view.pan.y + p.y * view.zoom,
   });
 
-  const screen = points.map(toScreen);
   const margin = 3 * PITCH;
+
+  /* Oba konce spoje se na telefon často nevejdou (5V dole na Arduinu,
+     VCC knoflíku nahoře na desce). Vystředěný střed mezi nimi pak schová
+     OBA. Radši ať je vidět začátek – první skupina pinů je „odkud“ – a na
+     cíl se plocha posune po prvním klepnutí (viz CircuitBuilder). */
+  const span = (vals: number[]) => (Math.max(...vals) - Math.min(...vals)) * view.zoom;
+  const fits =
+    span(located.map((p) => p.x)) <= viewport.width - 2 * margin &&
+    span(located.map((p) => p.y)) <= visibleHeight - 2 * margin;
+  const points = fits ? located : located.filter((p) => p.compId === located[0]!.compId);
+
+  const screen = points.map(toScreen);
 
   const allVisible = screen.every(
     (p) =>
       p.x >= margin &&
       p.y >= margin &&
       p.x <= viewport.width - margin &&
-      p.y <= viewport.height - margin,
+      p.y <= visibleHeight - margin,
   );
   if (allVisible) return null;
 
@@ -134,6 +149,6 @@ export function ensureVisible(
 
   return {
     x: viewport.width / 2 - PLANE_OFFSET - midX * view.zoom,
-    y: viewport.height / 2 - PLANE_OFFSET - midY * view.zoom,
+    y: visibleHeight / 2 - PLANE_OFFSET - midY * view.zoom,
   };
 }
