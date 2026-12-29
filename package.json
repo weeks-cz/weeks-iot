@@ -5,6 +5,8 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "postbuild": "npm run check:text",
+    "check:text": "node scripts/check-build-text.mjs",
     "start": "next start",
     "lint": "eslint",
     "test": "cross-env NODE_OPTIONS=--experimental-require-module vitest run",

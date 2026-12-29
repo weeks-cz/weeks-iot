@@ -97,6 +97,12 @@ do metriky, kterou maximalizujeme.
   `declare global { namespace JSX }` se tiše ignoruje.
 - **Řídicí znaky v regexu piš jako `\x00`, ne doslovně.** Doslovné jsou
   neviditelné a při normalizaci se tiše ztratí.
+- **Minifikátor v Next.js 16.2 ztrácí text.** Dvě šablony s konstantou v `${}`
+  sečtené přes `+` (`` `asi 20${NBSP}minut. ` + `Běží v${NBSP}…` ``) přijdou
+  v sestavení o konec první z nich. Testy nad zdrojem to nevidí a rodičům tak
+  chodily zkomolené e-maily. Aspoň jednu stranu piš jako `"…\u00a0…"`.
+  Hlídá to `scripts/check-build-text.mjs`, který běží po každém
+  `npm run build` (i na Vercelu) a sestavení zastaví.
 - **Tailwind v4 nemá `tailwind.config.ts`.** Konfigurace žije inline
   v `src/app/globals.css` pod `@theme`.
 
@@ -370,7 +376,7 @@ lekce 1. **Měníš průběh lekce 1? Projdi i je**, žádný test to nepozná.
 ```bash
 npx tsc --noEmit    # musí být čistý pro nový kód
 npm test            # přes 1 300 testů
-npm run build       # odhalí úniky server→klient, které tsc nevidí
+npm run build       # odhalí úniky server→klient, které tsc nevidí, a ztracený text
 ```
 
 `npm run lint` hlásí chyby i v `src/legacy/` — ty jsou známé a zamrazené.
