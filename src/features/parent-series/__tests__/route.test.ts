@@ -139,6 +139,23 @@ describe("zapnutá série", () => {
     expect(db.writes).toEqual([]);
   });
 
+  it("hranice data: patnáct starších účtů nic, první nový účet jeden e-mail", async () => {
+    enable("2027-01-10");
+    setup([
+      /* 10,45 až 16,05 dne: všichni před 10. 1., část přímo v okně třetího kroku. */
+      ...Array.from({ length: 15 }, (_, i) => ({ id: `stary${i}`, days: 10.45 + i * 0.4 })),
+      { id: "novy", days: 7.5 },
+    ]);
+    expect(await safeRunParentSeries({ dryRun: false })).toMatchObject({ sent: 1, failed: 0 });
+    expect(subjects()).toEqual(["novy@example.com: Z učebny ke skutečnému Arduinu"]);
+    expect(db.tables.email_log!.map((r) => r.parent_id)).toEqual(["novy"]);
+
+    /* Kontrola, že bez hranice by staré účty v okně opravdu byly. */
+    send.mockClear();
+    enable("2027-01-01");
+    expect((await safeRunParentSeries({ dryRun: true }))).toHaveProperty("plan.length", 5);
+  });
+
   it("zpětné datum: kdo má starý nudge v logu, zůstává ve staré sekvenci", async () => {
     enable();
     setup([
