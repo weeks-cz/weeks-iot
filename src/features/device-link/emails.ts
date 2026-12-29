@@ -5,7 +5,9 @@ import type { EmailTemplate } from "@/lib/email/templates";
  * vykání, krátce, bez vykřičníků a bez slibů nad rámec toho, co stránka tvrdí.
  *
  * Nezlomitelná mezera (číslo s jednotkou, jednopísmenná slova) se píše jako
- * `${NBSP}`, nikdy jako neviditelný znak: ten se při úpravách ztrácí.
+ * `${NBSP}` nebo `\u00a0`, nikdy jako neviditelný znak: ten se při úpravách
+ * ztrácí. Dvě šablony s `${NBSP}` se nesmí sčítat přes `+` – sestavení z první
+ * z nich zahodí konec (viz `scripts/check-build-text.mjs`).
  */
 
 const NBSP = "\u00a0";
@@ -23,7 +25,7 @@ export function deviceLinkEmail(p: {
       heading: "Odkaz na učebnu pro vaše dítě",
       paragraphs: [
         `Dítě bude potřebovat počítač nebo notebook, ideálně s${NBSP}myší, a${NBSP}asi 20${NBSP}minut času. ` +
-          `Nic se neinstaluje, učebna běží v${NBSP}prohlížeči.`,
+          "Nic se neinstaluje, učebna běží v\u00a0prohlížeči.",
         `První lekce jde otevřít bez účtu. Pokud chcete, aby se dítěti ukládal postup ` +
           `a${NBSP}získalo certifikát, bude k${NBSP}tomu potřeba účet rodiče.`,
       ],
@@ -53,12 +55,12 @@ export function deviceLinkReminderEmail(p: {
         `Před pár dny jsme vám poslali odkaz na učebnu Weeks. ` +
           `Pokud se k${NBSP}ní dítě ještě nedostalo, tady je odkaz znovu.`,
         `První lekce zabere asi 20${NBSP}minut a${NBSP}jde otevřít bez účtu. ` +
-          `Stačí počítač nebo notebook a${NBSP}prohlížeč.`,
+          "Stačí počítač nebo notebook a\u00a0prohlížeč.",
       ],
       button: { label: BUTTON_LABEL, url: p.lessonUrl },
       footnote:
         `Tohle je jediná připomínka, kterou pošleme. Posíláme ji, protože jste s${NBSP}ní ` +
-        `při žádosti o${NBSP}odkaz souhlasili.`,
+        "při žádosti o\u00a0odkaz souhlasili.",
       secondaryLink: { label: UNSUBSCRIBE_LABEL, url: p.unsubscribeUrl },
     },
   };
