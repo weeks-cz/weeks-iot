@@ -102,7 +102,7 @@ export const PREVIEW_STATES: readonly PreviewState[] = [
       },
       {
         profile: profile("Matýsek Raketový Kapitán", "zarovka", { hasPin: true, isLocked: true }),
-        done: { "rozsvit-ledku": "2026-12-28" },
+        done: { "rozsvit-ledku": "2026-12-28", blikani: "2027-02-11" },
       },
     ],
   },

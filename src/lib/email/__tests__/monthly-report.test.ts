@@ -26,6 +26,7 @@ describe("monthlyReportEmail", () => {
     const t = textOf(base);
     expect(t).toContain("Tonda má za únor 3\u00a0hotové lekce");
     expect(t).toContain("Co vzniklo: Noční světlo, stmívač a ukazatel hladiny ze tří LED.");
+    expect(t).toContain("Co nově umí: Rozhodovat v programu");
     expect(t).toContain("Zkuste se zeptat: „Kdy se rozsvítí druhá a kdy třetí LED?“");
     expect(t).toContain("Co dál: Knoflíkový theremin, asi 20\u00a0minut.");
     expect(t).toContain("mesto=praha");
@@ -68,6 +69,7 @@ describe("monthlyReportEmail", () => {
       expect(own).not.toMatch(/dokončil|vyrobil|postavil|zvládl|nápověd|—/);
     }
     expect(monthlyReportEmail(previewReport(previewState("bez-lekce")!))).toBeNull();
+    expect(monthlyReportEmail(previewReport(previewState("vic-deti")!))?.content.heading).toMatch(/máte doma/);
   });
 
   it("tvary čísla", () => {

@@ -97,7 +97,7 @@ export function monthlyReportEmail(input: MonthlyReportInput): EmailTemplate | n
     const newest = only.notes[only.notes.length - 1]!;
     details.push(
       { label: "Co vzniklo:", text: `${sentence(listCs(only.notes.map((n) => n.built)))}.` },
-      { label: formal ? "Co je nového:" : "Co nově umíš:", text: `${newest.skill}.` },
+      { label: formal ? "Co nově umí:" : "Co nově umíš:", text: `${newest.skill}.` },
     );
     if (formal) details.push({ label: "Zkuste se zeptat:", text: `„${newest.ask}“` });
     if (only.next) details.push({ label: "Co dál:", text: nextText(only.next) });
