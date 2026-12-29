@@ -343,6 +343,10 @@ Mobile-first od 320 px. Dotykové cíle minimálně 44 px.
   (`followUpCourse`), sbírka (`collectionCourses`) a sitemap
   (`publicCoursePaths`, obnova po hodině) se ptají databáze; nezveřejněný
   kurz nevrátí nic a obrazovky zůstanou, jak byly.
+- **Kurz 3 je v kódu skrytý** (`iot-3`, migrace 017, nezveřejněný). Nic na
+  něj neodkazuje; hlídá to `skryty-kurz.test.ts`. Před zveřejněním mu dodej
+  finále a certifikát (`CERTIFICATES`) a zapoj ho za kurz 2 (`FOLLOW_UP_COURSE`,
+  lobby, sbírka, sitemap). `/nahled/ucet` hraje jen zveřejněné kurzy.
 - **Obchodní e-maily účtům nesou odhlášení jedním kliknutím**
   (`features/email-unsubscribe`). Token je podepsané id rodiče (účel
   `account-unsub`, secret `DEVICE_LINK_SECRET`), odkaz v patičce vede na

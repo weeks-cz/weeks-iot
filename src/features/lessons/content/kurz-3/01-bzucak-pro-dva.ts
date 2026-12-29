@@ -51,15 +51,15 @@ export const bzucakProDva: Lesson = {
 
   brief: [
     "Postavíš bzučák na kvíz pro dva. Každý hráč má svoje tlačítko a svůj tón, takže i se zavřenýma očima poznáš, kdo se hlásí.",
-    "Jedno tlačítko s bzučákem už umíš. Teď se Arduino ptá dvakrát: Drží hráč 1? Když ne, drží hráč 2? A když nedrží nikdo, je ticho.",
+    "Jedno tlačítko s bzučákem už umíš. Teď se Arduino ptá dvakrát: Drží hráč\u00a01? Když ne, drží hráč\u00a02? A když nedrží nikdo, je ticho.",
     "Až to bude hotové, podrž jedno tlačítko a pak druhé. Potom vymysli otázku a vyzvi kamaráda.",
   ],
 
   concept: {
     title: "Do „jinak“ se vejde další otázka",
     body:
-      "Na hráče 2 se Arduino zeptá, jen když hráč 1 nedrží. A teprve když nedrží nikdo, bzučák ztiší. " +
-      "Kdyby otázky stály pod sebou každá zvlášť, druhá by tón hráče 1 hned zase vypnula. " +
+      "Na hráče\u00a02 se Arduino zeptá, jen když hráč\u00a01 nedrží. A teprve když nedrží nikdo, bzučák ztiší. " +
+      "Kdyby otázky stály pod sebou každá zvlášť, druhá by tón hráče\u00a01 hned zase vypnula. " +
       "Když drží oba, hraje tón toho, na koho se program ptá dřív.",
   },
 
@@ -114,7 +114,7 @@ export const bzucakProDva: Lesson = {
   ],
 
   programGoal:
-    "Drží hráč 1 (pin 7): hluboký tón. Drží hráč 2 (pin 4): vysoký tón. Nedrží nikdo: ticho.",
+    "Drží hráč\u00a01 (pin\u00a07): hluboký tón. Drží hráč\u00a02 (pin\u00a04): vysoký tón. Nedrží nikdo: ticho.",
 
   starterCode: `int bzucak = 8;
 int hrac1 = 7;
@@ -179,9 +179,9 @@ void loop() {
       ],
     }),
     steps: [
-      "Piny už jsou nastavené: bzučák je na pinu 8, hráč 1 na pinu 7 a hráč 2 na pinu 4.",
-      `Když hráč 1 drží tlačítko (pin 7 je LOW), pusť hluboký tón 262${NBSP}Hz.`,
-      `Jinak se zeptej na hráče 2 (pin 4). Když drží on, pusť vysoký tón 880${NBSP}Hz.`,
+      "Piny už jsou nastavené: bzučák je na pinu\u00a08, hráč\u00a01 na pinu\u00a07 a hráč\u00a02 na pinu\u00a04.",
+      `Když hráč\u00a01 drží tlačítko (pin\u00a07 je LOW), pusť hluboký tón 262${NBSP}Hz.`,
+      `Jinak se zeptej na hráče\u00a02 (pin\u00a04). Když drží on, pusť vysoký tón 880${NBSP}Hz.`,
       "Jinak bzučák ztiš.",
     ],
     hints: [
