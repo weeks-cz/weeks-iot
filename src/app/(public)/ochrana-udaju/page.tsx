@@ -50,6 +50,8 @@ export default function PrivacyPage() {
         <p>
           U nepřihlášených návštěvníků navíc zaznamenáváme, ke kterému kroku v lekci došli
           a jestli program po spuštění fungoval. Po přihlášení se tyto kroky neposílají.
+          Identifikátor prohlížeče ale zůstává stejný, takže kroky zaznamenané bez
+          přihlášení by šlo k účtu přiřadit.
         </p>
         <p>
           Stejně zaznamenáváme, jak daleko jste se dostali v registraci: že jste ji otevřeli,

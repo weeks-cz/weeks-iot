@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { finishWiring, revealHints } from "./wiring";
 
 /**
  * Průchod anonyma: vyřeší první lekci, uvidí malou oslavu, logo ho vrátí
@@ -26,25 +27,16 @@ test("anonym vyřeší první lekci a lobby ho vrátí k dalšímu kroku", async
   await expect(page.getByRole("heading", { name: "Zapoj obvod" })).toBeVisible();
 
   // Nápovědy se musí vyčerpat, teprve pak se nabídne „Zapoj … za mě“.
-  const wiringHint = page.getByRole("button", { name: /Nevím si rady|Poradit víc/ });
-  while (await wiringHint.count()) {
-    await wiringHint.first().click();
-  }
-  const assist = page.getByRole("button", { name: "Zapoj tenhle krok za mě" });
+  await revealHints(page);
+  await finishWiring(page);
   const next = page.getByRole("button", { name: /Napsat program/ }).filter({ visible: true });
-  for (let i = 0; i < 20 && !(await next.count()); i++) {
-    await assist.click();
-  }
   await next.click();
 
   // Výchozí jsou bloky; řešení se vkládá do textového editoru.
   await page.getByRole("button", { name: "Kód", exact: true }).click();
 
   // Program: nápovědy → „Ukázat řešení“ → „Vložit do editoru“ → Spustit.
-  const codeHint = page.getByRole("button", { name: /Nevím si rady|Poradit víc/ });
-  while (await codeHint.count()) {
-    await codeHint.first().click();
-  }
+  await revealHints(page);
   await page.getByRole("button", { name: "Ukázat řešení" }).click();
   await page.getByRole("button", { name: "Vložit do editoru" }).click();
   await page.getByRole("button", { name: "Spustit", exact: true }).click();
