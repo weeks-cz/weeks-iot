@@ -1,7 +1,13 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { COURSE_2_LESSONS, COURSE_2_SLUG, COURSE_LESSONS } from "../content";
+import {
+  COURSE_2_LESSONS,
+  COURSE_2_SLUG,
+  COURSE_3_LESSONS,
+  COURSE_3_SLUG,
+  COURSE_LESSONS,
+} from "../content";
 
 /**
  * Databáze drží osnovu (pořadí, publikaci, id pro cizí klíč postupu),
@@ -78,5 +84,48 @@ describe("migrace 016 sedí s obsahem kurzu 2", () => {
 
   it("je to jen data – žádná změna schématu", () => {
     expect(migration2).not.toMatch(/\b(create|alter|drop)\s+(table|type|function|index)\b/i);
+  });
+});
+
+const migration3 = readFileSync(
+  join(process.cwd(), "supabase/migrations/017_ucebna_kurz_3.sql"),
+  "utf8",
+);
+
+describe("migrace 017 sedí s obsahem kurzu 3", () => {
+  it(`zakládá kurz se slugem ${COURSE_3_SLUG} nezveřejněný`, () => {
+    expect(migration3).toContain(`'${COURSE_3_SLUG}',`);
+    expect(migration3).toContain(`where c.slug = '${COURSE_3_SLUG}'`);
+    const values = migration3.slice(
+      migration3.indexOf("insert into public.courses"),
+      migration3.indexOf("on conflict (slug)"),
+    );
+    expect(values).toMatch(/\bfalse\s*\)\s*$/);
+    /* Zveřejnění smí být v souboru jen jako poznámka, ne jako příkaz. */
+    const commands = migration3.replace(/^\s*--.*$/gm, "");
+    expect(commands).not.toMatch(/update\s+public\.courses/i);
+  });
+
+  it.each(COURSE_3_LESSONS.map((l) => [l.slug, l] as const))(
+    "lekce %s je v seedu se stejným pořadím i délkou",
+    (slug, lesson) => {
+      const row = migration3
+        .split("\n")
+        .find((line) => line.trimStart().startsWith(`('${slug}',`));
+
+      expect(row, `v migraci chybí řádek pro „${slug}"`).toBeDefined();
+      expect(row).toContain(`'${lesson.title}'`);
+      expect(row).toContain(`'${lesson.goal}'`);
+      expect(row).toContain(`, ${lesson.order}, '${lesson.legacyTaskId}', ${lesson.minutes})`);
+    },
+  );
+
+  it("seed nedrží lekci, ke které není obsah", () => {
+    const seeded = [...migration3.matchAll(/^ {2}\('([a-z0-9-]+)',/gm)].map((m) => m[1]);
+    expect(seeded.sort()).toEqual(COURSE_3_LESSONS.map((l) => l.slug).sort());
+  });
+
+  it("je to jen data – žádná změna schématu", () => {
+    expect(migration3).not.toMatch(/\b(create|alter|drop)\s+(table|type|function|index)\b/i);
   });
 });
