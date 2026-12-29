@@ -131,6 +131,9 @@ test("B3: na telefonu se program skládá z bloků klepnutím", async ({ page })
   const svg = (await page.locator(".blocklySvg").first().boundingBox())!;
   expect(added.y).toBeGreaterThanOrEqual(svg.y);
   expect(added.y).toBeLessThan(svg.y + svg.height);
+
+  // Stránka se sériovým monitorem nepřetéká do šířky (dřív 420 px).
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 });
 
 test.describe("tablet", () => {
