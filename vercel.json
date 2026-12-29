@@ -1,7 +1,7 @@
 {
   "crons": [
     {
-      "path": "/api/cron/email-sequence",
+      "path": "/api/cron/email-sequence/",
       "schedule": "0 9 * * *"
     }
   ],
