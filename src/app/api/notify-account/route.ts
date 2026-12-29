@@ -83,7 +83,7 @@ export async function POST(req: NextRequest) {
   const apiKey = process.env.RESEND_API_KEY;
   const from = process.env.ACCOUNT_EMAIL_FROM;
   if (!apiKey || !from) {
-    console.warn("[notify-account] missing RESEND_API_KEY or ACCOUNT_EMAIL_FROM — accepting silently in dev");
+    console.warn("[notify-account] missing RESEND_API_KEY or ACCOUNT_EMAIL_FROM – accepting silently in dev");
     return NextResponse.json({ ok: true, delivered: false, reason: "no transport configured" });
   }
 

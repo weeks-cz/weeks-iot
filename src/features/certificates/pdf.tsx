@@ -97,7 +97,7 @@ function CertificateDocument({ data }: { data: CertificateData }) {
   const nameSize = data.name.length > 30 ? 40 : data.name.length > 18 ? 52 : 64;
 
   return (
-    <Document title={`Certifikát — ${data.courseTitle}`} author="Weeks s.r.o." language="cs">
+    <Document title={`Certifikát – ${data.courseTitle}`} author="Weeks s.r.o." language="cs">
       <Page size="A4" orientation="landscape" style={s.page}>
         <Text style={s.ghost} fixed>
           W

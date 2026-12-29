@@ -186,7 +186,7 @@ export function renderEmailText(content: EmailContent): string {
 
   lines.push(
     "",
-    "—",
+    "–",
     `${CONTROLLER.name}, IČO ${CONTROLLER.ico}`,
     CONTROLLER.email,
     SITE.url,

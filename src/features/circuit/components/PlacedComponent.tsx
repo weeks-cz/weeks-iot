@@ -301,10 +301,10 @@ export function PlacedComponent({
               }}
               aria-label={
                 isStart
-                  ? `Zrušit drátek z: ${spec.label} — ${pinLabel(comp.type, pin.name)}`
+                  ? `Zrušit drátek z: ${spec.label} – ${pinLabel(comp.type, pin.name)}`
                   : wireFrom
-                    ? `Dotáhnout drátek na: ${spec.label} — ${pinLabel(comp.type, pin.name)}`
-                    : `Začít drátek z: ${spec.label} — ${pinLabel(comp.type, pin.name)}`
+                    ? `Dotáhnout drátek na: ${spec.label} – ${pinLabel(comp.type, pin.name)}`
+                    : `Začít drátek z: ${spec.label} – ${pinLabel(comp.type, pin.name)}`
               }
             >
               <span

@@ -326,7 +326,7 @@ export function wiringSteps(circuit: Circuit, spec: WiringSpec): WiringStep[] {
         to: secondTo.pins,
         done: satisfied,
         warning: shorted
-          ? "Oba drátky ti vedou na tutéž nožičku — proud tak součástku obejde, jako by " +
+          ? "Oba drátky ti vedou na tutéž nožičku – proud tak součástku obejde, jako by " +
             "tam nebyla. Přesuň jeden z nich na jinou nožičku."
           : undefined,
       }),
@@ -346,7 +346,7 @@ export function wiringSteps(circuit: Circuit, spec: WiringSpec): WiringStep[] {
       const step = steps.find((st) => !st.done) ?? steps[steps.length - 1];
       if (step) {
         step.warning =
-          "Tlačítko je otočené špatně — jeho dvě strany spojuje breadboard, takže je " +
+          "Tlačítko je otočené špatně – jeho dvě strany spojuje breadboard, takže je " +
           "pořád stisknuté. Otoč ho (tlačítko Otočit) nebo ho posaď přes prostřední drážku.";
       }
       continue;

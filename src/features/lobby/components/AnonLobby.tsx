@@ -89,7 +89,7 @@ export function AnonLobby({
           circuit && state.kind === "draft" ? (
             <CircuitThumb
               circuit={circuit}
-              label={`Tvůj rozdělaný obvod — ${state.lesson.title}`}
+              label={`Tvůj rozdělaný obvod – ${state.lesson.title}`}
               height={HERO_THUMB_HEIGHT}
             />
           ) : undefined

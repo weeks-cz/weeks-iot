@@ -40,14 +40,14 @@ export const lesson7: Lesson = {
 
   brief: [
     "Závěrečný projekt. Postavíš noční světlo, které se rozsvítí samo, jakmile je kolem tma.",
-    "Fotorezistor je součástka, která mění odpor podle světla. Sedí na destičce, která ho napájí a posílá do Arduina číslo — velké ve světle, malé ve tmě. Ne jen zapnuto a vypnuto, ale celou škálu.",
-    "Až to bude hotové, posuň jezdec „Světlo v místnosti“ doleva, do tmy. LED se rozsvítí. Na skutečném senzoru stačí zakrýt ho rukou — a přesně takové světlo si postavíš i na táboře.",
+    "Fotorezistor je součástka, která mění odpor podle světla. Sedí na destičce, která ho napájí a posílá do Arduina číslo – velké ve světle, malé ve tmě. Ne jen zapnuto a vypnuto, ale celou škálu.",
+    "Až to bude hotové, posuň jezdec „Světlo v místnosti“ doleva, do tmy. LED se rozsvítí. Na skutečném senzoru stačí zakrýt ho rukou – a přesně takové světlo si postavíš i na táboře.",
   ],
 
   concept: {
     title: "analogRead vrací 0 až 1023",
     body:
-      "digitalRead umí jen dvě odpovědi. analogRead jich dává 1024 — od 0 (nic) " +
+      "digitalRead umí jen dvě odpovědi. analogRead jich dává 1024 – od 0 (nic) " +
       "po 1023 (naplno). Hranici, od které to bereš jako tmu, musíš určit ručně. " +
       "Žádné správné číslo neexistuje: záleží na senzoru i na místnosti. " +
       "Vypiš si hodnotu do sériového monitoru a podívej se, co ti chodí.",
@@ -66,7 +66,7 @@ export const lesson7: Lesson = {
       {
         from: { role: "arduino", pin: "5V" },
         to: { role: "senzor", pin: "vcc" },
-        hint: "Pin senzoru označený VCC spoj s 5V — odtud bere napětí.",
+        hint: "Pin senzoru označený VCC spoj s 5V – odtud bere napětí.",
       },
       {
         from: { role: "senzor", pin: "gnd" },
@@ -77,7 +77,7 @@ export const lesson7: Lesson = {
         from: { role: "senzor", pin: "aout" },
         to: { role: "arduino", pin: "A0" },
         hint:
-          "Výstup AO (analog out) veď na pin A0. Tudy chodí naměřená hodnota — " +
+          "Výstup AO (analog out) veď na pin A0. Tudy chodí naměřená hodnota – " +
           "pin DO vedle něj umí jen ano/ne, a to nám nestačí.",
       },
     ],
@@ -87,7 +87,7 @@ export const lesson7: Lesson = {
         to: { role: "arduino", pin: "GND-1" },
         led: { role: "led", anode: "anode", cathode: "cathode" },
         resistor: "resistor-220",
-        hint: "LED zapoj na pin 9, rezistor v téže řadě — jako v lekci o plynulém jasu.",
+        hint: "LED zapoj na pin 9, rezistor v téže řadě – jako v lekci o plynulém jasu.",
       },
     ],
   },
@@ -95,7 +95,7 @@ export const lesson7: Lesson = {
   wiringHints: [
     "Senzor potřebuje tři drátky: napájení (VCC), zem (GND) a výstup (AO).",
     "VCC na 5V, GND na GND, AO na A0. Pin DO nech volný.",
-    "LED zapoj jako v lekci 5 — pin 9, přes rezistor, katoda na zem.",
+    "LED zapoj jako v lekci 5 – pin 9, přes rezistor, katoda na zem.",
     "Až budeš mít hotovo, spusť program a podívej se do sériového monitoru, jaká čísla ti chodí.",
   ],
 
@@ -199,10 +199,10 @@ void loop() {
       pinInputs: { 14: 900 },
       verify: (frames) => ledNeverOn(frames),
       hint:
-        "Ve světle LED pořád svítí. Chybí ti větev else, která ji zhasne — " +
+        "Ve světle LED pořád svítí. Chybí ti větev else, která ji zhasne – " +
         "nebo máš podmínku otočenou.",
       blockHint:
-        "Ve světle LED pořád svítí. V části „jinak“ ji zhasni — nebo máš porovnání otočené.",
+        "Ve světle LED pořád svítí. V části „jinak“ ji zhasni – nebo máš porovnání otočené.",
     },
     {
       label: "Senzor na obvodu: ve tmě LED svítí",

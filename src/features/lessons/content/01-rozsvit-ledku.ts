@@ -22,21 +22,21 @@ export const lesson1: Lesson = {
   title: "Rozsviť LEDku",
   goal: "Pochopíš, že Arduino je vypínač, který se ovládá slovem v programu.",
   celebrate: {
-    title: "— a svítí.",
+    title: "– a svítí.",
     line: "Svítí tvoje první LEDka, zapojená přes rezistor, jak se patří.",
   },
   // Název je rozkaz, výchozí dovětky by za ním neladily.
   waiting: {
-    next: "— začneme tady.",
-    wiring: "— dráty čekají.",
-    code: "— chybí už jen program.",
+    next: "– začneme tady.",
+    wiring: "– dráty čekají.",
+    code: "– chybí už jen program.",
   },
   minutes: 20,
   legacyTaskId: "beginner-led",
   imageKey: "led",
 
   brief: [
-    "Rozsvítíš svoji první LED. Ne vypínačem — programem.",
+    "Rozsvítíš svoji první LED. Ne vypínačem – programem.",
     "Arduino má na kraji řadu pinů. Každý z nich umí být zapnutý (HIGH) nebo vypnutý (LOW), a ty mu řekneš který a kdy.",
     "Nejdřív obvod poskládáš, pak napíšeš tři řádky kódu. Až to bude sedět, LED se rozsvítí přímo tady na obrazovce.",
   ],
@@ -48,7 +48,7 @@ export const lesson1: Lesson = {
   concept: {
     title: "Proč tam musí být rezistor",
     body:
-      "LED je nenasytná — kdyby mohla, vzala by si všechen proud, co jí Arduino nabídne, " +
+      "LED je nenasytná – kdyby mohla, vzala by si všechen proud, co jí Arduino nabídne, " +
       "a za vteřinu by se spálila. Rezistor je brzda: propustí jen tolik, kolik LED unese. " +
       "Bez něj to jednou blikne a je po ní. Proto ho tam kontrola vyžaduje.",
   },
@@ -70,14 +70,14 @@ export const lesson1: Lesson = {
         resistor: "resistor-220",
         hint:
           "Delší nožička LED (anoda) musí být v řadě s pinem 8 a rezistorem. " +
-          "Rezistor může stát na kterékoli straně LED — bez něj se LED spálí.",
+          "Rezistor může stát na kterékoli straně LED – bez něj se LED spálí.",
       },
     ],
   },
 
   wiringHints: [
     "Začni od Arduina: vytáhni drátek z pinu 8.",
-    "Do cesty mezi pin 8 a zemí vlož rezistor — kterákoli strana LED.",
+    "Do cesty mezi pin 8 a zemí vlož rezistor – kterákoli strana LED.",
     "Druhou nožičku LED spoj s GND, aby se obvod uzavřel.",
     "Nožičky LED nejsou stejné. Delší je anoda (kladná), kratší katoda.",
   ],
@@ -93,7 +93,7 @@ void setup() {
 }
 
 void loop() {
-  // ÚKOL 2: Rozsviť LED — pošli na pin HIGH.
+  // ÚKOL 2: Rozsviť LED – pošli na pin HIGH.
 
 }
 `,
@@ -138,10 +138,10 @@ void loop() {
       iterations: 3,
       verify: (frames) => ledEverOn(frames),
       hint:
-        "LED zatím nesvítí. Do loop() patří digitalWrite(led, HIGH) — a v setup() " +
+        "LED zatím nesvítí. Do loop() patří digitalWrite(led, HIGH) – a v setup() " +
         "musí být pinMode(led, OUTPUT), jinak Arduino neví, že má pin ovládat.",
       blockHint:
-        "LED zatím nesvítí. Do „pak pořád dokola“ patří „na pin 8 pošli HIGH“ — a do „na začátku jednou“ blok „nastav pin 8 jako výstup“, jinak Arduino neví, že má pin ovládat.",
+        "LED zatím nesvítí. Do „pak pořád dokola“ patří „na pin 8 pošli HIGH“ – a do „na začátku jednou“ blok „nastav pin 8 jako výstup“, jinak Arduino neví, že má pin ovládat.",
     },
     {
       label: "LED zůstane svítit",
@@ -150,10 +150,10 @@ void loop() {
          program, který LED zase zhasne, tady neprojde. */
       verify: (frames) => ledStaysOn(frames),
       hint:
-        "LED po chvíli zhasne. Tady má svítit pořád — zkontroluj, že v loop() " +
+        "LED po chvíli zhasne. Tady má svítit pořád – zkontroluj, že v loop() " +
         "nezapisuješ LOW a že píšeš na pin, na kterém máš LED zapojenou.",
       blockHint:
-        "LED po chvíli zhasne. Tady má svítit pořád — zkontroluj, jestli v „pak pořád dokola“ " +
+        "LED po chvíli zhasne. Tady má svítit pořád – zkontroluj, jestli v „pak pořád dokola“ " +
         "nic LED nevypíná a jestli posíláš signál na pin, na kterém máš LED.",
     },
   ],

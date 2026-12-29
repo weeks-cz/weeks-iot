@@ -57,7 +57,7 @@ export default async function LearnPage({
           {zapsat && <ZapsatLekci lessonKey={zapsat} />}
           <Card className="max-w-2xl p-6">
             <h1 className="heading-3 mb-2">Lekce právě chystáme</h1>
-            <p className="text-ink-500">Brzy se vrať — první lekce tu bude co nevidět.</p>
+            <p className="text-ink-500">Brzy se vrať – první lekce tu bude co nevidět.</p>
           </Card>
         </div>
       </main>

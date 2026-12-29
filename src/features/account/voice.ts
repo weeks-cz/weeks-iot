@@ -33,7 +33,7 @@ const GUARDIAN: AccountVoice = {
   overviewHeading: "Jak to jde v učebně",
   profilesHeading: "Profily dětí",
   profilesLead:
-    "Každé dítě má svůj postup a své projekty. PIN je nepovinný — hodí se, " +
+    "Každé dítě má svůj postup a své projekty. PIN je nepovinný – hodí se, " +
     "když sourozenci sdílejí jeden počítač.",
   canAddProfiles: true,
   deleteIntro:
@@ -46,7 +46,7 @@ const SELF: AccountVoice = {
   overviewHeading: "Tvůj postup",
   profilesHeading: "Můj profil",
   profilesLead:
-    "Tvůj postup a tvoje projekty. PIN je nepovinný — hodí se, když počítač " +
+    "Tvůj postup a tvoje projekty. PIN je nepovinný – hodí se, když počítač " +
     "sdílíš s někým dalším.",
   canAddProfiles: false,
   deleteIntro: "Zrušením smažeme tvůj postup i uložené projekty. Je to nevratné.",

@@ -119,11 +119,11 @@ export default function PrivacyPage() {
         </p>
         <ul>
           <li>
-            <strong>Google Analytics 4</strong> (Google Ireland Limited) — anonymní statistiky,
+            <strong>Google Analytics 4</strong> (Google Ireland Limited) – anonymní statistiky,
             které lekce děti dokončují a kde se ztrácí. Běží na všech stránkách, i v lekcích.
           </li>
           <li>
-            <strong>Meta Pixel</strong> (Meta Platforms Ireland Limited) — měření reklam.
+            <strong>Meta Pixel</strong> (Meta Platforms Ireland Limited) – měření reklam.
             Běží jen na veřejné části a v rodičovské zóně (registrace, účet), nikdy na
             dětských obrazovkách a v lekcích.
           </li>
@@ -145,7 +145,7 @@ export default function PrivacyPage() {
         <ul>
           <li>e-mailová adresa (nebo přihlášení přes Google),</li>
           <li>kraj, ve kterém bydlíte,</li>
-          <li>heslo — ukládá se jen jako nevratný otisk, takže ho nikdo nepřečte, ani my.</li>
+          <li>heslo – ukládá se jen jako nevratný otisk, takže ho nikdo nepřečte, ani my.</li>
         </ul>
         <p>
           Bez těchto údajů nelze účet provozovat, zpracováváme je proto na základě plnění
@@ -165,9 +165,9 @@ export default function PrivacyPage() {
         <h2>Údaje dítěte</h2>
         <ul>
           <li>přezdívka, kterou dítěti zvolíte (nemusí to být skutečné jméno),</li>
-          <li>datum narození — podle něj poznáme, kdy dítěti bude 15 let,</li>
+          <li>datum narození – podle něj poznáme, kdy dítěti bude 15 let,</li>
           <li>zvolený avatar,</li>
-          <li>postup v lekcích — kdy lekci začalo, dokončilo a jak dlouho mu trvala,</li>
+          <li>postup v lekcích – kdy lekci začalo, dokončilo a jak dlouho mu trvala,</li>
           <li>projekty, které v učebně vytvoří (zapojení obvodu, program).</li>
         </ul>
         <p>
@@ -204,12 +204,12 @@ export default function PrivacyPage() {
         <h2>Kdo se k údajům dostane</h2>
         <p>Technický provoz pro nás zajišťují zpracovatelé, se kterými máme smlouvu:</p>
         <ul>
-          <li>Supabase — databáze a přihlašování (servery v Evropské unii),</li>
-          <li>Vercel — provoz aplikace,</li>
-          <li>Resend — odesílání e-mailů,</li>
-          <li>Google — jen pokud se přihlašujete účtem Google,</li>
+          <li>Supabase – databáze a přihlašování (servery v Evropské unii),</li>
+          <li>Vercel – provoz aplikace,</li>
+          <li>Resend – odesílání e-mailů,</li>
+          <li>Google – jen pokud se přihlašujete účtem Google,</li>
           <li>Google Analytics 4 a Meta Platforms Ireland Limited (Meta Pixel a serverová
-            konverze) — jen po vašem souhlasu s cookies a marketingem, viz výše.</li>
+            konverze) – jen po vašem souhlasu s cookies a marketingem, viz výše.</li>
         </ul>
         <p>
           Údaje nepředáváme mimo Evropský hospodářský prostor bez odpovídajících záruk.
@@ -220,7 +220,7 @@ export default function PrivacyPage() {
         <h2>Jak dlouho údaje máme</h2>
         <p>
           Po dobu trvání účtu. Po jeho zrušení nebo po odvolání souhlasu údaje dítěte
-          smažeme nejpozději do 30 dnů. Výjimkou je záznam o souhlasu popsaný výše — ten
+          smažeme nejpozději do 30 dnů. Výjimkou je záznam o souhlasu popsaný výše – ten
           uchováváme nejdéle 3 roky od smazání účtu.
         </p>
         <p>
@@ -237,7 +237,7 @@ export default function PrivacyPage() {
         <p>
           Máte právo na přístup ke svým údajům, jejich opravu, výmaz, omezení zpracování,
           přenositelnost a právo vznést námitku. Souhlas můžete kdykoli odvolat v sekci
-          Účet → Souhlasy — stejně snadno, jako jste ho dali. Ozvěte se na{" "}
+          Účet → Souhlasy – stejně snadno, jako jste ho dali. Ozvěte se na{" "}
           {CONTROLLER.email}. Máte také právo podat stížnost u Úřadu pro ochranu osobních
           údajů, Pplk. Sochora 27, 170 00 Praha 7, uoou.gov.cz.
         </p>

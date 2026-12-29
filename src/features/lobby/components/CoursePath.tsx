@@ -72,7 +72,7 @@ export function CoursePath({
                 )}
                 <Link
                   href={`/kurz/${course.slug}/${lesson.slug}`}
-                  aria-label={`${i + 1}. ${lesson.title} — ${meta || "další lekce"}`}
+                  aria-label={`${i + 1}. ${lesson.title} – ${meta || "další lekce"}`}
                   aria-current={isCurrent ? "step" : undefined}
                   className="group relative flex items-center gap-4 rounded-sm py-2 sm:flex-col sm:gap-0 sm:py-0 sm:text-center"
                 >

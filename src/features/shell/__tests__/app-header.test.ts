@@ -9,8 +9,8 @@ const render = (viewer: Viewer, extra: { tone?: "dark" | "light"; inLesson?: boo
 
 /** href loga — Logo má jako jediný odkaz aria-label „Weeks Učebna — domů“. */
 const logoHref = (html: string) =>
-  html.match(/<a[^>]*href="([^"]*)"[^>]*aria-label="Weeks Učebna — domů"/)?.[1] ??
-  html.match(/<a[^>]*aria-label="Weeks Učebna — domů"[^>]*href="([^"]*)"/)?.[1];
+  html.match(/<a[^>]*href="([^"]*)"[^>]*aria-label="Weeks Učebna – domů"/)?.[1] ??
+  html.match(/<a[^>]*aria-label="Weeks Učebna – domů"[^>]*href="([^"]*)"/)?.[1];
 
 describe("AppHeader", () => {
   it("anonym: Přihlásit a Zkusit zdarma, žádná dětská navigace, logo na /", () => {

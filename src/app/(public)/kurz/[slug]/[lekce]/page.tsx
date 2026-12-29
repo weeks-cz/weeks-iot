@@ -73,7 +73,7 @@ export async function generateMetadata({
   const url = `${SITE.url}/kurz/${slug}/${lekce}`;
 
   return {
-    title: `${data.lesson.title} — ${data.course.title}`,
+    title: `${data.lesson.title} – ${data.course.title}`,
     description: data.lesson.summary ?? undefined,
     alternates: { canonical: url },
     /* Indexuje se jen první lekce. Ta je vstupní branou z reklamy

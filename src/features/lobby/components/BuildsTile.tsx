@@ -37,7 +37,7 @@ export function BuildsTile({
               {tile.reference && (
                 <span
                   className="absolute left-1.5 top-1.5 rounded-sm bg-paper/90 px-1.5 font-mono text-[0.625rem] uppercase tracking-wider text-ink-500"
-                  title="Vzorové zapojení — tvůj výtvor se uloží, až lekci zopakuješ."
+                  title="Vzorové zapojení – tvůj výtvor se uloží, až lekci zopakuješ."
                 >
                   vzor
                 </span>

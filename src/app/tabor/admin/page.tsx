@@ -153,7 +153,7 @@ export default function AdminPage() {
       {missingPins.length > 0 && (
         <div className="rounded-lg border border-red-500/40 bg-red-500/10 p-4 text-sm">
           <p className="font-semibold text-red-300">
-            ⚠ Chybí PIN ({missingPins.join(", ")}) — kiosek je zamčený
+            ⚠ Chybí PIN ({missingPins.join(", ")}) – kiosek je zamčený
           </p>
           <ul className="mt-2 list-disc space-y-1 pl-5 text-red-200/80">
             <li>
@@ -172,7 +172,7 @@ export default function AdminPage() {
               </li>
             )}
             <li className="text-red-200/60">
-              PINy stejně skončí v JS bundlu — env je tu jen kvůli rotaci a aby
+              PINy stejně skončí v JS bundlu – env je tu jen kvůli rotaci a aby
               produkční hodnoty nebyly v gitu.
             </li>
           </ul>

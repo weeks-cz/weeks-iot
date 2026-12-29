@@ -134,7 +134,7 @@ const PIN_LABELS: Partial<Record<ComponentType, Record<string, string>>> = {
   },
   "photoresistor": {
     vcc: "VCC (napájení)", gnd: "GND (zem)",
-    dout: "DO — jen ano/ne", aout: "AO — naměřená hodnota",
+    dout: "DO – jen ano/ne", aout: "AO – naměřená hodnota",
   },
 };
 
@@ -183,7 +183,7 @@ export const COMPONENT_REGISTRY: Record<ComponentType, ComponentSpec> = {
   "arduino-uno": {
     type: "arduino-uno",
     intro: {
-      what: "Malý počítač o velikosti dlaně. Nemá obrazovku ani klávesnici — místo toho má po krajích řadu pinů, kterými ovládá všechno, co k nim připojíš.",
+      what: "Malý počítač o velikosti dlaně. Nemá obrazovku ani klávesnici – místo toho má po krajích řadu pinů, kterými ovládá všechno, co k nim připojíš.",
       why: "Je to mozek obvodu. Program, který napíšeš, běží právě v něm.",
     },
     label: "Arduino Uno",
@@ -220,7 +220,7 @@ export const COMPONENT_REGISTRY: Record<ComponentType, ComponentSpec> = {
   "breadboard-half": {
     type: "breadboard-half",
     intro: {
-      what: "Deska plná dírek, do kterých se zapichují součástky. Nic se nepájí — všechno jde zase vytáhnout.",
+      what: "Deska plná dírek, do kterých se zapichují součástky. Nic se nepájí – všechno jde zase vytáhnout.",
       why: "Pět dírek v jednom sloupci (a–e, nebo f–j) je uvnitř propojených. Dvě nožičky spojíš tím, že je zapíchneš do stejného sloupce na stejné polovině desky. Dlouhé řady + a − u okrajů jsou propojené po celé délce.",
     },
     label: "Breadboard",
@@ -263,7 +263,7 @@ export const COMPONENT_REGISTRY: Record<ComponentType, ComponentSpec> = {
     type: "resistor-220",
     intro: {
       what: "Brzdí proud. Sám nic nedělá, ale pustí dál jen tolik proudu, kolik LED unese.",
-      why: "Bez něj by si LED vzala všechno, co jí Arduino nabídne, a spálila by se. Je jedno, jestli stojí před LED, nebo za ní — hlavně ať je v cestě.",
+      why: "Bez něj by si LED vzala všechno, co jí Arduino nabídne, a spálila by se. Je jedno, jestli stojí před LED, nebo za ní – hlavně ať je v cestě.",
     }, label: "Rezistor 220 Ω",
     wokwiTag: "wokwi-resistor",
     wokwiAttrs: { value: "220" },
@@ -327,7 +327,7 @@ export const COMPONENT_REGISTRY: Record<ComponentType, ComponentSpec> = {
   "photoresistor": {
     type: "photoresistor",
     intro: {
-      what: "Čidlo světla. Měří, kolik je kolem něj světla, a posílá číslo — velké ve světle, malé ve tmě.",
+      what: "Čidlo světla. Měří, kolik je kolem něj světla, a posílá číslo – velké ve světle, malé ve tmě.",
       why: "Potřebuje tři drátky: napájení (VCC), zem (GND) a výstup (AO), kterým hodnotu posílá.",
     }, label: "Fotorezistor",
     wokwiTag: "wokwi-photoresistor-sensor",

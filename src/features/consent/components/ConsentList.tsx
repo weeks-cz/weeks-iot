@@ -86,7 +86,7 @@ export function ConsentList({ statuses }: { statuses: ConsentStatus[] }) {
             {status.required && status.granted && (
               <p className="mt-3 text-xs leading-relaxed text-ink-500">
                 {status.kind === "parental"
-                  ? "Bez tohoto souhlasu nemáme právní základ zpracovávat údaje dítěte. Jeho odvolání proto znamená zrušení účtu — potvrdíte to v dalším kroku."
+                  ? "Bez tohoto souhlasu nemáme právní základ zpracovávat údaje dítěte. Jeho odvolání proto znamená zrušení účtu – potvrdíte to v dalším kroku."
                   : "Bez potvrzení podmínek nelze účet provozovat. Odvolání znamená zrušení účtu."}
               </p>
             )}

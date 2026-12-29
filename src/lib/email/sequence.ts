@@ -127,12 +127,12 @@ export function welcomeEmail(ctx: SequenceContext): EmailTemplate {
       paragraphs: ctx.formal
         ? [
             `Profil ${ctx.nick} je připravený a první lekce čeká.`,
-            "V lekci se skládá obvod přímo v prohlížeči — žádné součástky ani instalace nejsou potřeba. Zabere to asi dvacet minut.",
+            "V lekci se skládá obvod přímo v prohlížeči – žádné součástky ani instalace nejsou potřeba. Zabere to asi dvacet minut.",
             "V sekci Účet uvidíte, co dítě dokázalo, a kdykoli tam můžete upravit souhlasy nebo účet zrušit.",
           ]
         : [
             `Profil ${ctx.nick} je připravený a první lekce čeká.`,
-            "Obvod poskládáš přímo v prohlížeči — nepotřebuješ součástky ani nic instalovat. Zabere to asi dvacet minut.",
+            "Obvod poskládáš přímo v prohlížeči – nepotřebuješ součástky ani nic instalovat. Zabere to asi dvacet minut.",
             "V sekci Účet máš přehled o svém postupu a můžeš tam kdykoli upravit souhlasy.",
           ],
       button: {
@@ -225,7 +225,7 @@ export function campEmail(ctx: SequenceContext): EmailTemplate {
       heading: "Zatím jezdíme jen v Praze a Karlových Varech",
       paragraphs: [
         "Do vašeho kraje se s letním táborem zatím nedostaneme.",
-        "Napište nám ale své město. Podle toho, kde je zájem, se rozhodujeme, kam expandovat — a je to jediný podklad, který se nedá koupit ani odhadnout.",
+        "Napište nám ale své město. Podle toho, kde je zájem, se rozhodujeme, kam expandovat – a je to jediný podklad, který se nedá koupit ani odhadnout.",
       ],
       button: {
         label: "Přidat své město",

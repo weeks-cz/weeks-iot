@@ -168,7 +168,7 @@ export function StepList({ steps, current }: Props) {
 
               <span className={step.done ? "line-through decoration-ink/20" : undefined}>
                 {step.instruction}
-                <span className="sr-only">{step.done ? " — hotovo" : " — zbývá"}</span>
+                <span className="sr-only">{step.done ? " – hotovo" : " – zbývá"}</span>
               </span>
             </li>
           );

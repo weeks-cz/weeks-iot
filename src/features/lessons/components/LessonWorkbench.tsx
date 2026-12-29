@@ -641,7 +641,7 @@ export function LessonWorkbench({
 
           <p className="lesson-body max-w-prose text-ink-500">
             Tohle jsou všechny součástky, které budeš potřebovat. Podívej se na
-            ně — za chvíli je budeš skládat dohromady.
+            ně – za chvíli je budeš skládat dohromady.
           </p>
 
           <PartsIntro
@@ -861,7 +861,7 @@ export function LessonWorkbench({
               {mode === "code" && vocabulary.length > 0 && (
                 <div className="rounded-md border border-ink/15 bg-paper-soft p-4">
                   <p className="mb-3 font-display text-lg font-semibold">
-                    Tahák — příkazy téhle lekce
+                    Tahák – příkazy téhle lekce
                   </p>
                   <dl className="flex flex-col gap-3">
                     {vocabulary.map((entry) => (
@@ -976,7 +976,7 @@ export function LessonWorkbench({
                 <Card className="p-4">
                   <MonoLabel className="mb-3">Řešení</MonoLabel>
                   <p className="leading-relaxed text-ink-700">
-                    Řešení ti poskládáme do bloků. Spustit ho je na tobě — a mrkni, čím se liší
+                    Řešení ti poskládáme do bloků. Spustit ho je na tobě – a mrkni, čím se liší
                     od toho, co máš teď.
                   </p>
                   <div className="mt-3">
@@ -1004,7 +1004,7 @@ export function LessonWorkbench({
                   <CodeView code={lesson.solution} />
 
                   <p className="mt-3 text-sm leading-relaxed text-ink-500">
-                    Přepiš si to, nebo si to nech vložit. Spustit to je na tobě —
+                    Přepiš si to, nebo si to nech vložit. Spustit to je na tobě –
                     a mrkni, čím se to liší od toho, co máš teď.
                   </p>
 
@@ -1049,7 +1049,7 @@ export function LessonWorkbench({
                 <div ref={successRef} className="flex scroll-mb-3 flex-col gap-3">
                   <div className="animate-pop">
                     <Alert tone="success" title="Funguje to!">
-                      Program dělá přesně to, co má. Podívej se, jak obvod běží —
+                      Program dělá přesně to, co má. Podívej se, jak obvod běží –
                       a až se vynadíváš, pojď dál.
                     </Alert>
                   </div>
@@ -1068,8 +1068,8 @@ export function LessonWorkbench({
                 <p className="rounded-md border border-primary-600 bg-primary-50 px-3 py-2 text-sm leading-relaxed text-primary-800">
                   <Hand className="mr-1.5 inline h-4 w-4 align-text-bottom" aria-hidden="true" />
                   {interactive.length > 1
-                    ? "Tlačítka v obvodu si můžeš zmáčknout — podrž je a dívej se, co to udělá."
-                    : "Tlačítko v obvodu si můžeš zmáčknout — podrž ho a dívej se, co to udělá."}
+                    ? "Tlačítka v obvodu si můžeš zmáčknout – podrž je a dívej se, co to udělá."
+                    : "Tlačítko v obvodu si můžeš zmáčknout – podrž ho a dívej se, co to udělá."}
                 </p>
               )}
 
@@ -1118,7 +1118,7 @@ export function LessonWorkbench({
               {usesSerial && <SerialMonitor lines={player.frame?.serial ?? NO_LINES} ran={run !== null} />}
 
               {run?.shortCircuit && (
-                <Alert tone="danger" title="Zkrat — program se nespustil" className="run-feedback">
+                <Alert tone="danger" title="Zkrat – program se nespustil" className="run-feedback">
                   {run.shortCircuit}
                 </Alert>
               )}
@@ -1168,7 +1168,7 @@ export function LessonWorkbench({
                         <span className={outcome.passed ? "text-ink-500" : "text-ink"}>
                           {outcome.label}
                           <span className="sr-only">
-                            {outcome.passed ? " — splněno" : " — zatím ne"}
+                            {outcome.passed ? " – splněno" : " – zatím ne"}
                           </span>
                         </span>
                       </li>

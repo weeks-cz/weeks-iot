@@ -120,7 +120,7 @@ export function CourseOutlineList({ courseSlug, lessons, serverCompleted, mergeA
               <div className="min-w-0 flex-1">
                 <h3 className="font-display font-semibold text-ink">
                   {lesson.title}
-                  {isDone && <span className="sr-only"> — hotovo</span>}
+                  {isDone && <span className="sr-only"> – hotovo</span>}
                 </h3>
                 {lesson.summary && (
                   <p className="text-sm leading-relaxed text-ink-500">{lesson.summary}</p>

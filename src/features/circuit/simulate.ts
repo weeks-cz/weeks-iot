@@ -505,7 +505,7 @@ export interface PinDiagnostic {
 }
 
 const POWER_MESSAGE = (where: string) =>
-  `Zkrat! ${where} je spojené přímo se zemí — ve skutečnosti by se deska mohla poškodit.`;
+  `Zkrat! ${where} je spojené přímo se zemí – ve skutečnosti by se deska mohla poškodit.`;
 
 /** Statický zkrat: napájecí pin je drátem spojený přímo se zemí. */
 export function shortCircuitInCircuit(circuit: Circuit): string | null {
@@ -546,10 +546,10 @@ function runtimeShortCircuit(
     const high = (board.outputs.get(number) ?? 0) > 0;
 
     if (high && grounds.has(net)) {
-      return `Zkrat! Pin ${number} je nastavený jako výstup a je spojený přímo se zemí — ve skutečnosti by se deska mohla poškodit. Mezi pin a zem patří vždycky součástka, třeba LED s rezistorem.`;
+      return `Zkrat! Pin ${number} je nastavený jako výstup a je spojený přímo se zemí – ve skutečnosti by se deska mohla poškodit. Mezi pin a zem patří vždycky součástka, třeba LED s rezistorem.`;
     }
     if (!high && powers.has(net)) {
-      return `Zkrat! Pin ${number} je nastavený jako výstup a je spojený přímo s napájením 5 V — ve skutečnosti by se deska mohla poškodit.`;
+      return `Zkrat! Pin ${number} je nastavený jako výstup a je spojený přímo s napájením 5 V – ve skutečnosti by se deska mohla poškodit.`;
     }
   }
 

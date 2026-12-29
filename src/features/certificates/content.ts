@@ -19,7 +19,7 @@ export const CERTIFICATES: Record<string, CertificateContent> = {
   iot: {
     projectLessonSlug: "nocni-svetlo",
     skills: [
-      "Zapojit obvod na nepájivém poli — LED, rezistor, tlačítko, bzučák",
+      "Zapojit obvod na nepájivém poli – LED, rezistor, tlačítko, bzučák",
       "Ovládat výstupy a číst vstupy Arduina",
       "Pracovat s analogovou hodnotou: fotorezistor a plynulý jas",
       "Napsat program se smyčkou, podmínkou a časováním",

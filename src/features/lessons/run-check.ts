@@ -68,13 +68,13 @@ export function pinDiagnosticMessage(d: PinDiagnostic): PinDiagnosticMessage {
     return {
       pin: d.pin,
       message: `Pin ${d.pin} nemá PWM (vlnovku ~), takže analogWrite na něm umí jen zapnout, nebo vypnout. Plynulý jas dá pin s vlnovkou.`,
-      blockMessage: `Pin ${d.pin} nemá PWM (vlnovku ~), takže plynulý jas na něm nepůjde — jen zapnutí a vypnutí.`,
+      blockMessage: `Pin ${d.pin} nemá PWM (vlnovku ~), takže plynulý jas na něm nepůjde – jen zapnutí a vypnutí.`,
     };
   }
   return {
     pin: d.pin,
-    message: `Pin ${d.pin} není nastavený jako výstup — přidej do setup() pinMode(${d.pin}, OUTPUT).`,
-    blockMessage: `Pin ${d.pin} není nastavený jako výstup — přidej do „na začátku jednou“ blok „nastav pin ${d.pin} jako výstup“.`,
+    message: `Pin ${d.pin} není nastavený jako výstup – přidej do setup() pinMode(${d.pin}, OUTPUT).`,
+    blockMessage: `Pin ${d.pin} není nastavený jako výstup – přidej do „na začátku jednou“ blok „nastav pin ${d.pin} jako výstup“.`,
   };
 }
 

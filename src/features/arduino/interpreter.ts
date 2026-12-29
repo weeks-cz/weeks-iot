@@ -309,7 +309,7 @@ export class Interpreter {
 
       case "member":
         throw new RuntimeError(
-          `${expr.object}.${expr.property} se používá jako funkce — chybí za tím závorky.`,
+          `${expr.object}.${expr.property} se používá jako funkce – chybí za tím závorky.`,
           expr.line,
         );
 
@@ -339,7 +339,7 @@ export class Interpreter {
       case "*": return num(l) * num(r);
       case "/":
         if (num(r) === 0) {
-          throw new RuntimeError("Dělíš nulou — to Arduino neumí a nikdo jiný taky ne.", line);
+          throw new RuntimeError("Dělíš nulou – to Arduino neumí a nikdo jiný taky ne.", line);
         }
         /* Celočíselné dělení, jak to dělá C++ u int. */
         return Number.isInteger(num(l)) && Number.isInteger(num(r))
@@ -438,7 +438,7 @@ export class Interpreter {
     const fn = this.functions.get(name);
     if (!fn) {
       throw new RuntimeError(
-        `Funkci "${name}" neznám. Zkontroluj překlep — a jestli sis ji psal sám, ` +
+        `Funkci "${name}" neznám. Zkontroluj překlep – a jestli sis ji psal sám, ` +
           `musí být napsaná mimo setup() a loop().`,
         line,
       );

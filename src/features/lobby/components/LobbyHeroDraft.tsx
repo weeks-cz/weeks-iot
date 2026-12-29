@@ -43,7 +43,7 @@ export function LobbyHeroDraft({
       thumbnail={
         <CircuitThumb
           circuit={refined.circuit}
-          label={`Tvůj rozdělaný obvod — ${refined.state.lesson.title}`}
+          label={`Tvůj rozdělaný obvod – ${refined.state.lesson.title}`}
           height={HERO_THUMB_HEIGHT}
         />
       }

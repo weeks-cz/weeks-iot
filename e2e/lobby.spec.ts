@@ -44,14 +44,14 @@ test("anonym vyřeší první lekci a lobby ho vrátí k dalšímu kroku", async
   await page.getByRole("button", { name: /Mám hotovo/ }).click({ timeout: 30_000 });
 
   // Malá oslava: titulek lekce + „svítí.“ a amber „Další lekce“ bez účtu.
-  await expect(page.getByRole("heading", { name: /Rozsviť LEDku\s*— a svítí\./ })).toBeVisible({
+  await expect(page.getByRole("heading", { name: /Rozsviť LEDku\s*– a svítí\./ })).toBeVisible({
     timeout: 30_000,
   });
   await expect(page.getByRole("link", { name: /Další lekce/ })).toBeVisible();
 
   // Logo vede na přehled kurzu, kde po připojení naskočí hero „Pokračovat“ —
   // hned, bez znovunačtení: AnonHomeLink relaci odebírá.
-  await page.getByRole("banner").getByRole("link", { name: "Weeks Učebna — domů" }).click();
+  await page.getByRole("banner").getByRole("link", { name: "Weeks Učebna – domů" }).click();
   await expect(page).toHaveURL(/\/kurz\/iot\/?$/);
   // Hero AnonLobby, ne osnova pod ním: „Pokračovat lekcí 2“ v osnově se
   // vykreslí i tehdy, když AnonLobby vůbec nenaskočí.

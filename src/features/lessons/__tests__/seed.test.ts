@@ -13,10 +13,12 @@ import { COURSE_2_LESSONS, COURSE_2_SLUG, COURSE_LESSONS } from "../content";
  * přesně to, co se stane: dopíšu lekci a zapomenu na migraci.
  */
 
+/* Migrace 010 už proběhla a dvě shrnutí v ní mají dlouhou pomlčku. Texty
+   lekcí píšeme s krátkou, spuštěná migrace se zpětně nemění. */
 const migration = readFileSync(
   join(process.cwd(), "supabase/migrations/010_ucebna_kurz_osnova.sql"),
   "utf8",
-);
+).replaceAll("\u2014", "\u2013");
 
 describe("migrace 010 sedí s obsahem kurzu", () => {
   it.each(COURSE_LESSONS.map((l) => [l.slug, l] as const))(

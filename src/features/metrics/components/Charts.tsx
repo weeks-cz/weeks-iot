@@ -61,7 +61,7 @@ export function StatTile({
   const verdict = verdictOf(compareValue, stat.target);
   const style = VERDICT_STYLE[verdict];
 
-  const shown = isRatio ? (pct === null ? "—" : `${pct.toFixed(0)}`) : cs.format(stat.value);
+  const shown = isRatio ? (pct === null ? "–" : `${pct.toFixed(0)}`) : cs.format(stat.value);
   const progress = stat.target
     ? Math.min(100, ((compareValue ?? 0) / stat.target.gate) * 100)
     : null;
@@ -122,7 +122,7 @@ export function Funnel({ stages }: { stages: FunnelStage[] }) {
   return (
     <table className="w-full border-collapse">
       <caption className="sr-only">
-        Trychtýř registrace — počet lidí v každém kroku
+        Trychtýř registrace – počet lidí v každém kroku
       </caption>
       <thead className="sr-only">
         <tr>
@@ -235,7 +235,7 @@ export function Timeline({ points }: { points: TimePoint[] }) {
   if (total === 0 && points.every((p) => p.lessonStarts === 0)) {
     return (
       <p className="py-8 text-center font-mono text-xs text-ink-300">
-        zatím žádná data — čísla se objeví, jakmile začnou chodit návštěvy
+        zatím žádná data – čísla se objeví, jakmile začnou chodit návštěvy
       </p>
     );
   }

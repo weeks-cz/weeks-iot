@@ -23,14 +23,14 @@ export function confirmSignupEmail(url: string): EmailTemplate {
       preheader: "Jeden klik a účet v učebně je hotový.",
       heading: "Potvrďte svou e-mailovou adresu",
       paragraphs: [
-        "Vítejte v učebně Weeks. Ještě potvrďte, že tahle adresa opravdu patří vám — " +
+        "Vítejte v učebně Weeks. Ještě potvrďte, že tahle adresa opravdu patří vám – " +
           "je to poslední krok.",
         "Potvrzení potřebujeme proto, že jako zákonný zástupce spravujete profil dítěte. " +
           "Bez ověřené adresy bychom vám nemohli poslat ani obnovu hesla.",
       ],
       button: { label: "Potvrdit adresu", url },
       footnote:
-        "Odkaz platí 24 hodin. Pokud jste si účet nezakládali, tenhle e-mail ignorujte — " +
+        "Odkaz platí 24 hodin. Pokud jste si účet nezakládali, tenhle e-mail ignorujte – " +
         "bez potvrzení účet do sedmi dnů sami smažeme.",
     },
   };
@@ -49,7 +49,7 @@ export function magicLinkEmail(url: string): EmailTemplate {
       button: { label: "Přihlásit se", url },
       footnote:
         "Odkaz platí 60 minut a použít ho lze jednou. " +
-        "Pokud jste o přihlášení nežádali, nic nedělejte — bez otevření odkazu se nic nestane.",
+        "Pokud jste o přihlášení nežádali, nic nedělejte – bez otevření odkazu se nic nestane.",
     },
   };
 }
@@ -66,7 +66,7 @@ export function recoveryEmail(url: string): EmailTemplate {
       ],
       button: { label: "Nastavit nové heslo", url },
       footnote:
-        "Odkaz platí 60 minut. Pokud jste o obnovu nežádali, tenhle e-mail ignorujte — " +
+        "Odkaz platí 60 minut. Pokud jste o obnovu nežádali, tenhle e-mail ignorujte – " +
         "vaše dosavadní heslo zůstává v platnosti a nikdo se k účtu nedostal.",
     },
   };

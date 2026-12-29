@@ -31,9 +31,9 @@ describe("waitingLine", () => {
     );
     expect(out).toMatchInlineSnapshot(`
       [
-        "Rozsviť LEDku — začneme tady.",
-        "Rozsviť LEDku — dráty čekají.",
-        "Rozsviť LEDku — chybí už jen program.",
+        "Rozsviť LEDku – začneme tady.",
+        "Rozsviť LEDku – dráty čekají.",
+        "Rozsviť LEDku – chybí už jen program.",
         "Blikání je na řadě.",
         "Blikání čeká na dráty.",
         "Blikání čeká na program.",

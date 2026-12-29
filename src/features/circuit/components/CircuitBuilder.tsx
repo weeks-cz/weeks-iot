@@ -391,7 +391,7 @@ export function CircuitBuilder({
                     <SafeToolButton
                       onClick={() => dispatch({ type: "ROTATE", id: selectedComp.id })}
                       disabled={rotationBlocked}
-                      title={rotationBlocked ? "Tady se otočit nedá — nožička by padla do obsazené dírky." : "Otočit o čtvrt kola (R)"}
+                      title={rotationBlocked ? "Tady se otočit nedá – nožička by padla do obsazené dírky." : "Otočit o čtvrt kola (R)"}
                       className="flex min-h-11 items-center gap-2 rounded-md border border-ink bg-paper px-3.5 text-sm font-semibold text-ink shadow-hard-sm hover:bg-primary-50 disabled:opacity-40"
                     >
                       <RotateCw className="h-4 w-4 text-primary-700" aria-hidden="true" />
@@ -502,7 +502,7 @@ export function CircuitBuilder({
         <p className="border-t border-ink/10 bg-paper-soft px-4 py-2.5 text-sm leading-snug text-ink-500">
           <strong className="font-semibold text-ink">Součástku</strong> přetáhni z nabídky do
           plochy. <strong className="font-semibold text-ink">Drátek</strong> natáhneš klepnutím
-          na jednu tečku a pak na druhou — chytne se ta nejbližší. Tahem po prázdné ploše se
+          na jednu tečku a pak na druhou – chytne se ta nejbližší. Tahem po prázdné ploše se
           rozhlédneš.
         </p>
       )}
