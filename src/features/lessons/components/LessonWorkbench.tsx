@@ -293,7 +293,9 @@ export function LessonWorkbench({
            Od začátku náhledu se vejde LED i „Mám hotovo“. */
         const oneColumn = !window.matchMedia("(min-width: 1024px)").matches;
         if (oneColumn) previewColumn.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-        else successRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+        /* Tlačítko k dolnímu okraji, ne doprostřed: na notebooku (768 px) pak
+           nad ním zbude místo na celý obvod i se svítící LED. */
+        else successRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
       });
       return () => cancelAnimationFrame(id);
     }
@@ -1126,7 +1128,7 @@ export function LessonWorkbench({
               )}
 
               {run?.passed && (
-                <div ref={successRef} className="flex flex-col gap-3">
+                <div ref={successRef} className="flex scroll-mb-3 flex-col gap-3">
                   <div className="animate-pop">
                     <Alert tone="success" title="Funguje to!">
                       Program dělá přesně to, co má. Podívej se, jak obvod běží —

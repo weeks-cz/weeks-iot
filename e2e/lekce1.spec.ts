@@ -58,6 +58,25 @@ test.describe("notebook", () => {
     await help.click();
     await expect(page.locator("[data-comp-id]")).toHaveCount(3);
   });
+
+  test("po úspěchu je vidět svítící LED i tlačítko dál", async ({ page }) => {
+    await openWiring(page);
+    const hint = page.getByRole("button", { name: /Nevím si rady|Poradit víc/ });
+    while (await hint.count()) await hint.first().click();
+    const next = page.getByRole("button", { name: /Napsat program/ }).filter({ visible: true });
+    const assist = page.getByRole("button", { name: "Zapoj tenhle krok za mě" });
+    for (let i = 0; i < 10 && !(await next.count()); i++) await assist.first().click();
+    await next.click();
+    await expect(page.locator(".blocklyFlyout .blocklyDraggable").first()).toBeVisible({ timeout: 30_000 });
+    while (await hint.count()) await hint.first().click();
+    await page.getByRole("button", { name: "Ukázat řešení" }).click();
+    await page.getByRole("button", { name: "Poskládat řešení do bloků" }).click();
+    await page.getByRole("button", { name: "Spustit", exact: true }).click();
+    await expect(page.getByRole("button", { name: /Mám hotovo/ })).toBeInViewport({ ratio: 1, timeout: 15_000 });
+    // Hlavička stránky překrývá horních 65 px.
+    const ledTop = async () => (await page.locator("wokwi-led svg").first().boundingBox())!.y;
+    await expect.poll(ledTop).toBeGreaterThan(65);
+  });
 });
 
 for (const [name, viewport, dx, dy] of [
