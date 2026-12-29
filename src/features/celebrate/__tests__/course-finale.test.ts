@@ -162,3 +162,25 @@ describe("CourseFinale — čísla a tábor", () => {
     );
   });
 });
+
+describe("CourseFinale — navazující kurz", () => {
+  const next = { href: "/kurz/iot-2", title: "Elektronika a IoT 2" };
+
+  it("dokud kurz 2 není zveřejněný, zůstává „Další kurz chystáme“", () => {
+    const html = render();
+    expect(textOf(html)).toContain("Další kurz chystáme");
+    expect(html).not.toContain('href="/kurz/iot-2"');
+  });
+
+  it("zveřejněný kurz 2: dítě dostane odkaz a amber zůstane certifikátu", () => {
+    const html = render({ nextCourse: next });
+    expect(textOf(html)).not.toContain("Další kurz chystáme");
+    expect(html).toMatch(/href="\/kurz\/iot-2"[^>]*>Pokračovat kurzem Elektronika a IoT 2/);
+    expect(count(html, "bg-cta-500")).toBe(1);
+  });
+
+  it("zveřejněný kurz 2 najde i anonym", () => {
+    const html = render({ mode: "anon", nick: null, childId: null, nextCourse: next });
+    expect(html).toContain('href="/kurz/iot-2"');
+  });
+});

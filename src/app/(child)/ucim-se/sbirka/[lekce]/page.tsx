@@ -22,9 +22,13 @@ export default async function BuildDetailPage({
   const { data } = await loadCollection(`/ucim-se/sbirka/${lekce}`);
 
   /* Jen hotové publikované lekce: nehotová i neexistující je 404. */
-  const item = collectionItems(data.path, data.builds).find((i) => i.slug === lekce);
-  if (!item) notFound();
-  const build = data.builds.get(lekce);
+  /* Slug lekce je jedinečný napříč kurzy, hledá se ve všech kurzech sbírky. */
+  const entry = data.collection.find((c) =>
+    collectionItems(c.path, c.builds).some((i) => i.slug === lekce),
+  );
+  const item = entry && collectionItems(entry.path, entry.builds).find((i) => i.slug === lekce);
+  if (!entry || !item) notFound();
+  const build = entry.builds.get(lekce);
 
   return (
     <main className="flex-1 bg-paper">
@@ -70,7 +74,7 @@ export default async function BuildDetailPage({
         </section>
 
         <div className="mt-8">
-          <ButtonLink variant="primary" href={`/kurz/${data.course.slug}/${item.slug}`}>
+          <ButtonLink variant="primary" href={`/kurz/${entry.course.slug}/${item.slug}`}>
             Otevřít lekci znovu
           </ButtonLink>
         </div>

@@ -68,6 +68,20 @@ export function heroState(
 }
 
 /**
+ * Kurzy ve sbírce. Kurz lobby tam je vždycky; navazující jen tehdy, když
+ * je zveřejněný (jinak ho dotaz na osnovu nevrátí a sem přijde null)
+ * a dítě v něm aspoň jednu lekci dokončilo. Dřív sbírka znala jen kurz 1,
+ * takže po dokončení kurzu 2 lobby slibovalo certifikát „ve sbírce“, kde
+ * nebyl.
+ */
+export function collectionCourses<T extends { path: readonly PathLesson[] }>(
+  main: T,
+  next: T | null,
+): T[] {
+  return next && next.path.some((l) => l.done) ? [main, next] : [main];
+}
+
+/**
  * Kurz je hotový, když je hotová KAŽDÁ publikovaná lekce (stejné pravidlo
  * jako u certifikátu). Prázdný kurz hotový není.
  */

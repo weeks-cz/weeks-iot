@@ -7,7 +7,13 @@ import { earnedCertificates, type EarnedCertificate } from "@/features/certifica
 import type { CampOffer } from "@/features/camp/offer";
 import { parentCampOffer } from "@/features/camp/parent-offer";
 import { COURSE_2_SLUG } from "@/features/lessons/content";
-import { coursePath, nextCourseOffer, type NextCourse, type PathLesson } from "./model";
+import {
+  collectionCourses,
+  coursePath,
+  nextCourseOffer,
+  type NextCourse,
+  type PathLesson,
+} from "./model";
 
 /** Lobby čte jediný kurz, dokud je jediný (návrh §5.2). */
 const LOBBY_COURSE = "iot";
@@ -25,6 +31,14 @@ export interface LobbyStats {
   certificates: number;
 }
 
+/** Jeden kurz ve sbírce: cesta, uložené výtvory a certifikát. */
+export interface CollectionCourse {
+  course: { slug: string; title: string };
+  path: PathLesson[];
+  builds: Map<string, SavedBuild>;
+  certificate: EarnedCertificate | null;
+}
+
 export interface LobbyData {
   course: { slug: string; title: string };
   /** Publikované lekce kurzu. Prázdné, když kurz v databázi chybí. */
@@ -35,6 +49,8 @@ export interface LobbyData {
   stats: LobbyStats;
   /** Navazující kurz po dokončení tohohle; jinak null. */
   nextCourse: NextCourse | null;
+  /** Kurzy ve sbírce (`collectionCourses`): první je vždy kurz lobby. */
+  collection: CollectionCourse[];
 }
 
 /**
@@ -51,7 +67,7 @@ export interface LobbyData {
 export async function getLobbyData(child: ChildSummary, parentId: string): Promise<LobbyData> {
   const supabase = await createClient();
 
-  const [outline, progress, builds, certificates, camp, nextOutline] = await Promise.all([
+  const [outline, progress, builds, certificates, camp, nextOutline, nextBuilds] = await Promise.all([
     getCourseOutline(LOBBY_COURSE),
     supabase
       .from("progress")
@@ -75,6 +91,12 @@ export async function getLobbyData(child: ChildSummary, parentId: string): Promi
       console.error("[lobby] navazující kurz se nenačetl", error);
       return null;
     }),
+    /* Výtvory navazujícího kurzu se ukážou, jen když je kurz zveřejněný
+       (viz `collectionCourses`); bez nich sbírka kreslí vzorová zapojení. */
+    childBuilds(child.id, NEXT_COURSE).catch((error: unknown) => {
+      console.error("[lobby] výtvory navazujícího kurzu se nenačetly", error);
+      return new Map<string, SavedBuild>();
+    }),
   ]);
 
   /* Bez postupu by hero lhal („Postavíme první obvod?" dítěti, které má
@@ -87,31 +109,42 @@ export async function getLobbyData(child: ChildSummary, parentId: string): Promi
   const path = coursePath(published, completed);
 
   const nextPublished = (nextOutline?.lessons ?? []).filter((l) => l.isPublished);
+  const nextPath = coursePath(
+    nextPublished,
+    new Set(nextPublished.filter((l) => doneIds.has(l.id)).map((l) => l.slug)),
+  );
   const nextCourse = nextCourseOffer(
     path,
-    nextOutline
+    nextOutline ? { slug: nextOutline.slug, title: nextOutline.title, path: nextPath } : null,
+  );
+
+  const course = { slug: outline?.slug ?? LOBBY_COURSE, title: outline?.title ?? "Kurz" };
+  const certificate = certificates.find((c) => c.courseSlug === LOBBY_COURSE) ?? null;
+  const collection = collectionCourses<CollectionCourse>(
+    { course, path, builds, certificate },
+    nextOutline && nextPath.length > 0
       ? {
-          slug: nextOutline.slug,
-          title: nextOutline.title,
-          path: coursePath(
-            nextPublished,
-            new Set(nextPublished.filter((l) => doneIds.has(l.id)).map((l) => l.slug)),
-          ),
+          course: { slug: nextOutline.slug, title: nextOutline.title },
+          path: nextPath,
+          builds: nextBuilds,
+          certificate: certificates.find((c) => c.courseSlug === nextOutline.slug) ?? null,
         }
       : null,
   );
 
   return {
-    course: { slug: outline?.slug ?? LOBBY_COURSE, title: outline?.title ?? "Kurz" },
+    course,
     path,
     builds,
-    certificate: certificates.find((c) => c.courseSlug === LOBBY_COURSE) ?? null,
+    certificate,
     camp,
     stats: {
       lessons: completed.size,
-      builds: completed.size,
+      /* Obvody ze všech kurzů ve sbírce, ať sedí s počtem certifikátů. */
+      builds: collection.reduce((n, c) => n + c.path.filter((l) => l.done).length, 0),
       certificates: certificates.length,
     },
     nextCourse,
+    collection,
   };
 }
