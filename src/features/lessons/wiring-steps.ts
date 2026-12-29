@@ -177,7 +177,15 @@ export function wiringSteps(circuit: Circuit, spec: WiringSpec): WiringStep[] {
     /* Název z lekce, ne z registru: autor lekce píše „červená LED", registr
        „LED červená". A za dvojtečkou stojí první pád, takže odpadá i
        skloňování, které by se jinak muselo řešit u každé součástky. */
-    const label = spec.parts.find((p) => p.type === type)?.label ?? getComponentSpec(type).label;
+    const labels = spec.parts.filter((p) => p.type === type).map((p) => p.label);
+    const label = labels[0] ?? getComponentSpec(type).label;
+    /* Dvě pojmenované součástky („tlačítko hráče 1“ a „… hráče 2“) se pokládají
+       každá pod svým jménem. S počítadlem by druhý krok zněl „tlačítko
+       hráče 1 (2. ze 2)“. „Rezistor“ a „druhý rezistor“ zůstávají na počítadle. */
+    const named =
+      needed > 1 &&
+      new Set(labels).size === needed &&
+      new Set(labels.map((l) => l.split(" ")[0])).size === 1;
 
     for (let i = 0; i < needed; i++) {
       steps.push({
@@ -185,8 +193,9 @@ export function wiringSteps(circuit: Circuit, spec: WiringSpec): WiringStep[] {
         /* Krátká věta v rozkazovacím způsobu. Instrukce se čte koutkem oka
            uprostřed práce, takže se musí vejít na jeden řádek — dvouřádkový
            nadpis plný šipek a závorek dítě přeskočí. */
-        instruction:
-          needed > 1
+        instruction: named
+          ? `Polož na desku: ${labels[i]}`
+          : needed > 1
             ? `Polož na desku: ${label} (${i + 1}. ze ${needed})`
             : `Polož na desku: ${label}`,
         detail: getComponentSpec(type).intro?.what,

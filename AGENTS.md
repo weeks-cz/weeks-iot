@@ -102,7 +102,8 @@ do metriky, kterou maximalizujeme.
   v sestavení o konec první z nich. Testy nad zdrojem to nevidí a rodičům tak
   chodily zkomolené e-maily. Aspoň jednu stranu piš jako `"…\u00a0…"`.
   Hlídá to `scripts/check-build-text.mjs`, který běží po každém
-  `npm run build` (i na Vercelu) a sestavení zastaví.
+  `npm run build` (i na Vercelu) a sestavení zastaví. U lekcí to
+  navíc hlídá `obsah-v-sestaveni.test.ts`, který si obsah přeminifikuje sám.
 - **Tailwind v4 nemá `tailwind.config.ts`.** Konfigurace žije inline
   v `src/app/globals.css` pod `@theme`.
 
@@ -196,6 +197,11 @@ kontroly, které vzorové řešení neprojde, a startovní kód, co se nepřelo�
   `pinInputs`.
 - **Kontroly tlačítkových lekcí mačkají roli (`pressed`), ne pin.** Vnucený
   `pinInputs` pustí i obvod s trvale uzemněným pinem.
+- **Zapomenuté „jinak“ pozná jen vstup, který se během běhu změní.** Kontrola
+  s knoflíkem na jednom místě začíná se zhasnutou LED, takže chybějící zhasnutí
+  neuvidí. `release` pustí tlačítka, `sensorsThen` otočí senzory; `verify`
+  pak u `sensorsThen` dostane jen snímky po změně. Živý náhled tuhle chybu
+  neukáže nikdy, protože každý posun jezdce pouští program od začátku.
 - **Editor musí barvit komentáře.** Dokud byl text jednobarevný, dítě napsalo
   příkaz do řádku, který už `//` měl, a nemělo jak poznat, že jeho program je
   prázdný. Barevný `<pre>` leží pod průhlednou `textarea` — obě vrstvy musí mít
@@ -349,6 +355,10 @@ Mobile-first od 320 px. Dotykové cíle minimálně 44 px.
   (`followUpCourse`), sbírka (`collectionCourses`) a sitemap
   (`publicCoursePaths`, obnova po hodině) se ptají databáze; nezveřejněný
   kurz nevrátí nic a obrazovky zůstanou, jak byly.
+- **Kurz 3 je v kódu skrytý** (`iot-3`, migrace 017, nezveřejněný). Nic na
+  něj neodkazuje; hlídá to `skryty-kurz.test.ts`. Před zveřejněním mu dodej
+  finále a certifikát (`CERTIFICATES`) a zapoj ho za kurz 2 (`FOLLOW_UP_COURSE`,
+  lobby, sbírka, sitemap). `/nahled/ucet` hraje jen zveřejněné kurzy.
 - **Obchodní e-maily účtům nesou odhlášení jedním kliknutím**
   (`features/email-unsubscribe`). Token je podepsané id rodiče (účel
   `account-unsub`, secret `DEVICE_LINK_SECRET`), odkaz v patičce vede na

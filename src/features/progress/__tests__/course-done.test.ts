@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { CERTIFICATES } from "@/features/certificates/content";
-import { COURSES, COURSE_2_LESSONS, COURSE_2_SLUG } from "@/features/lessons/content";
+import {
+  COURSES,
+  COURSE_2_LESSONS,
+  COURSE_2_SLUG,
+  COURSE_3_SLUG,
+} from "@/features/lessons/content";
 import { celebrationAfter, lessonsDoneAfter, type DoneAfterInput } from "../course-done";
 
 const SLUGS = ["l1", "l2", "l3", "l4", "l5", "l6", "l7"];
@@ -88,12 +93,17 @@ describe("kurz bez finále (bez certifikátu)", () => {
 });
 
 describe("kurzy z obsahu a certifikáty", () => {
-  it("každý kurz s obsahem má finále, a jeho projekt je lekce toho kurzu", () => {
+  it("každý hotový kurz má finále, a jeho projekt je lekce toho kurzu", () => {
     for (const [course, lessons] of Object.entries(COURSES)) {
+      if (course === COURSE_3_SLUG) continue; // rozestavěný, viz test níž
       const cert = CERTIFICATES[course];
       expect(cert, `kurz ${course} nemá certifikát`).toBeDefined();
       expect(lessons.map((l) => l.slug)).toContain(cert!.projectLessonSlug);
     }
+  });
+
+  it("rozestavěný kurz 3 certifikát nemá, takže po jediné lekci neslaví konec kurzu", () => {
+    expect(CERTIFICATES[COURSE_3_SLUG]).toBeUndefined();
   });
 
   it("projektem kurzu 2 je jeho poslední lekce", () => {

@@ -47,6 +47,19 @@ export interface LessonCheck {
   sensors?: Record<string, number>;
   /** Které tlačítko je při běhu stisknuté. Role z `wiring.parts`. */
   pressed?: string[];
+  /**
+   * Tlačítka z `pressed` se během běhu pustí. Pro otázku „přestane to, když
+   * pustím?“ – bez toho má stisk po celý běh stejný stav a zapomenuté
+   * ztišení nejde poznat.
+   */
+  release?: boolean;
+  /**
+   * Na co se senzory ze `sensors` během běhu otočí. Pro otázku „zhasne to,
+   * když ze zóny vyjedu?“ – s knoflíkem na jednom místě po celý běh nejde
+   * poznat zapomenuté „jinak“. `verify` pak dostane jen snímky z doby, kdy
+   * už program novou hodnotu přečetl.
+   */
+  sensorsThen?: Record<string, number>;
   /** Kolik průchodů `loop()` spočítat, než se výsledek posoudí. */
   iterations?: number;
   /**
@@ -248,6 +261,15 @@ export function buzzerSounded(frames: SimulationFrame[]): boolean {
  */
 export function buzzerMaxFrequency(frames: SimulationFrame[]): number {
   return Math.max(0, ...frames.flatMap((f) => f.buzzers.map((b) => b.frequency)));
+}
+
+/**
+ * Je na konci běhu ticho? S `release` tedy „ztichne po puštění?“.
+ *
+ * Bzučák, který nezazněl vůbec, projde taky: že má hrát, hlídá jiný bod.
+ */
+export function buzzerSilentAtEnd(frames: SimulationFrame[]): boolean {
+  return !(frames.at(-1)?.buzzers.some((b) => b.frequency > 0) ?? false);
 }
 
 /** Objevilo se v sériovém monitoru něco? */

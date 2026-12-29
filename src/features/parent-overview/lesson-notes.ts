@@ -79,6 +79,26 @@ export const LESSON_NOTES: Readonly<Record<string, LessonNote>> = {
     built: "chytrá lampička",
     ask: "Co rozhoduje, jestli lampička svítí, a co jak moc?",
   },
+  "bzucak-pro-dva": {
+    skill: "Rozlišit v programu dvě tlačítka a každému dát jiný tón",
+    built: "bzučák pro dva hráče",
+    ask: "Čí tón hraje, když tlačítka drží oba hráči, a proč?",
+  },
+  laser: {
+    skill: "Nechat opakování plynule měnit výšku tónu",
+    built: "laser se zvukem výstřelu",
+    ask: "Jak vznikne zvuk, který sjíždí dolů?",
+  },
+  "starter-zavodu": {
+    skill: "Použít opakování jako počítadlo a zopakovat kroky přesně třikrát",
+    built: "startér závodu",
+    ask: "Proč opakování od 0 do 3 proběhne čtyřikrát?",
+  },
+  "tajna-zona": {
+    skill: "Hlídat v programu, jestli je číslo mezi dvěma hranicemi",
+    built: "tajná zóna na knoflíku",
+    ask: "Proč na hlídání zóny nestačí jedna otázka?",
+  },
 };
 
 export function lessonNote(slug: string): LessonNote | null {

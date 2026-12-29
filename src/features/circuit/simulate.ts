@@ -66,6 +66,17 @@ export interface SimulationInputs {
  * `D8` → 8, `A3` → 17. Uno má analogové piny číslované od 14.
  */
 function arduinoPinNumber(pinName: string): number | null {
+  /* Ptá se na to každý snímek u každého pinu desky, a jmen je pár desítek. */
+  const known = PIN_NUMBERS.get(pinName);
+  if (known !== undefined) return known;
+  const number = parsePinNumber(pinName);
+  PIN_NUMBERS.set(pinName, number);
+  return number;
+}
+
+const PIN_NUMBERS = new Map<string, number | null>();
+
+function parsePinNumber(pinName: string): number | null {
   const digital = /^D(\d{1,2})$/.exec(pinName);
   if (digital) return Number(digital[1]);
 
@@ -121,13 +132,14 @@ function conductivePairs(
 /** Napětí sítě: co do ní tlačí Arduino, tlačítka nebo napájecí piny. */
 class NetVoltage {
   private levels = new Map<string, number>();
-  private grounded: Set<string> | null = null;
 
   constructor(
     private readonly nets: NetMap,
     private readonly circuit: Circuit,
     /** Tlačítka, která jsou právě stisknutá — nestisknuté přerušuje zem. */
     private readonly pressed: Set<string>,
+    /** Sítě na zemi, když už je volající spočítal pro tentýž obvod a stisk. */
+    private grounded: Set<string> | null = null,
   ) {}
 
   /** Nastaví úroveň sítě, do které patří daný pin. */
@@ -179,12 +191,14 @@ export function readFrame(
   board: BoardState,
   inputs: SimulationInputs = {},
   precomputed?: NetMap,
+  /** Uzemněné sítě pro `precomputed` a `inputs.pressed`. */
+  grounded?: Set<string>,
 ): SimulationFrame {
   /* Rozklad do sítí závisí jen na obvodu, a ten se během běhu nemění.
      U přechodu jasu se snímků pořizují stovky — počítat sítě u každého
      zvlášť je ta nejdražší věc, kterou by simulace mohla dělat. */
   const nets = precomputed ?? resolveNets(circuit);
-  const voltage = new NetVoltage(nets, circuit, inputs.pressed ?? new Set<string>());
+  const voltage = new NetVoltage(nets, circuit, inputs.pressed ?? new Set<string>(), grounded);
 
   const uno = circuit.comps.find((c) => c.type === "arduino-uno");
 
@@ -623,6 +637,9 @@ const MAX_FRAMES = 4000;
  */
 const MAX_CYCLE_MS = 60_000;
 
+/** Kdy nejpozději kontrola s `release` nebo `turnTo` vstupy změní, i uprostřed průchodu. */
+const RELEASE_AFTER_MS = 300;
+
 /**
  * Otisk vizuálního stavu snímku.
  *
@@ -649,6 +666,14 @@ export interface RunResult {
   shortCircuit?: string;
   frames: SimulationFrame[];
   diagnostics: PinDiagnostic[];
+  /**
+   * Jen u `release` a `turnTo`: proběhl po změně aspoň jeden celý průchod
+   * `loop()`? Když ne, běh skončil na limitu dřív a konec snímků o změně nic
+   * neříká.
+   */
+  settledAfterRelease?: boolean;
+  /** Snímky od konce toho prvního celého průchodu: co obvod dělá po změně. */
+  settledFrames?: SimulationFrame[];
 }
 
 export interface RunConfig {
@@ -660,6 +685,17 @@ export interface RunConfig {
   inputs?: SimulationInputs;
   /** Hodnoty, které mají číst vstupní piny — z tlačítek a senzorů. */
   pinInputs?: Map<number, number>;
+  /**
+   * Stisknutá tlačítka se během běhu pustí: po prvním průchodu `loop()`,
+   * nebo uvnitř něj po `RELEASE_AFTER_MS` (program smí čekat na puštění
+   * ve smyčce `while`). Jen tak se pozná výstup, který nikdo nevypnul.
+   */
+  release?: boolean;
+  /**
+   * Nové hodnoty senzorů podle id součástky, ve stejnou chvíli jako
+   * `release`: někdo za běhu otočil knoflíkem.
+   */
+  turnTo?: Map<string, number>;
 }
 
 /**
@@ -694,8 +730,10 @@ export function runProgram(
      dopočítá z obvodu, aby tlačítko doopravdy fungovalo. */
   const forced = config.pinInputs ?? new Map<number, number>();
 
+  let inputs: SimulationInputs = config.inputs ?? {};
+
   const refreshInputs = () => {
-    const fromCircuit = readInputsFromCircuit(circuit, state, config.inputs ?? {});
+    const fromCircuit = readInputsFromCircuit(circuit, state, inputs);
     state.inputs.clear();
     for (const [pin, value] of fromCircuit) state.inputs.set(pin, value);
     for (const [pin, value] of forced) state.inputs.set(pin, value);
@@ -703,7 +741,26 @@ export function runProgram(
 
   refreshInputs();
 
+  let released = false;
+  let settledAt: number | null = null;
+  const changesInputs = config.release || config.turnTo !== undefined;
+  const release = () => {
+    if (!changesInputs || released) return;
+    released = true;
+    if (config.turnTo) {
+      inputs = { ...inputs, analog: new Map([...(inputs.analog ?? []), ...config.turnTo]) };
+    }
+    if (config.release) {
+      inputs = { ...inputs, pressed: new Set() };
+      grounded = groundedNets(circuit, nets, new Set());
+    }
+    refreshInputs();
+  };
+
   const nets = resolveNets(circuit);
+  /* Zem se mění jen se stiskem, ne snímek od snímku. Plynulý přechod má
+     snímků tisíce a hledání země byla jejich nejdražší část. */
+  let grounded = groundedNets(circuit, nets, inputs.pressed ?? new Set());
   const frames: SimulationFrame[] = [];
 
   /* Snímek se pořídí, kdykoli začne pauza, a ještě po každém průchodu
@@ -719,7 +776,9 @@ export function runProgram(
        až je cyklus dost dlouhý, a přehrává se ten úsek. */
     if (state.elapsedMs >= MAX_CYCLE_MS) throw new RunLimitSignal();
 
-    const frame = readFrame(circuit, state, config.inputs, nets);
+    if (state.elapsedMs >= RELEASE_AFTER_MS) release();
+
+    const frame = readFrame(circuit, state, inputs, nets, grounded);
     const last = frames.at(-1);
     if (last && visualSignature(last) === visualSignature(frame)) {
       last.serial = frame.serial;
@@ -740,7 +799,18 @@ export function runProgram(
     frames.forEach((frame, i) => {
       frame.durationMs = (frames[i + 1]?.elapsedMs ?? end) - frame.elapsedMs;
     });
-    return { ok, frames, diagnostics: diagnostics(), ...extra };
+    return {
+      ok,
+      frames,
+      diagnostics: diagnostics(),
+      ...(changesInputs
+        ? {
+            settledAfterRelease: settledAt !== null,
+            settledFrames: settledAt === null ? [] : frames.slice(settledAt),
+          }
+        : {}),
+      ...extra,
+    };
   };
 
   /* Co program udělal jinak, než by udělala deska. Hlásí se až na konci —
@@ -771,9 +841,12 @@ export function runProgram(
       count < maxIterations &&
       (count < minIterations || state.elapsedMs < MAX_CYCLE_MS)
     ) {
+      const startedReleased = released;
       if (!interp.runLoopOnce()) break;
       count += 1;
       snapshot();
+      if (startedReleased) settledAt ??= frames.length - 1;
+      release();
     }
   } catch (e) {
     if (e instanceof RunLimitSignal) {
