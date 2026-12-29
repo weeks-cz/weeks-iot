@@ -72,6 +72,7 @@ describe("alarm: po spuštění je klid", () => {
       checks: [
         {
           label: "jezdec uprostřed",
+          hint: "",
           iterations: 3,
           verify: (frames: Parameters<typeof buzzerSounded>[0]) => !buzzerSounded(frames),
         },
