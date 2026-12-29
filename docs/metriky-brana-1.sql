@@ -357,12 +357,15 @@ select
 
 -- ── 9. Lekce 1 po krocích (od nasazení lesson_engaged) ────────────────────
 -- lesson_start = OTEVŘENÁ stránka, i robotem. Začátek práce = lesson_engaged.
+-- Jen NEPŘIHLÁŠENÍ (parent_id is null) ve všech sloupcích: kroky se u účtů
+-- neposílají, takže dokončení s účtem by do stejného zlomku nepatřilo.
 -- order = 1 má i první lekce kurzu 2, proto se filtruje podle slugu lekce.
 with ev as (
   select coalesce(anon_id, parent_id::text) as kdo, type, props->>'step' as krok,
          (props->>'passed')::boolean as proslo
     from public.learning_events
    where props->>'lesson' = 'rozsvit-ledku' and props->>'course' = 'iot'
+     and parent_id is null
      and created_at >= now() - interval '14 days'
 )
 select count(distinct kdo) filter (where type = 'lesson_start')     as "1 otevřel",
@@ -375,7 +378,9 @@ select count(distinct kdo) filter (where type = 'lesson_start')     as "1 otevř
        count(distinct kdo) filter (where krok = 'program_edited')   as "8 upravil program",
        count(distinct kdo) filter (where type = 'lesson_run')       as "9 spustil",
        count(distinct kdo) filter (where type = 'lesson_complete')  as "10 dokončil",
-       round(100.0 * count(distinct kdo) filter (where type = 'lesson_complete')
+       round(100.0 * (select count(distinct kdo) from ev
+                       where type = 'lesson_complete'
+                         and kdo in (select kdo from ev where type = 'lesson_engaged'))
          / nullif(count(distinct kdo) filter (where type = 'lesson_engaged'), 0), 1)
                                                                     as "dokončení ze začínajících %"
   from ev;

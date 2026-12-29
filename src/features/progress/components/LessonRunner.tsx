@@ -134,7 +134,9 @@ export function LessonRunner({
   }, [courseSlug, lessonSlug, lessonOrder, isAuthenticated]);
 
   /* Začátek práce, ne otevření stránky (viz `events.ts`). `trackOnce` hlídá,
-     aby každá z nich odešla za záložku nejvýš jednou. */
+     aby každá z nich odešla za záložku nejvýš jednou. Jen nepřihlášení:
+     přihlášenému se obsluha ani nepředá a `track` ho hlídá znovu
+     (`ANONYMOUS_ONLY_EVENTS`). */
   const where = { course: courseSlug, lesson: lessonSlug, order: lessonOrder };
   const lessonKey = `${courseSlug}/${lessonSlug}`;
   const handleEngaged = useCallback(() => {
@@ -142,9 +144,8 @@ export function LessonRunner({
       course: courseSlug,
       lesson: lessonSlug,
       order: lessonOrder,
-      anonymous: !isAuthenticated,
     });
-  }, [lessonKey, courseSlug, lessonSlug, lessonOrder, isAuthenticated]);
+  }, [lessonKey, courseSlug, lessonSlug, lessonOrder]);
   const handleMilestone = useCallback(
     (step: LessonMilestone) => {
       void trackOnce(EVENT.LESSON_STEP, `${lessonKey}:${step}`, {
@@ -334,11 +335,15 @@ export function LessonRunner({
       profileId={profileId}
       onSolved={handleSolved}
       onContinue={handleContinue}
-      onEngaged={handleEngaged}
-      onMilestone={handleMilestone}
-      onRun={({ passed, attempt, mode }) => {
-        void track(EVENT.LESSON_RUN, { ...where, passed, attempt, mode });
-      }}
+      onEngaged={isAuthenticated ? undefined : handleEngaged}
+      onMilestone={isAuthenticated ? undefined : handleMilestone}
+      onRun={
+        isAuthenticated
+          ? undefined
+          : ({ passed, attempt, mode }) => {
+              void track(EVENT.LESSON_RUN, { ...where, passed, attempt, mode });
+            }
+      }
       onHint={(kind, index) => {
         void track(EVENT.LESSON_HINT, {
           course: courseSlug,

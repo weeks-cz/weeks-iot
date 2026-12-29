@@ -105,7 +105,7 @@ export default async function MetricsPage({
             label="Dokončení ze začínajících"
             stat={m.engagedCompletion}
             unit="%"
-            hint="Z těch, kdo v lekci 1 opravdu něco udělali. Měří se od nasazení lesson_engaged."
+            hint="Z nepřihlášených, kdo v lekci 1 opravdu něco udělali. Měří se od nasazení lesson_engaged."
           />
           <StatTile
             label="V cílové skupině"

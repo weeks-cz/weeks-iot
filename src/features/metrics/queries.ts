@@ -69,7 +69,7 @@ export interface MetricsSnapshot {
   inTargetGroup: StatValue;
   /** Dokončili / OTEVŘELI lekci 1. Jmenovatel obsahuje i roboty. */
   lessonCompletion: StatValue;
-  /** Dokončili / ZAČALI (první skutečná akce). Od nasazení `lesson_engaged`. */
+  /** Dokončili / ZAČALI (první skutečná akce), jen bez přihlášení. Od nasazení `lesson_engaged`. */
   engagedCompletion: StatValue;
   weeklyReturn: StatValue;
   funnel: FunnelStage[];
@@ -159,7 +159,7 @@ export async function getMetrics(range: Range): Promise<MetricsSnapshot> {
   const funnel: FunnelStage[] = [
     { label: "Návštěva", value: uniqueBy("visit_first") },
     { label: "Otevřel lekci", value: uniqueBy("lesson_start") },
-    { label: "Začal pracovat", value: uniqueBy("lesson_engaged") },
+    { label: "Začal pracovat (bez účtu)", value: uniqueBy("lesson_engaged") },
     { label: "Dokončil lekci", value: uniqueBy("lesson_complete") },
     { label: "Viděl zeď", value: uniqueBy("signup_prompt_view") },
     { label: "Šel se registrovat", value: uniqueBy("signup_start") },

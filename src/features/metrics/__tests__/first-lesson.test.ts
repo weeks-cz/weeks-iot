@@ -22,6 +22,17 @@ describe("první lekce", () => {
     expect(r.opened.size).toBe(0);
   });
 
+  it("dokončení po přihlášení se do poměru nepřihlášených nepočítá", () => {
+    const r = firstLessonActors([
+      e("lesson_engaged", "a"),
+      { ...e("lesson_complete", "a"), parent_id: "rodic" },
+      e("lesson_engaged", "b"), e("lesson_complete", "b"),
+    ]);
+    expect(r.completed.size).toBe(2);
+    expect(r.engaged.size).toBe(2);
+    expect(r.engagedCompleted.size).toBe(1);
+  });
+
   it("dokončení z doby před lesson_engaged nezvedne nový poměr", () => {
     const r = firstLessonActors([e("lesson_start", "a"), e("lesson_complete", "a")]);
     expect(r.completed.size).toBe(1);

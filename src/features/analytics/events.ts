@@ -25,6 +25,7 @@ export const EVENT = {
   /**
    * První skutečná akce v lekci: klepnutí na tlačítko, položená součástka,
    * stisk klávesy. Jednou za lekci a záložku. Jmenovatel dokončení.
+   * Jen nepřihlášení, stejně jako `lesson_step` a `lesson_run`.
    */
   LESSON_ENGAGED: "lesson_engaged",
   /** Milník průchodu (`step`, viz `lessons/milestones.ts`). Jednou za záložku. */
@@ -116,6 +117,23 @@ export const SERVER_ONLY_EVENTS: readonly EventName[] = [
   EVENT.PURCHASE,
   EVENT.CERTIFICATE_ISSUED,
 ] as const;
+
+/**
+ * Události, které se měří JEN u nepřihlášených návštěvníků.
+ *
+ * Souhlasy účtu (`consent/texts.ts`) vyjmenovávají začátek, dokončení
+ * a trvání lekce, ne jednotlivé kroky. U přihlášeného – dítěte i rodiče – se
+ * proto neposílají vůbec, ani bez parent_id: anon_id by je k účtu přiřadilo.
+ */
+export const ANONYMOUS_ONLY_EVENTS: readonly EventName[] = [
+  EVENT.LESSON_ENGAGED,
+  EVENT.LESSON_STEP,
+  EVENT.LESSON_RUN,
+] as const;
+
+export function isAnonymousOnlyEvent(name: string): boolean {
+  return (ANONYMOUS_ONLY_EVENTS as readonly string[]).includes(name);
+}
 
 export function isServerOnlyEvent(name: string): boolean {
   return (SERVER_ONLY_EVENTS as readonly string[]).includes(name);

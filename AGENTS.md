@@ -73,7 +73,9 @@ neexistuje jmenovatel hlavní metriky a brána 1 se nedá vyhodnotit.
 
 **`lesson_start` je otevřená stránka, ne začátek.** Vyrobí ho i robot, který umí
 JavaScript. Kdo opravdu začal, říká `lesson_engaged` (první klepnutí nebo tah);
-kam došel, `lesson_step` (`lessons/milestones.ts`) a `lesson_run`. Zásady slibují,
+kam došel, `lesson_step` (`lessons/milestones.ts`) a `lesson_run`. Tyhle tři se
+posílají JEN u nepřihlášených (`ANONYMOUS_ONLY_EVENTS`): souhlasy účtu kroky
+neuvádějí. Kdo je chce i u účtů, mění znění souhlasu a verzi. Zásady slibují,
 že o zařízení nic dalšího neukládáme – mobil/počítač do událostí nepatří.
 Testy v prohlížeči musí blokovat `/rest/v1/`: preview i lokál míří na produkci.
 

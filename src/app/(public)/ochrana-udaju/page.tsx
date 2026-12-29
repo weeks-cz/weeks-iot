@@ -42,11 +42,14 @@ export default function PrivacyPage() {
         </p>
         <p>
           Prohlížeč si zároveň pamatuje náhodný identifikátor, který nikoho nepojmenovává.
-          S ním nám posílá, že se návštěva uskutečnila, kterou lekci dítě začalo a dokončilo,
-          ke kterému kroku v ní došlo, jestli program po spuštění fungoval
+          S ním nám posílá, že se návštěva uskutečnila, kterou lekci dítě začalo a dokončilo
           a odkud návštěva přišla: odkazující stránku, označení kampaně v odkazu a to, jestli
           jde o prohlížeč uvnitř aplikace Facebook nebo Instagram. Nic dalšího o vašem
           prohlížeči ani zařízení si neukládáme.
+        </p>
+        <p>
+          U nepřihlášených návštěvníků navíc zaznamenáváme, ke kterému kroku v lekci došli
+          a jestli program po spuštění fungoval. Po přihlášení se tyto kroky neposílají.
         </p>
         <p>
           Stejně zaznamenáváme, jak daleko jste se dostali v registraci: že jste ji otevřeli,

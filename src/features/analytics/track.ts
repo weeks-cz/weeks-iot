@@ -3,7 +3,7 @@
 import { createClient } from "@/lib/supabase/client";
 import { ensureAnonSession } from "@/features/anon-session/storage";
 import { isAutomated } from "./automation";
-import { EVENT, isServerOnlyEvent, type EventName } from "./events";
+import { EVENT, isAnonymousOnlyEvent, isServerOnlyEvent, type EventName } from "./events";
 import { mirrorToVendors } from "@/features/cookies/vendors";
 
 /**
@@ -51,6 +51,14 @@ export async function track(name: EventName, props: EventProps = {}): Promise<vo
     const session = ensureAnonSession();
     const supabase = createClient();
     const { data } = await supabase.auth.getUser();
+
+    if (isAnonymousOnlyEvent(name)) {
+      if (data.user) return;
+      /* `getUser` vrátí null i přihlášenému, když mu vypadne síť. Dokud
+         v prohlížeči leží relace, je to přihlášený a neposílá se nic. */
+      const { data: stored } = await supabase.auth.getSession();
+      if (stored.session) return;
+    }
 
     await supabase.from("learning_events").insert({
       type: name,
