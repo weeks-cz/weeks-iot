@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { chipLabel } from "../chips";
+import { workspaceState } from "../serialize";
 import type { BlockState, WorkspaceState } from "../program";
 
 interface Props {
@@ -146,9 +147,7 @@ export function BlockEditor({ initial, palette, onChange, pushState, height = 46
 
         ws.addChangeListener((event) => {
           if (event.isUiEvent) return;
-          onChangeRef.current(
-            Blockly.serialization.workspaces.save(ws) as unknown as WorkspaceState,
-          );
+          onChangeRef.current(workspaceState(Blockly, ws));
         });
 
         setReady(true);
