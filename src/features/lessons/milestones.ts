@@ -29,8 +29,11 @@ export function circuitMilestones(
   return out;
 }
 
-/** Prvky, na kterých klepnutí znamená práci s lekcí, ne čtení. */
-const WORKING = "button, a, summary, input, textarea, [data-lesson-surface], .injectionDiv";
+/**
+ * Prvky, na kterých klepnutí znamená práci s lekcí, ne čtení. Odkazy ne:
+ * vedou z lekce pryč (telefon → stránka pro rodiče) a odchod není začátek.
+ */
+const WORKING = "button, summary, input, textarea, [data-lesson-surface], .injectionDiv";
 
 /**
  * Je tohle první skutečná akce v lekci?

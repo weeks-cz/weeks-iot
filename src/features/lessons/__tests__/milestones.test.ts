@@ -35,4 +35,11 @@ describe("první skutečná akce", () => {
     expect(isLessonAction({ closest: () => null }, true)).toBe(false);
     expect(isLessonAction(null, true)).toBe(false);
   });
+
+  it("odkaz pryč z lekce není začátek práce", () => {
+    const link = {
+      closest: (selector: string) => (selector.split(", ").includes("a") ? {} : null),
+    };
+    expect(isLessonAction(link, true)).toBe(false);
+  });
 });
