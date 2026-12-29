@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { finishWiring, revealHints } from "./wiring";
 
 /**
  * Místa, kde lekce 1 dětem doopravdy nešla (průchod 29. 12. 2026).
@@ -61,14 +62,12 @@ test.describe("notebook", () => {
 
   test("po úspěchu je vidět svítící LED i tlačítko dál", async ({ page }) => {
     await openWiring(page);
-    const hint = page.getByRole("button", { name: /Nevím si rady|Poradit víc/ });
-    while (await hint.count()) await hint.first().click();
+    await revealHints(page);
     const next = page.getByRole("button", { name: /Napsat program/ }).filter({ visible: true });
-    const assist = page.getByRole("button", { name: "Zapoj tenhle krok za mě" });
-    for (let i = 0; i < 10 && !(await next.count()); i++) await assist.first().click();
+    await finishWiring(page);
     await next.click();
     await expect(page.locator(".blocklyFlyout .blocklyDraggable").first()).toBeVisible({ timeout: 30_000 });
-    while (await hint.count()) await hint.first().click();
+    await revealHints(page);
     await page.getByRole("button", { name: "Ukázat řešení" }).click();
     await page.getByRole("button", { name: "Poskládat řešení do bloků" }).click();
     await page.getByRole("button", { name: "Spustit", exact: true }).click();
@@ -108,11 +107,9 @@ test.describe("telefon – program", () => {
 
   test("je vidět nabídka i program, kam se bloky přetahují", async ({ page }) => {
     await openWiring(page);
-    const hint = page.getByRole("button", { name: /Nevím si rady|Poradit víc/ });
-    while (await hint.count()) await hint.first().click();
+    await revealHints(page);
     const next = page.getByRole("button", { name: /Napsat program/ }).filter({ visible: true });
-    const assist = page.getByRole("button", { name: "Zapoj tenhle krok za mě" });
-    for (let i = 0; i < 10 && !(await next.count()); i++) await assist.first().click();
+    await finishWiring(page);
     await expect(next).toHaveCount(1); // jedno tlačítko dál, ne dvě
     await next.click();
     const target = page.locator(".blocklyBlockCanvas .blocklyText", { hasText: "pak pořád dokola" }).last();
@@ -134,7 +131,7 @@ test.describe("telefon – program", () => {
     await expect(target).toBeInViewport({ ratio: 1 });
 
     // Po úspěchu musí být vidět svítící LED i tlačítko dál, ne jen tlačítko.
-    while (await hint.count()) await hint.first().click();
+    await revealHints(page);
     await page.getByRole("button", { name: "Ukázat řešení" }).click();
     await page.getByRole("button", { name: "Poskládat řešení do bloků" }).click();
     await page.getByRole("button", { name: "Spustit", exact: true }).click();
