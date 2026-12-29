@@ -66,8 +66,8 @@ export const laser: Lesson = {
     title: "Číslo z opakování jde i slyšet",
     body:
       "U plynulého jasu měnilo opakování svit LED. Teď totéž číslo pošleš bzučáku jako výšku tónu. " +
-      `Opakování začne nahoře na 2000${NBSP}Hz a při každém kroku ubere jedničku, až dojede na 200${NBSP}Hz. ` +
-      `Mezi kroky stačí počkat 1${NBSP}ms. Bez čekání proletí tak rychle, že z výstřelu není nic slyšet.`,
+      "Opakování začne nahoře na 2000\u00a0Hz a při každém kroku ubere jedničku, až dojede na 200\u00a0Hz. " +
+      "Mezi kroky stačí počkat 1\u00a0ms. Bez čekání proletí tak rychle, že z výstřelu není nic slyšet.",
   },
 
   palette: ["breadboard-half", "piezo-buzzer", "pushbutton"],

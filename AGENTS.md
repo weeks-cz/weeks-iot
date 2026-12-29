@@ -97,6 +97,11 @@ do metriky, kterou maximalizujeme.
   `declare global { namespace JSX }` se tiše ignoruje.
 - **Řídicí znaky v regexu piš jako `\x00`, ne doslovně.** Doslovné jsou
   neviditelné a při normalizaci se tiše ztratí.
+- **Minifikátor Next.js 16.2.4 ztrácí text.** `` `…${NBSP}Hz. ` + `…${NBSP}ms` ``
+  (dva šablonové řetězce s `${}` sečtené přes `+`) přijde v sestavení o konec
+  prvního: „200 Hz. Mezi“ → „200 Mezi“. Testy běží nad zdrojem, takže to
+  nevidí. Piš `"\u00a0"` do obyčejných uvozovek. U lekcí to hlídá
+  `obsah-v-sestaveni.test.ts`.
 - **Tailwind v4 nemá `tailwind.config.ts`.** Konfigurace žije inline
   v `src/app/globals.css` pod `@theme`.
 
