@@ -160,7 +160,7 @@ function WizardForm({ regions, initial }: { regions: RegionOption[]; initial: On
           <Alert tone={isMinor ? "info" : "success"}>
             {isMinor
               ? "Účet spravuje rodič a v posledním kroku potvrdí souhlas zákonného zástupce. U dětí do 15 let to vyžaduje zákon."
-              : "Od 15 let si účet spravuješ sám — souhlas podepíšeš za sebe a rodiče k tomu nepotřebuješ."}
+              : "Od 15 let si účet spravuješ sám – souhlas podepíšeš za sebe a rodiče k tomu nepotřebuješ."}
           </Alert>
         )}
 

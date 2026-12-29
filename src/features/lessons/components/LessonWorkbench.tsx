@@ -29,11 +29,13 @@ import { applyStep } from "../apply-step";
 import { clearDraft, loadDraft, saveDraft } from "../draft";
 import { draftStep } from "../draft-step";
 import { runLessonChecks, type LessonRunResult } from "../run-check";
+import { sameCode } from "../same-code";
 import { lessonSeedCircuit } from "../seed-circuit";
 import { vocabularyFor } from "../vocabulary";
 import { currentStep, wiringSteps } from "../wiring-steps";
 import type { LessonBuildDraft } from "@/features/collection/schema";
 import { circuitMilestones, isLessonAction, type LessonMilestone } from "../milestones";
+import { successScroll } from "../success-scroll";
 import type { Lesson } from "../types";
 
 const STEPS = ["Zadání", "Součástky", "Zapojení", "Program"] as const;
@@ -42,6 +44,9 @@ const QUICK_STEPS = ["Zadání", "Zapojení", "Program"] as const;
 
 /** Po jak dlouhé době bez postupu v zapojování se nabídne pomoc. */
 const STUCK_AFTER_MS = 25_000;
+
+/** Výška lepivé hlavičky stránky. */
+const HEADER_PX = 65;
 
 /** Stabilní „žádný výpis" — SerialMonitor podle reference pozná nové řádky. */
 const NO_LINES: string[] = [];
@@ -154,6 +159,7 @@ export function LessonWorkbench({
   const stepHeading = useRef<HTMLHeadingElement>(null);
   const successRef = useRef<HTMLDivElement>(null);
   const previewColumn = useRef<HTMLDivElement>(null);
+  const nextRef = useRef<HTMLDivElement>(null);
   /* Poslední kliknutí na „Spustit". Nový objekt pokaždé, takže se posun
      k hlášce stane i při druhém spuštění se stejnou chybou. Stisk tlačítka
      v obvodu ho nemění — viz efekt níž. */
@@ -200,7 +206,7 @@ export function LessonWorkbench({
     /* Netknutá lekce se neukládá — jinak by se konceptem stalo i to, že
        ji dítě jen otevřelo a zavřelo. */
     const untouched =
-      code === lesson.starterCode && circuit === seed && blocks === lesson.blocks.starter;
+      sameCode(code, lesson.starterCode) && circuit === seed && blocks === lesson.blocks.starter;
     if (!restored.current && untouched) return;
     saveDraft(lesson.slug, { code, circuit, blocks }, profileId);
   }, [lesson.slug, profileId, lesson.starterCode, lesson.blocks.starter, code, circuit, blocks, seed]);
@@ -239,7 +245,7 @@ export function LessonWorkbench({
   }
 
   function switchToBlocks(confirmed = false) {
-    const edited = generatedCode === null ? code !== lesson.starterCode : code !== generatedCode;
+    const edited = !sameCode(code, generatedCode ?? lesson.starterCode);
     if (edited && !confirmed) {
       setConfirmBlocks(true);
       return;
@@ -290,9 +296,25 @@ export function LessonWorkbench({
       const id = requestAnimationFrame(() => {
         /* V jednom sloupci (telefon, tablet) by posun na tlačítko odvezl z obrazovky
            svítící LED – tu jedinou věc, kvůli které to celé dítě dělalo.
-           Od začátku náhledu se vejde LED i „Mám hotovo“. */
+           Viz `success-scroll.ts`. */
         const oneColumn = !window.matchMedia("(min-width: 1024px)").matches;
-        if (oneColumn) previewColumn.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+        const preview = previewColumn.current;
+        const success = successRef.current;
+        if (oneColumn && preview && success) {
+          /* Kresba LED je ve stínovém DOM; samotný prvek nemá rozměr. */
+          const leds = [...preview.querySelectorAll("wokwi-led")].map((led) =>
+            (led.shadowRoot?.querySelector("svg") ?? led).getBoundingClientRect().top,
+          );
+          window.scrollBy({
+            top: successScroll({
+              previewTop: preview.getBoundingClientRect().top,
+              ledTop: leds.length > 0 ? Math.min(...leds) : null,
+              buttonBottom: success.getBoundingClientRect().bottom,
+              viewportHeight: window.innerHeight,
+            }),
+            behavior: "smooth",
+          });
+        }
         /* Tlačítko k dolnímu okraji, ne doprostřed: na notebooku (768 px) pak
            nad ním zbude místo na celý obvod i se svítící LED. */
         else successRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
@@ -356,6 +378,25 @@ export function LessonWorkbench({
       setStuck(false);
     };
   }, [step, circuit, wiring.ok]);
+
+  /* Poslední drátek: karta „Hotovo!“ s tlačítkem dál je nad plochou a na
+     nízkém telefonu zůstala schovaná pod hlavičkou. Jen při přechodu na
+     hotovo, ne při návratu k už zapojenému obvodu. */
+  const wasWired = useRef(wiring.ok);
+  useEffect(() => {
+    const justWired = wiring.ok && !wasWired.current;
+    wasWired.current = wiring.ok;
+    if (!justWired || step !== STEP.WIRING) return;
+    const id = requestAnimationFrame(() => {
+      const next = nextRef.current;
+      if (!next || next.offsetParent === null) return;
+      const { top, bottom } = next.getBoundingClientRect();
+      if (top < HEADER_PX || bottom > window.innerHeight) {
+        next.parentElement?.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    });
+    return () => cancelAnimationFrame(id);
+  }, [wiring.ok, step]);
 
   function revealHint(kind: "wiring" | "code") {
     const shown = hints[kind] + 1;
@@ -473,13 +514,10 @@ export function LessonWorkbench({
   );
 
   const stuckHelp = stuck ? (
-    <div
-      role="status"
-      className="animate-slide-in mt-3 flex flex-wrap items-center gap-3 border-t border-ink/10 pt-3"
-    >
-      <span className="font-semibold text-ink">Nejde to?</span>
-      <Button size="sm" variant="outline" onClick={assistWiring}>
-        <Wand2 className="h-4 w-4" aria-hidden="true" />
+    <div role="status" className="animate-slide-in flex min-w-0 items-center gap-2">
+      <span className="hidden font-semibold text-ink sm:inline">Nejde to?</span>
+      <Button size="sm" variant="outline" className="px-2! py-0! leading-tight" onClick={assistWiring}>
+        <Wand2 className="hidden h-4 w-4 shrink-0 sm:block" aria-hidden="true" />
         Zapoj tenhle krok za mě
       </Button>
     </div>
@@ -604,7 +642,7 @@ export function LessonWorkbench({
 
           <p className="lesson-body max-w-prose text-ink-500">
             Tohle jsou všechny součástky, které budeš potřebovat. Podívej se na
-            ně — za chvíli je budeš skládat dohromady.
+            ně – za chvíli je budeš skládat dohromady.
           </p>
 
           <PartsIntro
@@ -635,7 +673,7 @@ export function LessonWorkbench({
           <CurrentStep
             steps={steps}
             current={step2}
-            next={<div className="lg:hidden">{toProgram}</div>}
+            next={<div ref={nextRef} className="lg:hidden">{toProgram}</div>}
             help={stuckHelp}
           />
 
@@ -824,7 +862,7 @@ export function LessonWorkbench({
               {mode === "code" && vocabulary.length > 0 && (
                 <div className="rounded-md border border-ink/15 bg-paper-soft p-4">
                   <p className="mb-3 font-display text-lg font-semibold">
-                    Tahák — příkazy téhle lekce
+                    Tahák – příkazy téhle lekce
                   </p>
                   <dl className="flex flex-col gap-3">
                     {vocabulary.map((entry) => (
@@ -939,7 +977,7 @@ export function LessonWorkbench({
                 <Card className="p-4">
                   <MonoLabel className="mb-3">Řešení</MonoLabel>
                   <p className="leading-relaxed text-ink-700">
-                    Řešení ti poskládáme do bloků. Spustit ho je na tobě — a mrkni, čím se liší
+                    Řešení ti poskládáme do bloků. Spustit ho je na tobě – a mrkni, čím se liší
                     od toho, co máš teď.
                   </p>
                   <div className="mt-3">
@@ -967,7 +1005,7 @@ export function LessonWorkbench({
                   <CodeView code={lesson.solution} />
 
                   <p className="mt-3 text-sm leading-relaxed text-ink-500">
-                    Přepiš si to, nebo si to nech vložit. Spustit to je na tobě —
+                    Přepiš si to, nebo si to nech vložit. Spustit to je na tobě –
                     a mrkni, čím se to liší od toho, co máš teď.
                   </p>
 
@@ -1006,14 +1044,33 @@ export function LessonWorkbench({
                 height={380}
               />
 
+              {/* Hned pod obvodem, ne až pod jezdcem a kontrolou: na telefonu se
+                  jinak svítící LED a „Mám hotovo“ nevešly na jednu obrazovku. */}
+              {run?.passed && (
+                <div ref={successRef} className="flex scroll-mb-3 flex-col gap-3">
+                  <div className="animate-pop">
+                    <Alert tone="success" title="Funguje to!">
+                      Program dělá přesně to, co má. Podívej se, jak obvod běží –
+                      a až se vynadíváš, pojď dál.
+                    </Alert>
+                  </div>
+
+                  <div>
+                    <Button size="lg" className="animate-glow" onClick={onContinue}>
+                      Mám hotovo →
+                    </Button>
+                  </div>
+                </div>
+              )}
+
               {/* Bez tohohle dítě netuší, že se dá sáhnout do obvodu — a
                   lekce, která na stisku stojí, mu přijde rozbitá. */}
               {interactive.length > 0 && (
                 <p className="rounded-md border border-primary-600 bg-primary-50 px-3 py-2 text-sm leading-relaxed text-primary-800">
                   <Hand className="mr-1.5 inline h-4 w-4 align-text-bottom" aria-hidden="true" />
                   {interactive.length > 1
-                    ? "Tlačítka v obvodu si můžeš zmáčknout — podrž je a dívej se, co to udělá."
-                    : "Tlačítko v obvodu si můžeš zmáčknout — podrž ho a dívej se, co to udělá."}
+                    ? "Tlačítka v obvodu si můžeš zmáčknout – podrž je a dívej se, co to udělá."
+                    : "Tlačítko v obvodu si můžeš zmáčknout – podrž ho a dívej se, co to udělá."}
                 </p>
               )}
 
@@ -1062,7 +1119,7 @@ export function LessonWorkbench({
               {usesSerial && <SerialMonitor lines={player.frame?.serial ?? NO_LINES} ran={run !== null} />}
 
               {run?.shortCircuit && (
-                <Alert tone="danger" title="Zkrat — program se nespustil" className="run-feedback">
+                <Alert tone="danger" title="Zkrat – program se nespustil" className="run-feedback">
                   {run.shortCircuit}
                 </Alert>
               )}
@@ -1112,7 +1169,7 @@ export function LessonWorkbench({
                         <span className={outcome.passed ? "text-ink-500" : "text-ink"}>
                           {outcome.label}
                           <span className="sr-only">
-                            {outcome.passed ? " — splněno" : " — zatím ne"}
+                            {outcome.passed ? " – splněno" : " – zatím ne"}
                           </span>
                         </span>
                       </li>
@@ -1125,23 +1182,6 @@ export function LessonWorkbench({
                     </p>
                   )}
                 </Card>
-              )}
-
-              {run?.passed && (
-                <div ref={successRef} className="flex scroll-mb-3 flex-col gap-3">
-                  <div className="animate-pop">
-                    <Alert tone="success" title="Funguje to!">
-                      Program dělá přesně to, co má. Podívej se, jak obvod běží —
-                      a až se vynadíváš, pojď dál.
-                    </Alert>
-                  </div>
-
-                  <div>
-                    <Button size="lg" className="animate-glow" onClick={onContinue}>
-                      Mám hotovo →
-                    </Button>
-                  </div>
-                </div>
               )}
             </div>
           </div>

@@ -65,7 +65,7 @@ export function DeleteAccountForm({
           )}
           <li className="flex gap-2">
             <span aria-hidden="true">·</span>
-            <span>Všechny uložené projekty — zapojení obvodů i 3D modely</span>
+            <span>Všechny uložené projekty – zapojení obvodů i 3D modely</span>
           </li>
         </ul>
 

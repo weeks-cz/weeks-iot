@@ -35,7 +35,7 @@ export const lesson3: Lesson = {
   brief: [
     "Doteď Arduinu říkáš, co má dělat. Teď se ho naučíš ptát.",
     "Přidáš tlačítko a LED bude svítit jen tehdy, když ho držíš. Program se poprvé bude rozhodovat podle toho, co se děje venku.",
-    "Tlačítko zapojíš mezi pin a GND. Když ho zmáčkneš, spojí je — a Arduino to pozná.",
+    "Tlačítko zapojíš mezi pin a GND. Když ho zmáčkneš, spojí je – a Arduino to pozná.",
   ],
 
   concept: {
@@ -62,7 +62,7 @@ export const lesson3: Lesson = {
         led: { role: "led", anode: "anode", cathode: "cathode" },
         resistor: "resistor-220",
         hint:
-          "LED zapoj mezi pin 8 a GND přes rezistor — delší nožičkou (anodou) směrem k pinu. " +
+          "LED zapoj mezi pin 8 a GND přes rezistor – delší nožičkou (anodou) směrem k pinu. " +
           "Rezistor může stát na kterékoli straně LED.",
       },
     ],
@@ -70,7 +70,7 @@ export const lesson3: Lesson = {
       {
         from: { role: "arduino", pin: "D7" },
         to: { role: "tlacitko", pin: "1a" },
-        hint: "Jednu stranu tlačítka spoj s pinem 7 — tam se Arduino ptá.",
+        hint: "Jednu stranu tlačítka spoj s pinem 7 – tam se Arduino ptá.",
       },
       {
         from: { role: "tlacitko", pin: "2a" },
@@ -152,7 +152,7 @@ void loop() {
       "Když je, rozsviť LED. Jinak ji zhasni.",
     ],
     hints: [
-      "Tlačítko už je nastavené jako vstup — v části „na začátku jednou“ to máš hotové.",
+      "Tlačítko už je nastavené jako vstup – v části „na začátku jednou“ to máš hotové.",
       "Do „pak pořád dokola“ dej blok „když … udělej … jinak“.",
       "Do okénka za „když“ vlož porovnání a do něj „přečti pin 7“ = LOW.",
       "Pozor: zmáčknuté tlačítko je LOW, ne HIGH. Proto se ptáš na LOW.",
@@ -166,10 +166,10 @@ void loop() {
       pressed: ["tlacitko"],
       verify: (frames) => ledEverOn(frames),
       hint:
-        "Se stisknutým tlačítkem LED nesvítí. Zmáčknuté tlačítko čte LOW — " +
+        "Se stisknutým tlačítkem LED nesvítí. Zmáčknuté tlačítko čte LOW – " +
         "zkontroluj, jestli se ptáš na LOW, a ne na HIGH.",
       blockHint:
-        "Se stisknutým tlačítkem LED nesvítí. Zmáčknuté tlačítko čte LOW — zkontroluj, jestli se v porovnání ptáš na LOW, a ne na HIGH.",
+        "Se stisknutým tlačítkem LED nesvítí. Zmáčknuté tlačítko čte LOW – zkontroluj, jestli se v porovnání ptáš na LOW, a ne na HIGH.",
     },
     {
       label: "Když tlačítko pustíš, LED zhasne",
@@ -177,7 +177,7 @@ void loop() {
       pressed: [],
       verify: (frames) => ledNeverOn(frames),
       hint:
-        "S puštěným tlačítkem LED pořád svítí. Chybí ti větev else, která ji zhasne — " +
+        "S puštěným tlačítkem LED pořád svítí. Chybí ti větev else, která ji zhasne – " +
         "nebo v ní není digitalWrite(led, LOW).",
       blockHint:
         "S puštěným tlačítkem LED pořád svítí. Do části „jinak“ patří „na pin 8 pošli LOW“.",

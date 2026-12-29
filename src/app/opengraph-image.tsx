@@ -14,7 +14,7 @@ import { SITE } from "@/lib/site";
  * neumí variabilní soubor z Google Fonts, viz `public/fonts/README.md`.
  */
 
-export const alt = `${SITE.name} — Arduino pro děti zdarma`;
+export const alt = `${SITE.name} – Arduino pro děti zdarma`;
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 

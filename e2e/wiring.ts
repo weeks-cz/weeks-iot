@@ -30,12 +30,12 @@ export async function revealHints(page: Page) {
   }
 }
 
-/** Nechá průvodce zapojit všechny zbývající kroky. */
-export async function finishWiring(page: Page) {
+/** Nechá průvodce zapojit zbývající kroky, případně jich pár vynechá. */
+export async function finishWiring(page: Page, leave = 0) {
   const assist = page.getByRole("button", { name: "Zapoj tenhle krok za mě" });
   for (;;) {
     const { done, total } = await wiringProgress(page);
-    if (done >= total) return;
+    if (done >= total - leave) return;
     await assist.first().click();
     await expect.poll(async () => (await wiringProgress(page)).done).toBeGreaterThan(done);
   }

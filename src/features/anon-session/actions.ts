@@ -66,7 +66,7 @@ export async function adoptAnonProgressAction(
   if (!written) {
     return {
       error:
-        "Postup se nepodařilo převzít. Zkuste to prosím znovu — lekce na tomhle počítači zůstávají.",
+        "Postup se nepodařilo převzít. Zkuste to prosím znovu – lekce na tomhle počítači zůstávají.",
     };
   }
 

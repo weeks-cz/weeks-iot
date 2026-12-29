@@ -267,6 +267,10 @@ kontroly, které vzorové řešení neprojde, a startovní kód, co se nepřelo�
   klepnutí berou jen tlačítka.
 - **Výřez počítá se spodní lištou** (`ensureVisible(…, { bottomInset })`).
   Tečka pod ovládáním zoomu je pro prst neviditelná.
+- **Nad plochou se nesmí nic objevit samo od sebe.** Pomoc po 25 s má místo
+  v řádku s číslem kroku pořád; pod textem posouvala plochu pod prstem o 69 px.
+- **Kresba Wokwi je ve stínovém DOM.** `querySelector("wokwi-led svg")` na stránce
+  nic nenajde (Playwright ano); ptej se přes `led.shadowRoot`.
 - **E2E dotyk:** `e2e/kurz2-dotyk.spec.ts` (390 px a tablet), myš po tahu
   z palety `e2e/kurz2-mys.spec.ts`.
 
@@ -302,6 +306,16 @@ zastaví syntaxe dřív, než pochopí, co program dělá).
   `pointerup`. V emulaci dotyku (Playwright/CDP) se po tahu bloku puštěném
   bez zastavení `click` dalšího klepnutí ztrácel; na skutečném zařízení
   neověřeno, „Spustit“ a ostatní tlačítka na `click` dál stojí.
+  Nový blok hledá volné místo odspoda (`placement.ts`); lupa je nad plochou
+  a koš se ukáže, až když dítě blok drží – přes program nesmí nic ležet.
+  Posuvníky plochy (25 px na dotyku) berou dotyk blokům pod sebou, proto se
+  volné místo hledá jen v ploše bez nich.
+- **Blockly 13 v nabídce nehledí na směr tahu**, táhne blok vždycky. Svislý tah
+  prstem proto před rozhodnutím přesune fokus na plochu nabídky
+  (`flyout-scroll.ts`) a Blockly ji posune samo.
+- **Číslo v bloku se na telefonu mění ve vlastním okně** (`number-prompt.ts`).
+  Otevře se na `pointerup` a hned na něj dopadne `click` téhož klepnutí; počítá
+  se jen klepnutí, které v okně i začalo.
 - **Stav plochy jde ven jen přes `workspaceState`.** Blockly ho skládá
   z objektů bez prototypu a React je do serverové akce nepošle (odejde
   „$T“, výtvor se neuloží). `serialize.test.ts` to hlídá Reactím kodérem.

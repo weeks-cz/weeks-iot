@@ -200,7 +200,7 @@ export function CourseFinale({
             <div className="min-w-0 lg:col-start-1 lg:row-start-2 lg:self-start">
               <p className="max-w-[28rem] text-base leading-relaxed text-paper/75 sm:text-lg lg:mt-4">
                 Celý kurz <span className="font-semibold text-paper">{courseTitle}</span> je
-                hotový — od první lekce až po závěrečný projekt{" "}
+                hotový – od první lekce až po závěrečný projekt{" "}
                 <span className="font-semibold text-paper">{projectTitle}</span>.
               </p>
 
@@ -413,7 +413,7 @@ function ChildNext({
               {tile.reference && (
                 <span
                   className="absolute left-1 top-1 rounded-sm bg-paper/90 px-1 font-mono text-[0.5625rem] uppercase tracking-wider text-ink-500"
-                  title="Vzorové zapojení — tvůj výtvor se uloží, až lekci zopakuješ."
+                  title="Vzorové zapojení – tvůj výtvor se uloží, až lekci zopakuješ."
                 >
                   vzor
                 </span>

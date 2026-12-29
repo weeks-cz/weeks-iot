@@ -50,7 +50,7 @@ export async function GET(request: Request) {
      i výpis adres jsou obojí věci, které nesmí spustit kdokoli. */
   const secret = process.env.CRON_SECRET;
   if (!secret) {
-    console.error("[cron/email-sequence] Chybí CRON_SECRET — požadavek odmítnut");
+    console.error("[cron/email-sequence] Chybí CRON_SECRET – požadavek odmítnut");
     return NextResponse.json({ error: "Neautorizováno" }, { status: 401 });
   }
   if (request.headers.get("authorization") !== `Bearer ${secret}`) {
@@ -171,7 +171,7 @@ export async function GET(request: Request) {
         parent_id: parent.id,
         step: stepId,
         ok: false,
-        error: "prošvihnuto — cron neběžel včas",
+        error: "prošvihnuto – cron neběžel včas",
       });
     }
 

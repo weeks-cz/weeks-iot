@@ -11,7 +11,7 @@ describe("Logo", () => {
     expect(html).toContain('href="/ucim-se"');
     expect(html).toContain("Weeks");
     expect(html).toContain("Učebna");
-    expect(html).toContain('aria-label="Weeks Učebna — domů"');
+    expect(html).toContain('aria-label="Weeks Učebna – domů"');
   });
 
   it("bez mark W nevykreslí", () => {

@@ -235,7 +235,7 @@ class Parser {
        a dítě by hledalo chybu na špatném místě. */
     if (!this.at(";")) {
       throw new ParseError(
-        `Na konci řádku chybí středník. V C++ musí každý příkaz končit ; — tenhle na řádku ${stmt.line} ho nemá.`,
+        `Na konci řádku chybí středník. V C++ musí každý příkaz končit ; – tenhle na řádku ${stmt.line} ho nemá.`,
         stmt.line,
         1,
       );

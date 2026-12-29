@@ -11,9 +11,9 @@ export const metadata: Metadata = { title: "Zrušení účtu" };
 const REASONS: Record<string, string> = {
   souhlas:
     "Odvoláním souhlasu zákonného zástupce ztrácíme právní základ pro zpracování údajů dítěte. " +
-    "Účet se proto ruší celý — jinak bychom drželi data, na která nemáme nárok.",
+    "Účet se proto ruší celý – jinak bychom drželi data, na která nemáme nárok.",
   podminky:
-    "Podmínky užití nejsou souhlas, ale smlouva — bez nich nelze účet provozovat. " +
+    "Podmínky užití nejsou souhlas, ale smlouva – bez nich nelze účet provozovat. " +
     "Jejich odmítnutí proto znamená zrušení účtu.",
 };
 

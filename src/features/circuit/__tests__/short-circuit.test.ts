@@ -20,7 +20,7 @@ function wire(a: [string, string], b: [string, string]): Wire {
 const base = referenceCircuit(lesson1.wiring);
 const uno = base.comps.find((c) => c.type === "arduino-uno")!;
 
-const SHORT_5V = "Zkrat! 5V je spojené přímo se zemí — ve skutečnosti by se deska mohla poškodit.";
+const SHORT_5V = "Zkrat! 5V je spojené přímo se zemí – ve skutečnosti by se deska mohla poškodit.";
 
 describe("statický zkrat 5 V → zem", () => {
   it("5 V přímo na GND se pozná bez běhu programu", () => {

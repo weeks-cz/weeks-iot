@@ -10,7 +10,7 @@ import { firstPlayableLesson, followUpCourse, getCourseOutline } from "@/feature
 export const metadata: Metadata = {
   /* `absolute` schválně: kořenový layout má šablonu "%s | Weeks Učebna",
      která by z tohohle udělala "Weeks Učebna — … | Weeks Učebna". */
-  title: { absolute: `${SITE.name} — ${SITE.tagline}` },
+  title: { absolute: `${SITE.name} – ${SITE.tagline}` },
   description: SITE.description,
   alternates: { canonical: SITE.url },
 };
@@ -36,7 +36,7 @@ const KROKY = [
     icon: Puzzle,
     title: "Poskládej program",
     body:
-      "Z barevných bloků, nebo rovnou v kódu — jak ti to jde líp. " +
+      "Z barevných bloků, nebo rovnou v kódu – jak ti to jde líp. " +
       "Přepnout se dá kdykoli.",
   },
   {
@@ -44,7 +44,7 @@ const KROKY = [
     title: "Spusť a koukej",
     body:
       "Arduino v prohlížeči tvůj program opravdu provede. LED se rozsvítí, " +
-      "bzučák zapípá — nebo zjistíš, co opravit.",
+      "bzučák zapípá – nebo zjistíš, co opravit.",
   },
 ] as const;
 
@@ -209,7 +209,7 @@ export default async function HomePage({
               />
               <Link
                 href={startHref}
-                aria-label="Obvod z první lekce — zkusit si ho postavit"
+                aria-label="Obvod z první lekce – zkusit si ho postavit"
                 className="relative block overflow-hidden rounded-md border border-paper/20 bg-paper"
               >
                 <div className="pointer-events-none">
@@ -281,7 +281,7 @@ export default async function HomePage({
             <p className="text-ink-500">
               <strong className="font-semibold text-ink">Bloky, nebo kód?</strong> Mladší
               začínají s bloky, starší často rovnou píšou. Z bloků se dá kdykoli přejít
-              na kód, který z nich vznikl — je to pořád stejné Arduino.
+              na kód, který z nich vznikl – je to pořád stejné Arduino.
             </p>
           </div>
         </div>
@@ -392,7 +392,7 @@ export default async function HomePage({
           </div>
 
           <p className="mt-12 max-w-2xl border-t border-trust-200 pt-6 leading-relaxed text-ink-500">
-            Za učebnou stojí Weeks — stejný tým, který pořádá příměstské tábory chytrých
+            Za učebnou stojí Weeks – stejný tým, který pořádá příměstské tábory chytrých
             technologií v Praze a Karlových Varech.{" "}
             <a
               href="https://weeks.cz/tabory"

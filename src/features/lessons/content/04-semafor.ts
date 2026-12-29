@@ -31,7 +31,7 @@ export const lesson4: Lesson = {
 
   brief: [
     "Tři LED, tři barvy, jedno pořadí. Semafor, jaký znáš z křižovatky.",
-    "Doteď šlo o jednu LED. Teď jsou tři — a hlavně jde o to, v jakém pořadí se střídají. Zelená, žlutá, červená, a zase dokola.",
+    "Doteď šlo o jednu LED. Teď jsou tři – a hlavně jde o to, v jakém pořadí se střídají. Zelená, žlutá, červená, a zase dokola.",
     "Tohle je první obvod, kde se breadboard opravdu hodí: tři LED sdílejí jednu zem.",
   ],
 
@@ -88,7 +88,7 @@ export const lesson4: Lesson = {
     "Katody všech tří LED vedou do stejné lišty.",
   ],
 
-  programGoal: "Postav semafor: zelená, žlutá, červená — a zase dokola.",
+  programGoal: "Postav semafor: zelená, žlutá, červená – a zase dokola.",
 
   starterCode: `int cervena = 2;
 int zluta = 3;
@@ -106,10 +106,10 @@ void loop() {
 `,
 
   codeHints: [
-    "V setup() potřebuješ tři řádky pinMode — pro každý pin jeden.",
+    "V setup() potřebuješ tři řádky pinMode – pro každý pin jeden.",
     "V loop() vždycky jednu LED rozsviť, počkej, a zase ji zhasni, než rozsvítíš další.",
     "Když zapomeneš předchozí zhasnout, budou svítit všechny naráz.",
-    "Zkus žluté dát kratší delay než zeleným a červeným — jako na skutečné křižovatce.",
+    "Zkus žluté dát kratší delay než zeleným a červeným – jako na skutečné křižovatce.",
   ],
 
   solution: `int cervena = 2;
@@ -159,10 +159,10 @@ void loop() {
       "Totéž udělej se žlutou a pak s červenou.",
     ],
     hints: [
-      "Do „na začátku jednou“ potřebuješ tři bloky „nastav pin jako výstup“ — pro piny 2, 3 a 4.",
+      "Do „na začátku jednou“ potřebuješ tři bloky „nastav pin jako výstup“ – pro piny 2, 3 a 4.",
       "V „pak pořád dokola“ vždycky jednu LED rozsviť, počkej, a zase ji zhasni, než rozsvítíš další.",
       "Když zapomeneš předchozí zhasnout, budou svítit všechny naráz.",
-      "Zkus žluté dát kratší čekání než zelené a červené — jako na skutečné křižovatce.",
+      "Zkus žluté dát kratší čekání než zelené a červené – jako na skutečné křižovatce.",
     ],
   },
 

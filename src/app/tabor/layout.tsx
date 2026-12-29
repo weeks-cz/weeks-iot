@@ -26,7 +26,7 @@ const outfit = Outfit({
 });
 
 export const metadata: Metadata = {
-  title: "Weeks — táborový režim",
+  title: "Weeks – táborový režim",
   robots: { index: false, follow: false },
 };
 

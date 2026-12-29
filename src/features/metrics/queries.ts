@@ -186,7 +186,7 @@ export async function getMetrics(range: Range): Promise<MetricsSnapshot> {
   );
 
   const campClicks = groupCount(
-    ev.filter((e) => e.type === "camp_cta_click").map((e) => String(e.props?.placement ?? "—")),
+    ev.filter((e) => e.type === "camp_cta_click").map((e) => String(e.props?.placement ?? "–")),
   );
 
   /* ── Návrat v dalším kalendářním týdnu ──────────────────────────────── */

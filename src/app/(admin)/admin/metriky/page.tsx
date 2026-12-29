@@ -172,7 +172,7 @@ export default async function MetricsPage({
           <Card className="p-5">
             <h2 className="heading-3 mb-1">Odkud přišli</h2>
             <p className="mb-4 text-sm text-ink-500">
-              Registrace podle zdroje. Útratu doplň z Google Ads a Meta —
+              Registrace podle zdroje. Útratu doplň z Google Ads a Meta –
               cena za registraci se počítá z toho.
             </p>
             <BarList items={m.bySource} caption="Registrace podle zdroje" />

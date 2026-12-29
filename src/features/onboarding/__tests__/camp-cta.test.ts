@@ -19,7 +19,7 @@ describe("CampCta podle kraje", () => {
     const html = render({ segment: "camp", offer: { kind: "open", city: "praha" }, placement: "ucet" });
     expect(html).toContain("Příměstský tábor v Praze – 3D tisk a elektronika, vlastní hra v enginu Godot, AI a chytrá elektronika nebo vlastní web.");
     expect(html).toContain("Podívat se na termíny");
-    expect(html).not.toContain("— skutečné Arduino a 3D tisk.");
+    expect(html).not.toContain("– skutečné Arduino a 3D tisk.");
   });
 
   it("Praha a Středočeský: sběr zájmu, žádný slib termínu", () => {

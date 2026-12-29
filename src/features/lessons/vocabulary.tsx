@@ -44,7 +44,7 @@ const ENTRIES: VocabularyEntry[] = [
   {
     needle: "delay",
     syntax: "delay(1000)",
-    what: "Počká a nic nedělá. Číslo je v milisekundách — 1000 je jedna vteřina.",
+    what: "Počká a nic nedělá. Číslo je v milisekundách – 1000 je jedna vteřina.",
   },
   {
     needle: "analogWrite",
@@ -54,7 +54,7 @@ const ENTRIES: VocabularyEntry[] = [
   {
     needle: "analogRead",
     syntax: "analogRead(A0)",
-    what: "Změří hodnotu ze senzoru — číslo od 0 do 1023.",
+    what: "Změří hodnotu ze senzoru – číslo od 0 do 1023.",
   },
   {
     needle: "noTone",
@@ -64,7 +64,7 @@ const ENTRIES: VocabularyEntry[] = [
   {
     needle: "tone(",
     syntax: "tone(pin, 440)",
-    what: "Pustí tón. Čím vyšší číslo, tím vyšší tón — 440 je komorní A.",
+    what: "Pustí tón. Čím vyšší číslo, tím vyšší tón – 440 je komorní A.",
   },
   {
     needle: "Serial.println",

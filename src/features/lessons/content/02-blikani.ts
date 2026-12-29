@@ -38,7 +38,7 @@ export const lesson2: Lesson = {
     title: "delay je čekání, ne zpomalení",
     body:
       "delay(1000) znamená „stůj a nedělej nic po dobu jedné vteřiny“. " +
-      "Arduino během té doby opravdu nic jiného nestihne — nepřečte tlačítko, nezmění nic. " +
+      "Arduino během té doby opravdu nic jiného nestihne – nepřečte tlačítko, nezmění nic. " +
       "Proto se u větších programů delay používá opatrně. Tady je ale přesně to, co chceme.",
   },
 
@@ -57,7 +57,7 @@ export const lesson2: Lesson = {
         to: { role: "arduino", pin: "GND-1" },
         led: { role: "led", anode: "anode", cathode: "cathode" },
         resistor: "resistor-220",
-        hint: "Anoda LED na pin 8, rezistor v téže řadě — stejně jako minule.",
+        hint: "Anoda LED na pin 8, rezistor v téže řadě – stejně jako minule.",
       },
     ],
   },
@@ -66,7 +66,7 @@ export const lesson2: Lesson = {
     "Zapojení je stejné jako v první lekci: pin 8 → rezistor → anoda, katoda → GND.",
   ],
 
-  programGoal: "LED na pinu 8 má blikat — rozsvítit se, zhasnout a zase dokola.",
+  programGoal: "LED na pinu 8 má blikat – rozsvítit se, zhasnout a zase dokola.",
 
   starterCode: `int led = 8;
 
@@ -76,10 +76,10 @@ void setup() {
 
 void loop() {
   // ÚKOL: Rozsviť, počkej, zhasni, počkej. Čtyři řádky:
-  //   1) digitalWrite — zapnout
-  //   2) delay — počkat
-  //   3) digitalWrite — vypnout
-  //   4) delay — počkat
+  //   1) digitalWrite – zapnout
+  //   2) delay – počkat
+  //   3) digitalWrite – vypnout
+  //   4) delay – počkat
 
 }
 `,
@@ -123,7 +123,7 @@ void loop() {
 
   checks: [
     {
-      label: "LED bliká — střídá svícení a tmu",
+      label: "LED bliká – střídá svícení a tmu",
       iterations: 6,
       /* Nekontroluje se, JAK dlouho bliká ani jak rychle. Stačí, že se
          stav mění — dítě si smí zvolit vlastní rytmus. */

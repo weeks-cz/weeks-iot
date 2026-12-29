@@ -21,7 +21,7 @@ export const lesson6: Lesson = {
   slug: "zvuk",
   order: 6,
   title: "Zvuk na stisk",
-  goal: "Vyrobíš tón a spojíš vstup s výstupem — zmáčkni a ozve se.",
+  goal: "Vyrobíš tón a spojíš vstup s výstupem – zmáčkni a ozve se.",
   celebrate: {
     title: "hraje.",
     line: "Bzučák, který zahraje tón, když zmáčkneš tlačítko.",
@@ -31,7 +31,7 @@ export const lesson6: Lesson = {
 
   brief: [
     "Až doteď šlo všechno vidět. Teď to bude slyšet.",
-    "Bzučák je LED naopak: místo světla dělá zvuk. Řekneš mu frekvenci a on ji vydá — čím vyšší číslo, tím vyšší tón.",
+    "Bzučák je LED naopak: místo světla dělá zvuk. Řekneš mu frekvenci a on ji vydá – čím vyšší číslo, tím vyšší tón.",
     "Spojíš to s tlačítkem z lekce 3: zmáčkni a ozve se.",
   ],
 
@@ -103,7 +103,7 @@ void loop() {
     "Přečti tlačítko: if (digitalRead(tlacitko) == LOW) { ... }",
     "Uvnitř použij tone(bzucak, 440);",
     "Do větve else patří noTone(bzucak); jinak bude pípat pořád.",
-    "Zkus jiné frekvence. 262 je C, 330 je E, 392 je G — dá se z toho složit akord.",
+    "Zkus jiné frekvence. 262 je C, 330 je E, 392 je G – dá se z toho složit akord.",
   ],
 
   solution: `int bzucak = 8;
@@ -141,8 +141,8 @@ void loop() {
     hints: [
       "Do „pak pořád dokola“ dej blok „když … udělej … jinak“ a do okénka porovnání „přečti pin 7“ = LOW.",
       "Do „udělej“ dej „tón na pinu 8 440 Hz“.",
-      "Do „jinak“ patří „ztiš pin 8“ — jinak bude pípat pořád.",
-      "Zkus jiné frekvence. 262 je C, 330 je E, 392 je G — dá se z toho složit akord.",
+      "Do „jinak“ patří „ztiš pin 8“ – jinak bude pípat pořád.",
+      "Zkus jiné frekvence. 262 je C, 330 je E, 392 je G – dá se z toho složit akord.",
     ],
   },
 
@@ -153,10 +153,10 @@ void loop() {
       pressed: ["tlacitko"],
       verify: (frames) => buzzerSounded(frames),
       hint:
-        "Bzučák mlčí. Máš tam tone(bzucak, 440)? A ptáš se na LOW — " +
+        "Bzučák mlčí. Máš tam tone(bzucak, 440)? A ptáš se na LOW – " +
         "zmáčknuté tlačítko je LOW, ne HIGH.",
       blockHint:
-        "Bzučák mlčí. Máš v „udělej“ blok „tón na pinu 8“? A ptáš se na LOW — zmáčknuté tlačítko je LOW, ne HIGH.",
+        "Bzučák mlčí. Máš v „udělej“ blok „tón na pinu 8“? A ptáš se na LOW – zmáčknuté tlačítko je LOW, ne HIGH.",
     },
     {
       label: "S puštěným tlačítkem je ticho",
@@ -164,10 +164,10 @@ void loop() {
       pressed: [],
       verify: (frames) => !buzzerSounded(frames),
       hint:
-        "Bzučák pípá i bez stisku. Chybí ti noTone(bzucak) ve větvi else — " +
+        "Bzučák pípá i bez stisku. Chybí ti noTone(bzucak) ve větvi else – " +
         "tone jednou spuštěný hraje dál, dokud ho nevypneš.",
       blockHint:
-        "Bzučák pípá i bez stisku. Chybí ti „ztiš pin 8“ v části „jinak“ — jednou spuštěný tón hraje dál, dokud ho nevypneš.",
+        "Bzučák pípá i bez stisku. Chybí ti „ztiš pin 8“ v části „jinak“ – jednou spuštěný tón hraje dál, dokud ho nevypneš.",
     },
   ],
 };

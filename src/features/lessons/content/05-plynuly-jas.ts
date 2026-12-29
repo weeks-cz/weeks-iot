@@ -19,7 +19,7 @@ export const lesson5: Lesson = {
   slug: "plynuly-jas",
   order: 5,
   title: "Plynulý jas",
-  goal: "Zjistíš, že mezi zapnuto a vypnuto je 256 mezistupňů — a jak je projet smyčkou.",
+  goal: "Zjistíš, že mezi zapnuto a vypnuto je 256 mezistupňů – a jak je projet smyčkou.",
   celebrate: {
     title: "dýchá.",
     line: "LEDka se plynule rozsvěcí a zhasíná, ne jen cvak a cvak.",
@@ -30,14 +30,14 @@ export const lesson5: Lesson = {
   brief: [
     "LED nemusí jen svítit nebo nesvítit. Může svítit napůl.",
     "Arduino to umí trikem: bliká tak rychle, že to oko nestihne, a ty vidíš slabší svit. Jmenuje se to PWM a použiješ na to analogWrite místo digitalWrite.",
-    "Hodnota jde od 0 (tma) do 255 (naplno). Aby LED plynule zesilovala, musíš je projet všechny — a od toho je smyčka for.",
+    "Hodnota jde od 0 (tma) do 255 (naplno). Aby LED plynule zesilovala, musíš je projet všechny – a od toho je smyčka for.",
   ],
 
   concept: {
     title: "Ne každý pin umí PWM",
     body:
       "Na Arduinu Uno to zvládnou jen piny označené vlnovkou: 3, 5, 6, 9, 10 a 11. " +
-      "Na ostatních se analogWrite chová jako vypínač — od 128 výš zapne, jinak vypne. " +
+      "Na ostatních se analogWrite chová jako vypínač – od 128 výš zapne, jinak vypne. " +
       "Proto tuhle lekci stavíš na pinu 9, ne na osmičce jako minule.",
   },
 
@@ -57,7 +57,7 @@ export const lesson5: Lesson = {
         led: { role: "led", anode: "anode", cathode: "cathode" },
         resistor: "resistor-220",
         hint:
-          "Tentokrát pin 9, ne 8 — jen piny s vlnovkou umí plynulý jas. " +
+          "Tentokrát pin 9, ne 8 – jen piny s vlnovkou umí plynulý jas. " +
           "Rezistor patří do téže řady jako LED.",
       },
     ],
@@ -77,9 +77,9 @@ void setup() {
 }
 
 void loop() {
-  // ÚKOL 1: Projeď jas nahoru — smyčka for od 0 do 255,
+  // ÚKOL 1: Projeď jas nahoru – smyčka for od 0 do 255,
   //         uvnitř analogWrite a krátký delay(5).
-  // ÚKOL 2: A zase dolů — druhá smyčka od 255 k 0 (jas--).
+  // ÚKOL 2: A zase dolů – druhá smyčka od 255 k 0 (jas--).
 
 }
 `,
@@ -126,7 +126,7 @@ void loop() {
     hints: [
       "Vezmi blok „opakuj od 0 do 255 nahoru“ a dej ho do „pak pořád dokola“.",
       "Dovnitř opakování dej „jas pinu 9 na“ a do jeho okénka vlož „hodnota z opakování“. Pod to „počkej 5 ms“.",
-      "Pro zhasínání přidej pod něj druhé opakování od 255 do 0, dolů — se stejnými bloky uvnitř.",
+      "Pro zhasínání přidej pod něj druhé opakování od 255 do 0, dolů – se stejnými bloky uvnitř.",
       "Zkus si čekání změnit. Menší číslo znamená rychlejší přechod.",
     ],
   },

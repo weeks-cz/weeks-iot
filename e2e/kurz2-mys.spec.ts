@@ -49,9 +49,9 @@ test("V6: po přetažení z palety začne drátek prvním klikem", async ({ page
   await expect(page.locator("[data-comp-id]").filter({ has: page.locator("wokwi-potentiometer") })).toHaveCount(1);
 
   // Jeden klik na 5V Arduina musí drátek začít.
-  const pin = page.getByRole("button", { name: /Začít drátek z: Arduino Uno — 5V/ });
+  const pin = page.getByRole("button", { name: /Začít drátek z: Arduino Uno – 5V/ });
   await pin.scrollIntoViewIfNeeded();
   const p = (await pin.boundingBox())!;
   await page.mouse.click(p.x + p.width / 2, p.y + p.height / 2);
-  await expect(page.getByRole("button", { name: /Zrušit drátek z: Arduino Uno — 5V/ })).toHaveCount(1);
+  await expect(page.getByRole("button", { name: /Zrušit drátek z: Arduino Uno – 5V/ })).toHaveCount(1);
 });

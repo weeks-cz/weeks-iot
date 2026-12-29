@@ -134,7 +134,7 @@ export function Stepper({
   return (
     <nav aria-label={label} className={cn("w-full", className)}>
       <p className={cn("mono-label", loud ? "mb-2.5" : "mb-2")}>
-        Krok {current + 1} ze {steps.length} — {steps[current]}
+        Krok {current + 1} ze {steps.length} – {steps[current]}
       </p>
 
       <ol className={cn("flex", loud ? "gap-2" : "gap-1.5")}>
@@ -158,7 +158,7 @@ export function Stepper({
               />
               <span className="sr-only">
                 {step}
-                {done ? " — hotovo" : active ? " — právě probíhá" : " — čeká"}
+                {done ? " – hotovo" : active ? " – právě probíhá" : " – čeká"}
               </span>
             </li>
           );

@@ -53,7 +53,7 @@ export function silentProgramReason(source: string, starterCode = ""): SilentRea
       line,
       message:
         `Na řádku ${line} máš příkaz schovaný za //. Co je za dvěma lomítky, ` +
-        "Arduino nečte — je to poznámka pro lidi. Smaž ta dvě lomítka a spusť to znovu.",
+        "Arduino nečte – je to poznámka pro lidi. Smaž ta dvě lomítka a spusť to znovu.",
     };
   }
 

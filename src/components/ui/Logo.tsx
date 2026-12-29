@@ -24,7 +24,7 @@ export function Logo({
     <Link
       href={href}
       className={cn("group inline-flex items-baseline gap-2 rounded-sm", className)}
-      aria-label="Weeks Učebna — domů"
+      aria-label="Weeks Učebna – domů"
     >
       {mark && (
         // Dekorace vedle textu „Weeks“, proto prázdné alt. Soubor je 2× (96 px).
