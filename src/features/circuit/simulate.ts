@@ -66,6 +66,17 @@ export interface SimulationInputs {
  * `D8` → 8, `A3` → 17. Uno má analogové piny číslované od 14.
  */
 function arduinoPinNumber(pinName: string): number | null {
+  /* Ptá se na to každý snímek u každého pinu desky, a jmen je pár desítek. */
+  const known = PIN_NUMBERS.get(pinName);
+  if (known !== undefined) return known;
+  const number = parsePinNumber(pinName);
+  PIN_NUMBERS.set(pinName, number);
+  return number;
+}
+
+const PIN_NUMBERS = new Map<string, number | null>();
+
+function parsePinNumber(pinName: string): number | null {
   const digital = /^D(\d{1,2})$/.exec(pinName);
   if (digital) return Number(digital[1]);
 
@@ -121,13 +132,14 @@ function conductivePairs(
 /** Napětí sítě: co do ní tlačí Arduino, tlačítka nebo napájecí piny. */
 class NetVoltage {
   private levels = new Map<string, number>();
-  private grounded: Set<string> | null = null;
 
   constructor(
     private readonly nets: NetMap,
     private readonly circuit: Circuit,
     /** Tlačítka, která jsou právě stisknutá — nestisknuté přerušuje zem. */
     private readonly pressed: Set<string>,
+    /** Sítě na zemi, když už je volající spočítal pro tentýž obvod a stisk. */
+    private grounded: Set<string> | null = null,
   ) {}
 
   /** Nastaví úroveň sítě, do které patří daný pin. */
@@ -179,12 +191,14 @@ export function readFrame(
   board: BoardState,
   inputs: SimulationInputs = {},
   precomputed?: NetMap,
+  /** Uzemněné sítě pro `precomputed` a `inputs.pressed`. */
+  grounded?: Set<string>,
 ): SimulationFrame {
   /* Rozklad do sítí závisí jen na obvodu, a ten se během běhu nemění.
      U přechodu jasu se snímků pořizují stovky — počítat sítě u každého
      zvlášť je ta nejdražší věc, kterou by simulace mohla dělat. */
   const nets = precomputed ?? resolveNets(circuit);
-  const voltage = new NetVoltage(nets, circuit, inputs.pressed ?? new Set<string>());
+  const voltage = new NetVoltage(nets, circuit, inputs.pressed ?? new Set<string>(), grounded);
 
   const uno = circuit.comps.find((c) => c.type === "arduino-uno");
 
@@ -725,10 +739,14 @@ export function runProgram(
     if (!config.release || released) return;
     released = true;
     inputs = { ...inputs, pressed: new Set() };
+    grounded = groundedNets(circuit, nets, new Set());
     refreshInputs();
   };
 
   const nets = resolveNets(circuit);
+  /* Zem se mění jen se stiskem, ne snímek od snímku. Plynulý přechod má
+     snímků tisíce a hledání země byla jejich nejdražší část. */
+  let grounded = groundedNets(circuit, nets, inputs.pressed ?? new Set());
   const frames: SimulationFrame[] = [];
 
   /* Snímek se pořídí, kdykoli začne pauza, a ještě po každém průchodu
@@ -746,7 +764,7 @@ export function runProgram(
 
     if (state.elapsedMs >= RELEASE_AFTER_MS) release();
 
-    const frame = readFrame(circuit, state, inputs, nets);
+    const frame = readFrame(circuit, state, inputs, nets, grounded);
     const last = frames.at(-1);
     if (last && visualSignature(last) === visualSignature(frame)) {
       last.serial = frame.serial;

@@ -84,6 +84,16 @@ export const LESSON_NOTES: Readonly<Record<string, LessonNote>> = {
     built: "bzučák pro dva hráče",
     ask: "Čí tón hraje, když tlačítka drží oba hráči, a proč?",
   },
+  laser: {
+    skill: "Nechat opakování plynule měnit výšku tónu",
+    built: "laser se zvukem výstřelu",
+    ask: "Jak vznikne zvuk, který sjíždí dolů?",
+  },
+  "starter-zavodu": {
+    skill: "Použít opakování jako počítadlo a zopakovat kroky přesně třikrát",
+    built: "startér závodu",
+    ask: "Proč opakování od 0 do 3 proběhne čtyřikrát?",
+  },
 };
 
 export function lessonNote(slug: string): LessonNote | null {

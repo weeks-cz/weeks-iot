@@ -4,13 +4,14 @@
 -- (src/features/lessons/content/kurz-3/), databáze drží osnovu: pořadí,
 -- publikaci a id lekce pro cizí klíč postupu.
 --
--- Zatím jediná lekce. Další přibudou vlastní migrací.
+-- Zatím tři lekce ze šesti v osnově. Než tahle migrace poprvé poběží na
+-- ostré databázi, smí se další řádky přidávat sem; potom už vlastní migrací.
 --
 -- Pořadí nasazení:
---   1. Kód s obsahem lekce musí být na produkci DŘÍV než tahle migrace.
+--   1. Kód s obsahem lekcí musí být na produkci DŘÍV než tahle migrace.
 --      Řádek lekce bez obsahu v kódu je mrtvý odkaz.
---   2. Kurz se zakládá NEZVEŘEJNĚNÝ. Lekce je publikovaná, ale bez
---      zveřejněného kurzu se neotevře (loadLesson i osnova kurzu ho
+--   2. Kurz se zakládá NEZVEŘEJNĚNÝ. Lekce jsou publikované, ale bez
+--      zveřejněného kurzu se neotevřou (loadLesson i osnova kurzu ho
 --      vyžadují). Název, cíl a délku lekce ale vrátí veřejné API, stejně
 --      jako u kurzu 2: politika lessons_read se na kurz neptá.
 --   3. Zveřejnění je samostatné rozhodnutí, až bude mít kurz finále
@@ -43,7 +44,9 @@ select
   c.id, v.slug, v.title, v.summary, v.order_index, v.legacy_task_id, v.minutes, true
 from public.courses c
 cross join (values
-  ('bzucak-pro-dva', 'Bzučák pro dva', 'Naučíš se položit druhou otázku, když na první přijde „ne“.', 1, 'beginner-buzzer-button', 25)
+  ('bzucak-pro-dva', 'Bzučák pro dva', 'Naučíš se položit druhou otázku, když na první přijde „ne“.', 1, 'beginner-buzzer-button', 25),
+  ('laser', 'Laser', 'Zjistíš, že číslo z opakování může být i výška tónu.', 2, 'beginner-buzzer-button', 20),
+  ('starter-zavodu', 'Startér závodu', 'Naučíš se použít opakování jako počítadlo: přesně třikrát a dost.', 3, 'beginner-traffic-light', 25)
 ) as v(slug, title, summary, order_index, legacy_task_id, minutes)
 where c.slug = 'iot-3'
 on conflict (course_id, slug) do update
