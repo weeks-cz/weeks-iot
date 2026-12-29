@@ -62,10 +62,14 @@ describe("fakta v e-mailech", () => {
     expect(words(firstLessonEmail())).toContain(`${lesson.minutes}\u00a0minut`);
   });
 
-  it("druhý e-mail slibuje jen to, co je ve zveřejněném kurzu", () => {
+  it("druhý e-mail slibuje jen to, co je ve zveřejněných kurzech", () => {
     const text = words(campPreviewEmail());
     expect(COURSES.iot).toHaveLength(7);
     expect(text).toContain("první kurz v\u00a0učebně má sedm lekcí");
+    const second = COURSES["iot-2"]!;
+    expect(second).toHaveLength(5);
+    expect(second.at(-1)!.slug).toBe("chytra-lampicka");
+    expect(text).toContain("Druhý kurz má pět lekcí a\u00a0končí chytrou lampičkou");
     const slugs = COURSES.iot!.map((l) => l.slug);
     expect(slugs).toEqual(expect.arrayContaining(["semafor", "zvuk", "nocni-svetlo"]));
   });

@@ -10,7 +10,7 @@ import { DEPOSIT, depositAvailable, formatKc, type CampTerm } from "./camps";
  * Nejsou v nich údaje dítěte (přezdívka, postup): souhlas zákonného zástupce
  * jejich použití k reklamě vylučuje. Proto „dítě“, ne jméno.
  *
- * Fakta o lekcích jsou z `features/lessons/content` (jen zveřejněný kurz 1),
+ * Fakta o lekcích jsou z `features/lessons/content` (zveřejněné kurzy 1 a 2),
  * fakta o táborech z weeks.cz. Nezlomitelná mezera se píše jako `${NBSP}`.
  */
 
@@ -23,14 +23,14 @@ export function firstLessonEmail(): EmailTemplate {
   return {
     subject: `Jak s${NBSP}dítětem začít první lekci`,
     content: {
-      preheader: `Stačí počítač a${NBSP}asi 20${NBSP}minut. Nic se neinstaluje.`,
+      preheader: `Asi 20${NBSP}minut, nic se neinstaluje.`,
       heading: `Jak s${NBSP}dítětem začít první lekci`,
       paragraphs: [
         "Dobrý den,",
         `první lekce se jmenuje Rozsviť LEDku. Dítě v${NBSP}ní na obrazovce propojí Arduino, ` +
           `rezistor a${NBSP}LED a${NBSP}krátkým programem ji rozsvítí. Trvá asi 20${NBSP}minut.`,
-        `Nejlíp se pracuje na počítači nebo notebooku s${NBSP}myší. Nic se neinstaluje ` +
-          `a${NBSP}žádné součástky kupovat nemusíte.`,
+        `Nejlíp se skládá na počítači nebo notebooku s${NBSP}myší, první lekce jde ale dodělat ` +
+          `i${NBSP}na telefonu. Nic se neinstaluje a${NBSP}žádné součástky kupovat nemusíte.`,
         `Programovat umět nemusíte ani vy. Program se skládá z${NBSP}bloků a${NBSP}když se dítě ` +
           `zasekne, lekce mu poradí. Zkuste se ho na konci zeptat, proč v${NBSP}obvodu musí být rezistor.`,
       ],
@@ -57,8 +57,10 @@ export function campPreviewEmail(): EmailTemplate {
       paragraphs: [
         "Dobrý den,",
         `první kurz v${NBSP}učebně má sedm lekcí. Dítě v${NBSP}nich postaví třeba semafor, bzučák na tlačítko ` +
-          `a${NBSP}noční světlo, které se rozsvítí samo, když se setmí. Naučí se zapojit obvod ` +
-          `a${NBSP}napsat program, který čte tlačítko nebo senzor.`,
+          `a${NBSP}noční světlo, které se rozsvítí samo, když se setmí. Druhý kurz má pět lekcí ` +
+          `a${NBSP}končí chytrou lampičkou.`,
+        `Dítě se naučí zapojit obvod a${NBSP}napsat program, který čte tlačítko nebo senzor. ` +
+          `Co už má hotové a${NBSP}co umí, uvidíte po přihlášení ve svém účtu.`,
         `Na letním táboře Weeks má Arduino opravdu v${NBSP}ruce. Na táboře 3D tisku a${NBSP}elektroniky ` +
           `děti první tři dny modelují a${NBSP}tisknou vlastní návrhy, ve čtvrtek a${NBSP}v${NBSP}pátek ` +
           `zapojují a${NBSP}programují. Výtisky si odvezou domů a${NBSP}na konci týdne je malá výstava pro rodiče.`,
