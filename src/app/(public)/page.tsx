@@ -401,6 +401,15 @@ export default async function HomePage({
               Tábory na weeks.cz
             </a>
           </p>
+          <p className="mt-3 text-ink-500">
+            Učíte informatiku?{" "}
+            <Link
+              href="/pro-ucitele"
+              className="font-semibold text-ink underline decoration-trust-600 decoration-2 underline-offset-4 hover:decoration-ink"
+            >
+              Připravili jsme hotovou hodinu
+            </Link>
+          </p>
         </div>
       </section>
 

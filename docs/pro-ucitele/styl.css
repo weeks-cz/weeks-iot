@@ -1,0 +1,20 @@
+:root{--primary:#4F46E5;--dark:#312E81;--accent:#06B6D4;--ink:#1e2030;--muted:#4b4f63;--line:#cfd2df}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{font-family:'DM Sans',system-ui,sans-serif;color:var(--ink);background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+@page{size:A4;margin:0}
+.page{width:210mm;height:297mm;padding:9mm 13mm 8mm;display:flex;flex-direction:column;overflow:hidden;font-size:10.6px;line-height:1.42;break-after:page}
+.page:last-of-type{break-after:auto}
+header{display:flex;align-items:center;gap:11px;padding-bottom:3.5mm;border-bottom:2.5px solid var(--primary)}
+header img{height:29px}
+header .name{font:800 20px/1 'Outfit';color:var(--dark);letter-spacing:-.4px}
+header .name small{font-size:10px;letter-spacing:2px;color:#0E7490;margin-left:7px}
+header .r{margin-left:auto;text-align:right;color:var(--muted);font-size:10.5px;line-height:1.4}
+header .r b{color:var(--ink)}
+h1{font:700 21px/1.2 'Outfit';letter-spacing:-.3px;margin:4mm 0 1mm}
+h2{font:700 13px/1.25 'Outfit';color:var(--dark);margin-bottom:1.4mm}
+b{font-weight:700}
+.muted{color:var(--muted)}
+ul{list-style:none}
+ul li{position:relative;padding-left:11px;margin-bottom:.9mm}
+ul li::before{content:'';position:absolute;left:0;top:.52em;width:4.5px;height:4.5px;border-radius:1px;background:var(--primary)}
+footer{margin-top:auto;padding-top:2.2mm;border-top:1px solid var(--line);display:flex;justify-content:space-between;color:var(--muted);font-size:9.6px}

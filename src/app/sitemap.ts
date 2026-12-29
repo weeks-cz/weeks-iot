@@ -16,6 +16,7 @@ const PUBLIC_PATHS = [
   "/",
   "/ochrana-udaju/",
   "/podminky/",
+  "/pro-ucitele/",
   "/kurz/iot/",
   "/kurz/iot/rozsvit-ledku/",
 ];
