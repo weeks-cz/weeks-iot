@@ -308,6 +308,8 @@ zastaví syntaxe dřív, než pochopí, co program dělá).
   neověřeno, „Spustit“ a ostatní tlačítka na `click` dál stojí.
   Nový blok hledá volné místo odspoda (`placement.ts`); lupa je nad plochou
   a koš se ukáže, až když dítě blok drží – přes program nesmí nic ležet.
+  Posuvníky plochy (25 px na dotyku) berou dotyk blokům pod sebou, proto se
+  volné místo hledá jen v ploše bez nich.
 - **Blockly 13 v nabídce nehledí na směr tahu**, táhne blok vždycky. Svislý tah
   prstem proto před rozhodnutím přesune fokus na plochu nabídky
   (`flyout-scroll.ts`) a Blockly ji posune samo.
