@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="cs"><head><meta charset="UTF-8"><title>Plán hodiny: Rozsviť LEDku (lekce 1)</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styl.css">
+<style>
+.page{font-size:11.1px}
+.two{display:grid;grid-template-columns:1fr 1.25fr;gap:7mm;margin-top:2.5mm}
+table{width:100%;border-collapse:collapse;margin-top:3mm}
+th{font:700 10.5px 'Outfit';text-align:left;color:var(--dark);padding:0 2.5mm 1mm 0;border-bottom:1.5px solid var(--dark)}
+td{vertical-align:top;padding:1.35mm 2.5mm 1.35mm 0;border-bottom:1px solid var(--line)}
+td:first-child{white-space:nowrap;font:700 11.5px/1.35 'Outfit';width:21mm}
+td:nth-child(2){width:86mm}
+.stuck{margin-top:3.2mm}
+.stuck table{margin-top:0}
+.stuck td{padding-top:1mm;padding-bottom:1mm}
+.stuck td:first-child{white-space:normal;width:62mm;font:700 10.6px/1.42 'DM Sans'}
+.end{display:grid;grid-template-columns:1fr 1fr;gap:7mm;margin-top:3.2mm}
+</style></head><body><div class="page">
+<header><img src="img/weeks-logo.png" alt=""><span class="name">Weeks<small>UČEBNA</small></span><span class="r"><b>Plán hodiny</b><br>ucebna.weeks.cz/pro-ucitele</span></header>
+<h1>Rozsviť LEDku: první hodina s Arduinem na 45 minut</h1>
+<p><b>Cíl:</b> žák zapojí na obrazovce obvod s LED a rezistorem, sestaví k němu program ze dvou bloků, vyzkouší ho a vlastními slovy řekne, co dělá program a k čemu je rezistor. Pro děti od 9 let, předchozí znalosti nejsou potřeba. Časy jsou odhad pro třídu, která začíná.</p>
+
+<div class="two">
+<div><h2>Slovníček pro vás</h2><ul>
+<li><b>Arduino</b>: malý počítač. Po krajích má piny, kterými něco zapíná nebo měří.</li>
+<li><b>Pin 8, GND</b>: z pinu 8 jde proud ven, do GND (zem) se vrací. Dohromady tvoří uzavřený okruh.</li>
+<li><b>LED</b>: světélko. Delší nožička je plus, kratší minus.</li>
+<li><b>Rezistor</b>: brzdí proud, aby se LED nespálila.</li>
+<li><b>Breadboard</b>: deska s dírkami na součástky.</li>
+</ul></div>
+<div><h2>Příprava před hodinou</h2><ul>
+<li>Projděte si první lekci sami, je na ni počítáno 20 minut. Účet nepotřebujete.</li>
+<li>Připravte počítač s myší a internetem, stačí jeden do dvojice. Tablet jde také, vyzkoušejte ho předem.</li>
+<li>Střídají se na počítačích třídy? Ať děti otevřou anonymní okno (Chrome a Edge: Ctrl+Shift+N). Jinak uvidí práci předchozího žáka.</li>
+<li>Vytiskněte pracovní list, jeden na žáka nebo do dvojice.</li>
+<li>Napište na tabuli: <b>ucebna.weeks.cz</b> → „Zkusit první lekci“.</li>
+</ul></div></div>
+
+<table><tr><th>Čas</th><th>Co se děje</th><th>Co říct dětem</th></tr>
+<tr><td>0–5 min</td><td><b>Úvod.</b> Na projektoru ukážete úvodní stránku učebny, vpravo je hotový obvod z první lekce. Napovědět můžete pračkou, mikrovlnkou nebo semaforem.</td><td>„Co všechno doma zapíná nebo rozsvěcí malý počítač? Dneska takový počítač sami zapojíte a naprogramujete.“</td></tr>
+<tr><td>5–10 min</td><td><b>Otevření lekce.</b> Děti zadají adresu, zavřou lištu cookies („Odmítnout vše“), kliknou na „Zkusit první lekci“, přečtou zadání i popis součástek pod ním, na listu vyplní úkol 1 a kliknou na „Jdu zapojovat“.</td><td>„Nikam se nepřihlašujte. Přečtěte si, proč je v obvodu rezistor, budu se na to ptát.“</td></tr>
+<tr><td>10–22 min</td><td><b>Zapojení, 5 kroků.</b> Přetáhnout na desku LED, pak rezistor. Potom tři drátky: pin 8 → rezistor, rezistor → LED +, LED − → GND. Nakonec děti drátky zakreslí do úkolu 2.</td><td>„Drátek se netáhne. Klikněte na jednu blikající tečku a pak na druhou. Co je na řadě, čtěte nahoře nad deskou.“</td></tr>
+<tr><td>22–34 min</td><td><b>Program.</b> Kliknou na „Napsat program“. Blok „nastav pin 8 jako výstup“ patří do „na začátku jednou“, blok „na pin 8 pošli HIGH“ do „pak pořád dokola“. Pak „Spustit“. Úkol 3.</td><td>„Nejdřív Arduinu řekneme, že pin 8 bude něco ovládat. Potom ho zapneme. HIGH je zapnuto, LOW vypnuto.“</td></tr>
+<tr><td>34–40 min</td><td><b>Pokus.</b> Napíšou tip, přepnou HIGH na LOW a znovu spustí. Učebna napíše, že LED nesvítí, a to je tady správně. Vrátí HIGH. Úkoly 4 a 5.</td><td>„Změnili jste drátky? Ne, jen jedno slovo v programu. A LED zhasla.“</td></tr>
+<tr><td>40–45 min</td><td><b>Závěr.</b> Otázky dole, společná kontrola listu.</td><td>„Kdo řekne jednou větou, co dneska rozsvítilo LED?“</td></tr></table>
+
+<div class="stuck"><h2>Kde se děti mohou zaseknout</h2><table>
+<tr><td>Drátek nevznikne</td><td>Táhnou myší, místo aby klikly dvakrát: na blikající tečku na jednom konci a pak na druhém.</td></tr>
+<tr><td>Krok „rezistor → LED“ se neodškrtne</td><td>Oba drátky vedou na stejnou nožičku rezistoru. Druhý má začínat na té volné.</td></tr>
+<tr><td>Nevědí, jak dál v zapojení</td><td>Po chvíli bez postupu se u kroku ukáže „Zapoj tenhle krok za mě“. Klidně to použijte, další krok zvládnou sami.</td></tr>
+<tr><td>Program spustí, ale LED nesvítí</td><td>Chybí blok „nastav pin 8 jako výstup“, nebo blok leží vedle a není zacvaknutý. Učebna to napíše pod obvodem.</td></tr>
+<tr><td>Po spuštění „zmizely“ bloky</td><td>Stránka sjela dolů k hlášení. Stačí odrolovat nahoru.</td></tr></table></div>
+
+<div class="end"><div><h2>Kdo skončí dřív</h2><ul>
+<li>Udělá na listu úkol navíc (kód a změna pinu).</li>
+<li>Pomůže sousedovi, ale jen slovem, bez sahání na myš.</li>
+<li>Klikne na „Mám hotovo“ a „Další lekce“: obvod zapojí znovu a LED rozbliká. Nabídku uložit postup přeskočí, účet zakládá rodič.</li></ul></div>
+<div><h2>Na závěr se zeptejte</h2><ul>
+<li>Co by se stalo bez rezistoru? (LED by se spálila.)</li>
+<li>Proč musí drátek vést až do GND? (Aby se okruh uzavřel.)</li>
+<li>Co v programu rozsvítilo LED? (Na pin 8 jsme poslali HIGH.)</li>
+<li>Kdo chce pokračovat doma: kurz má 7 lekcí, stačí rodičům poslat odkaz.</li></ul></div></div>
+<footer><span>RVP ZV (červen 2023): hodina se dotýká výstupů I-5-2-03, I-5-2-04, I-9-2-05 a I-9-2-06.</span><span>Lukáš Kubík, Weeks · lukas.kubik@weeks.cz · +420 732 685 688</span></footer>
+</div></body></html>
