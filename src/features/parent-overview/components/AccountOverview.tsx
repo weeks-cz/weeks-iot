@@ -10,7 +10,7 @@ import type { ChildOverview } from "../model";
 import { ChildOverviewCard, type OverviewProfile } from "./ChildOverviewCard";
 
 /**
- * Obsah `/ucet`: přehled za každé dítě, certifikáty a karta tábora.
+ * Obsah `/ucet`: přehled za každé dítě, karta tábora a certifikáty.
  *
  * Bez databáze, takže tutéž komponentu kreslí i náhled `/nahled/ucet`.
  * Náhled běží nad produkční databází a některé prvky zapisují (přepnutí
@@ -66,18 +66,14 @@ export function AccountOverview({
                   overview={overview}
                   formal={voice.formal}
                   now={now}
-                  certificateCourses={
-                    new Set(
-                      certificates
-                        .filter((c) => c.childId === profile.id)
-                        .map((c) => c.cert.courseSlug),
-                    )
-                  }
                   action={guard(
                     <ContinueButton
                       childId={profile.id}
                       hasPin={profile.hasPin}
                       isLocked={profile.isLocked}
+                      /* Vede do lobby, ne rovnou do lekce – a u hotových
+                         kurzů není v čem „pokračovat“. */
+                      label="Otevřít učebnu"
                       /* Amber smí být na obrazovce jedna. U víc dětí žádné
                          z nich není „to hlavní“, takže mají obrys všechny. */
                       variant={profiles.length > 1 ? "outline" : "primary"}
@@ -89,6 +85,9 @@ export function AccountOverview({
           </ul>
         )}
       </section>
+
+      {/* Před certifikáty: na telefonu by pod nimi kartu tábora nikdo neviděl. */}
+      {guard(<CampCta segment={segment} offer={offer} placement="ucet" />)}
 
       {certificates.length > 0 && (
         <section>
@@ -110,8 +109,6 @@ export function AccountOverview({
           </ul>
         </section>
       )}
-
-      {guard(<CampCta segment={segment} offer={offer} placement="ucet" />)}
     </>
   );
 }

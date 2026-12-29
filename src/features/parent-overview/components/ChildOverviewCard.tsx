@@ -28,7 +28,6 @@ export function ChildOverviewCard({
   formal,
   now,
   action,
-  certificateCourses,
 }: {
   profile: OverviewProfile;
   /** null = postup se nenačetl. */
@@ -38,8 +37,6 @@ export function ChildOverviewCard({
   now: Date;
   /** Tlačítko do učebny. Dodává ho volající, náhled ho má mrtvé. */
   action: ReactNode;
-  /** Slugy kurzů, na které má profil certifikát. */
-  certificateCourses: ReadonlySet<string>;
 }) {
   const last = overview ? lastActivityLine(overview, now) : null;
 
@@ -64,15 +61,7 @@ export function ChildOverviewCard({
         <>
           <ul className="mt-4 grid gap-x-6 gap-y-3 sm:grid-cols-2">
             {overview.courses.map((course) => (
-              <CourseBar
-                key={course.slug}
-                course={course}
-                certificateHref={
-                  certificateCourses.has(course.slug)
-                    ? `/ucet/certifikat/${profile.id}/${course.slug}/`
-                    : null
-                }
-              />
+              <CourseBar key={course.slug} course={course} />
             ))}
           </ul>
 
@@ -99,13 +88,7 @@ export function ChildOverviewCard({
   );
 }
 
-function CourseBar({
-  course,
-  certificateHref,
-}: {
-  course: OverviewCourse;
-  certificateHref: string | null;
-}) {
+function CourseBar({ course }: { course: OverviewCourse }) {
   return (
     <li className="min-w-0">
       {/* Proužek je jen obrázek, význam nese text pod ním. */}
@@ -125,16 +108,6 @@ function CourseBar({
           {course.total}
         </span>
       </p>
-      {certificateHref && (
-        <a
-          href={certificateHref}
-          target="_blank"
-          rel="noopener"
-          className="inline-flex min-h-11 items-center rounded-sm text-sm font-semibold text-primary-700 underline underline-offset-4 hover:text-ink"
-        >
-          Certifikát (PDF)
-        </a>
-      )}
     </li>
   );
 }

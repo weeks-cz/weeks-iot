@@ -24,7 +24,7 @@ const text = (html: string) => html.replace(/<[^>]*>/g, " ").replace(/\s+/g, " "
 
 describe("přehled v účtu – všechny stavy", () => {
   it.each(PREVIEW_STATES.map((s) => s.slug))("%s: bez času učení, nápověd, rodu a dlouhé pomlčky", (slug) => {
-    /* Certifikát a karta tábora mají vlastní, starší texty. */
+    /* Karta tábora a certifikát pod ní mají vlastní, starší texty. */
     const t = text(render(slug)).split("Hotové kurzy")[0]!.split("Léto 2027")[0]!;
     expect(t).not.toMatch(/nápověd|hodin|čas učení/i);
     expect(t).not.toMatch(/dokončil|vyrobil|postavil|zvládl/);
@@ -38,6 +38,7 @@ describe("přehled v účtu – všechny stavy", () => {
     expect(text(html)).toMatch(/tábor v Praze/);
     expect(html).toContain("/ucet/certifikat/nahled-tonda/iot/");
     expect(html.match(/<(?:button|a)[^>]*bg-cta-500/g)).toHaveLength(1);
+    expect(html.indexOf("Tohle všechno naživo")).toBeLessThan(html.indexOf("Hotové kurzy"));
   });
 
   it("víc dětí: každé má svůj přehled a žádné tlačítko není hlavní", () => {
