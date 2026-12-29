@@ -69,6 +69,31 @@ async function blinking(page: Page) {
   );
 }
 
+/**
+ * Poloha posledního bloku a plochy programu, až stránka dojede k bloku.
+ *
+ * Obě čtení v jednom okamžiku: stránka se po klepnutí plynule posouvá a dva
+ * dotazy `boundingBox()` po sobě porovnávaly blok s plochou o kus jinde.
+ */
+async function lastBlockInSurface(page: Page) {
+  return page.evaluate(async () => {
+    const read = () => {
+      const block = [...document.querySelectorAll(".blocklyBlockCanvas > .blocklyDraggable")].at(-1)!;
+      const b = block.getBoundingClientRect();
+      const s = document.querySelector(".blocklySvg")!.getBoundingClientRect();
+      return { top: b.top, bottom: b.bottom, surfaceTop: s.top, surfaceBottom: s.bottom };
+    };
+    let last = read();
+    for (let still = 0; still < 15; ) {
+      await new Promise(requestAnimationFrame);
+      const now = read();
+      still = now.top === last.top && now.surfaceTop === last.surfaceTop ? still + 1 : 0;
+      last = now;
+    }
+    return last;
+  });
+}
+
 test("B1: drátek na nožičku potenciometru jde dotáhnout prstem", async ({ page }) => {
   await openWiring(page, "stmivac");
   const assist = page.getByRole("button", { name: "Zapoj tenhle krok za mě" });
@@ -127,13 +152,34 @@ test("B3: na telefonu se program skládá z bloků klepnutím", async ({ page })
   await expect(blocks).toHaveCount(before + 1);
 
   // Nový blok leží viditelně v ploše programu, ne mimo výřez.
-  const added = (await blocks.last().boundingBox())!;
-  const svg = (await page.locator(".blocklySvg").first().boundingBox())!;
-  expect(added.y).toBeGreaterThanOrEqual(svg.y);
-  expect(added.y).toBeLessThan(svg.y + svg.height);
+  const added = await lastBlockInSurface(page);
+  expect(added.top).toBeGreaterThanOrEqual(added.surfaceTop);
+  expect(added.bottom).toBeLessThanOrEqual(added.surfaceBottom);
 
   // Stránka se sériovým monitorem nepřetéká do šířky (dřív 420 px).
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+});
+
+test("B3: celý je vidět každý přidaný blok, i vysoké „když“", async ({ page }) => {
+  await openWiring(page, "alarm");
+  const next = page.getByRole("button", { name: /Napsat program/ });
+  const assist = page.getByRole("button", { name: "Zapoj tenhle krok za mě" });
+  for (let i = 0; i < 30 && !(await next.count()); i++) await assist.tap();
+  await next.tap();
+
+  const chips = page.getByRole("list", { name: "Bloky" }).getByRole("button");
+  await expect(chips.first()).toBeVisible({ timeout: 20_000 });
+  const blocks = page.locator(".blocklyBlockCanvas > .blocklyDraggable");
+  for (let i = 0; i < (await chips.count()); i++) {
+    const before = await blocks.count();
+    await chips.nth(i).tap();
+    await expect(blocks).toHaveCount(before + 1);
+    const added = await lastBlockInSurface(page);
+    const name = await chips.nth(i).innerText();
+    expect(added.top, name).toBeGreaterThanOrEqual(added.surfaceTop);
+    expect(added.bottom, name).toBeLessThanOrEqual(added.surfaceBottom);
+    expect(added.bottom, name).toBeLessThanOrEqual(844);
+  }
 });
 
 test.describe("tablet", () => {

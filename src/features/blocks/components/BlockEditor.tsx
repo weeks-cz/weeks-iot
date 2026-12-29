@@ -184,22 +184,25 @@ export function BlockEditor({ initial, palette, onChange, pushState, height = 46
     if (!ws || !Blockly) return;
     const view = ws.getMetricsManager().getViewMetrics(true);
     const n = added.current++ % 4;
+    const y = view.top + Math.max(view.height * 0.6, view.height - 140) + n * 16;
     const placed = Blockly.serialization.blocks.append(
       {
         ...block,
         x: view.left + 16 + n * 12,
-        y: view.top + Math.max(view.height * 0.6, view.height - 140) + n * 16,
+        y,
       } as unknown as Parameters<typeof Blockly.serialization.blocks.append>[0],
       ws,
-    );
+    ) as import("blockly/core").BlockSvg;
     /* Blok se objeví ve spodní části plochy a ta je na telefonu pod okrajem:
        po klepnutí by se zdánlivě nic nestalo. Stránka se posune jen tehdy,
        když blok vidět není, a jen o kousek, který chybí – nabídka pak
        zůstane co nejblíž. Rozměr má blok až po vykreslení. */
     void Blockly.renderManagement.finishQueuedRenders().then(() => {
-      const { bottom } = (placed as import("blockly/core").BlockSvg)
-        .getSvgRoot()
-        .getBoundingClientRect();
+      if (placed.isDisposed()) return;
+      /* Vysoký blok („když“) by spodkem přetekl přes okraj plochy. */
+      const over = y + placed.getHeightWidth().height + 16 - (view.top + view.height);
+      if (over > 0) placed.moveBy(0, -over);
+      const { bottom } = placed.getSvgRoot().getBoundingClientRect();
       const missing = bottom + 16 - window.innerHeight;
       if (missing > 0) window.scrollBy({ top: missing, behavior: "smooth" });
     });
