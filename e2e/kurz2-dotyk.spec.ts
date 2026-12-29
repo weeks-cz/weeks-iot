@@ -132,3 +132,38 @@ test("B3: na telefonu se program skládá z bloků klepnutím", async ({ page })
   expect(added.y).toBeGreaterThanOrEqual(svg.y);
   expect(added.y).toBeLessThan(svg.y + svg.height);
 });
+
+test.describe("tablet", () => {
+  test.use({ viewport: { width: 820, height: 1180 } });
+
+  test("V7: prázdná část lišty výběru nespolkne klepnutí na plochu", async ({ page }) => {
+    await openWiring(page, "alarm");
+    const assist = page.getByRole("button", { name: "Zapoj tenhle krok za mě" });
+    // Položit součástky (průvodce), pak vybrat jednu klepnutím.
+    for (let i = 0; i < 4; i++) await assist.tap();
+    const led = page.locator("[data-comp-id]").filter({ has: page.locator("wokwi-led") }).first();
+    await page.locator("[data-lesson-surface]").scrollIntoViewIfNeeded();
+    await page.getByRole("button", { name: "Ukázat celý obvod" }).tap();
+    await page.waitForTimeout(300);
+    const box = (await led.locator("[data-hit-area]").boundingBox())!;
+    await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
+    const del = page.getByRole("button", { name: /Smazat/ });
+    await expect(del).toHaveCount(1);
+
+    // Místo v obalu tlačítek, kde žádné tlačítko není: musí patřit ploše.
+    const owner = await del.evaluate((btn) => {
+      const bar = btn.parentElement!;
+      const r = bar.getBoundingClientRect();
+      const kids = [...bar.children].map((c) => c.getBoundingClientRect());
+      for (let x = r.right - 4; x > r.left; x -= 8) {
+        for (let y = r.top + 4; y < r.bottom; y += 8) {
+          if (kids.some((k) => x >= k.left && x <= k.right && y >= k.top && y <= k.bottom)) continue;
+          const top = document.elementFromPoint(x, y);
+          return top === bar ? "obal" : top?.closest("[data-lesson-surface]") ? "plocha" : "jine";
+        }
+      }
+      return "bez-mista";
+    });
+    expect(owner).toBe("plocha");
+  });
+});
