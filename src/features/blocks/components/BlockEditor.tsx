@@ -1,7 +1,11 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { Minus, Plus } from "lucide-react";
 import { chipLabel } from "../chips";
+import { enableFlyoutTouchScroll } from "../flyout-scroll";
+import { numberPrompt } from "../number-prompt";
+import { freeSpot } from "../placement";
 import { workspaceState } from "../serialize";
 import type { BlockState, WorkspaceState } from "../program";
 
@@ -22,6 +26,9 @@ interface Props {
 type BlocklyModule = typeof import("blockly/core");
 
 let defined = false;
+
+/** Klobouk celého programu – jediný blok, který v nabídce není. */
+const PROGRAM_BLOCK = "arduino_program";
 
 /** Pod touhle šířkou je nabídka bloků řada tlačítek nad programem. */
 const NARROW_WIDTH = 560;
@@ -49,7 +56,6 @@ export function BlockEditor({ initial, palette, onChange, pushState, height = 46
      bloky se přidávají klepnutím na tlačítko. Rozhoduje se jednou, podle
      šířky při vytvoření. */
   const [narrow, setNarrow] = useState(false);
-  const added = useRef(0);
 
   /* Callback v refu: editor se kvůli nové funkci od rodiče nemá znovu
      vytvářet — přišlo by dítě o rozdělané bloky. */
@@ -64,6 +70,7 @@ export function BlockEditor({ initial, palette, onChange, pushState, height = 46
 
   useEffect(() => {
     let disposed = false;
+    let stopScroll = () => {};
 
     (async () => {
       try {
@@ -75,6 +82,7 @@ export function BlockEditor({ initial, palette, onChange, pushState, height = 46
         if (disposed || !host.current) return;
 
         blockly.current = Blockly;
+        Blockly.dialog.setPrompt(numberPrompt);
         Blockly.setLocale(cs as unknown as Record<string, string>);
         if (!defined) {
           Blockly.common.defineBlocksWithJsonArray(
@@ -135,10 +143,13 @@ export function BlockEditor({ initial, palette, onChange, pushState, height = 46
           sounds: false,
           /* Bloky se srovnávají do mřížky — plocha pak nevypadá jako nepořádek. */
           grid: { spacing: 24, length: 2, colour: "#d9dbe6", snap: true },
-          zoom: { controls: true, wheel: false, startScale: narrow ? 0.7 : 0.8, maxScale: 1.6, minScale: 0.5 },
+          /* Na telefonu ležela lupa přes pravý dolní roh programu a brala
+             klepnutí na pole pod sebou. Má proto tlačítka nad plochou. */
+          zoom: { controls: !narrow, wheel: false, startScale: narrow ? 0.7 : 0.8, maxScale: 1.6, minScale: 0.5 },
           move: { scrollbars: true, drag: true, wheel: true },
         });
         workspace.current = ws;
+        stopScroll = enableFlyoutTouchScroll(Blockly, ws, host.current);
 
         Blockly.serialization.workspaces.load(
           initialRef.current as unknown as object,
@@ -158,6 +169,7 @@ export function BlockEditor({ initial, palette, onChange, pushState, height = 46
 
     return () => {
       disposed = true;
+      stopScroll();
       workspace.current?.dispose();
       workspace.current = null;
     };
@@ -174,34 +186,44 @@ export function BlockEditor({ initial, palette, onChange, pushState, height = 46
     Blockly.serialization.workspaces.load(pushState as unknown as object, ws);
   }, [pushState, ready]);
 
-  /* Klepnutí na tlačítko bloku (telefon): blok se objeví ve spodní části
-     viditelné plochy, kde nepřekáží programu nahoře, a dítě ho prstem
-     dotáhne na místo. Další se položí o kus vedle. Blok se NEvybírá: výběr
+  /* Klepnutí na tlačítko bloku (telefon): blok se objeví na volném místě
+     v dolní části plochy, kde nepřekáží programu nahoře, a dítě ho prstem
+     dotáhne na místo (`placement.ts`). Blok se NEvybírá: výběr
      v Blockly bere fokus a stránka pod prstem poskočila. */
   const addBlock = useCallback((block: BlockState) => {
     const ws = workspace.current;
     const Blockly = blockly.current;
     if (!ws || !Blockly) return;
-    const view = ws.getMetricsManager().getViewMetrics(true);
-    const n = added.current++ % 4;
-    const y = view.top + Math.max(view.height * 0.6, view.height - 140) + n * 16;
     const placed = Blockly.serialization.blocks.append(
-      {
-        ...block,
-        x: view.left + 16 + n * 12,
-        y,
-      } as unknown as Parameters<typeof Blockly.serialization.blocks.append>[0],
+      block as unknown as Parameters<typeof Blockly.serialization.blocks.append>[0],
       ws,
     ) as import("blockly/core").BlockSvg;
-    /* Blok se objeví ve spodní části plochy a ta je na telefonu pod okrajem:
-       po klepnutí by se zdánlivě nic nestalo. Stránka se posune jen tehdy,
-       když blok vidět není, a jen o kousek, který chybí – nabídka pak
-       zůstane co nejblíž. Rozměr má blok až po vykreslení. */
+    /* Rozměr má blok až po vykreslení; na místo se dostane dřív, než ho
+       prohlížeč poprvé nakreslí. */
     void Blockly.renderManagement.finishQueuedRenders().then(() => {
       if (placed.isDisposed()) return;
-      /* Vysoký blok („když“) by spodkem přetekl přes okraj plochy. */
-      const over = y + placed.getHeightWidth().height + 16 - (view.top + view.height);
-      if (over > 0) placed.moveBy(0, -over);
+      const view = ws.getMetricsManager().getViewMetrics(true);
+      const spot = freeSpot(
+        placed.getHeightWidth(),
+        {
+          left: view.left,
+          top: view.top,
+          right: view.left + view.width,
+          bottom: view.top + view.height,
+        },
+        ws
+          .getTopBlocks(false)
+          .filter((b) => b !== placed)
+          .map((b) => {
+            const { left, top, right, bottom } = b.getBoundingRectangle();
+            return { left, top, right, bottom, program: b.type === PROGRAM_BLOCK };
+          }),
+      );
+      const at = placed.getRelativeToSurfaceXY();
+      placed.moveBy(spot.x - at.x, spot.y - at.y);
+      /* Spodní část plochy je na telefonu pod okrajem: po klepnutí by se
+         zdánlivě nic nestalo. Stránka se posune jen tehdy, když blok vidět
+         není, a jen o kousek, který chybí – nabídka zůstane co nejblíž. */
       const { bottom } = placed.getSvgRoot().getBoundingClientRect();
       const missing = bottom + 16 - window.innerHeight;
       if (missing > 0) window.scrollBy({ top: missing, behavior: "smooth" });
@@ -230,9 +252,17 @@ export function BlockEditor({ initial, palette, onChange, pushState, height = 46
     >
       {narrow && ready && (
         <div className="shrink-0 border-b border-ink/10 bg-paper px-2 py-2">
-          <p className="mb-1.5 px-1 text-xs leading-snug text-ink-500">
-            Klepni na blok – objeví se dole v programu. Pak ho prstem dotáhni na místo.
-          </p>
+          <div className="mb-1.5 flex items-center gap-1.5">
+            <p className="min-w-0 flex-1 px-1 text-xs leading-snug text-ink-500">
+              Klepni na blok – objeví se dole v programu. Pak ho prstem dotáhni na místo.
+            </p>
+            <ZoomButton label="Zmenšit bloky" onClick={() => workspace.current?.zoomCenter(-1)}>
+              <Minus className="h-4 w-4" aria-hidden="true" />
+            </ZoomButton>
+            <ZoomButton label="Zvětšit bloky" onClick={() => workspace.current?.zoomCenter(1)}>
+              <Plus className="h-4 w-4" aria-hidden="true" />
+            </ZoomButton>
+          </div>
           <ul className="flex flex-wrap gap-1.5" aria-label="Bloky">
             {palette.map((block, i) => (
               <li key={`${block.type}-${i}`}>
@@ -244,7 +274,7 @@ export function BlockEditor({ initial, palette, onChange, pushState, height = 46
       )}
       <div
         ref={host}
-        className="relative min-h-0 flex-1"
+        className={`relative min-h-0 flex-1 ${narrow ? "blocks-narrow" : ""}`}
         style={narrow ? { height, flex: "none" } : undefined}
       />
       {!ready && !failed && (
@@ -260,6 +290,27 @@ export function BlockEditor({ initial, palette, onChange, pushState, height = 46
         </div>
       )}
     </div>
+  );
+}
+
+function ZoomButton({
+  label,
+  onClick,
+  children,
+}: {
+  label: string;
+  onClick: () => void;
+  children: React.ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      onClick={onClick}
+      className="grid h-11 w-11 shrink-0 place-items-center rounded-md border border-ink/20 bg-paper text-ink active:translate-y-px"
+    >
+      {children}
+    </button>
   );
 }
 

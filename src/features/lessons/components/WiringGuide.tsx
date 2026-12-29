@@ -15,7 +15,8 @@ interface CurrentProps extends Props {
   /** Co udělat, když je hotovo (tlačítko dál). Bez něj se dítě na telefonu
       dozvědělo „Hotovo!“, ale tlačítko měl o dvě obrazovky níž. */
   next?: ReactNode;
-  /** Pomoc po chvíli bez postupu. Sedí u kroku, ne až pod plochou. */
+  /** Pomoc po chvíli bez postupu. Sedí v řádku s číslem kroku a nesmí být
+      vyšší než 44 px – jinak by posunula plochu pod prstem. */
   help?: ReactNode;
 }
 
@@ -69,12 +70,16 @@ export function CurrentStep({ steps, current, next, help }: CurrentProps) {
 
   return (
     <div className="rounded-md border border-ink/15 bg-paper px-4 py-3">
-      <div className="mb-1.5 flex items-baseline justify-between gap-3">
+      {/* Řádek má výšku tlačítka pořád, i když v něm pomoc ještě není. Když
+          se pomoc po 25 s objevila pod textem, posunula plochu o 69 px a dítě,
+          které zrovna klepalo na tečku, minulo. */}
+      <div className="-mt-2 flex min-h-11 items-center justify-between gap-2">
         <span className="shrink-0 whitespace-nowrap">
           <MonoLabel>
             Krok {index + 1} z {steps.length}
           </MonoLabel>
         </span>
+        {help}
       </div>
 
       {/* Klíč vynutí nové vykreslení, takže animace naskočí i tehdy, když
@@ -102,7 +107,6 @@ export function CurrentStep({ steps, current, next, help }: CurrentProps) {
           <p className="mt-1.5 max-w-prose leading-relaxed text-ink-500">{current.detail}</p>
         )
       )}
-      {help}
     </div>
   );
 }
