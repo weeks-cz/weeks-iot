@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
 import { Braces, Check, Circle, Eye, Hand, Lightbulb, Play, Puzzle, Square, Wand2 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Alert, Card, MonoLabel, Stepper } from "@/components/ui/Surface";
@@ -32,9 +33,15 @@ import { lessonSeedCircuit } from "../seed-circuit";
 import { vocabularyFor } from "../vocabulary";
 import { currentStep, wiringSteps } from "../wiring-steps";
 import type { LessonBuildDraft } from "@/features/collection/schema";
+import { circuitMilestones, isLessonAction, type LessonMilestone } from "../milestones";
 import type { Lesson } from "../types";
 
 const STEPS = ["Zadání", "Součástky", "Zapojení", "Program"] as const;
+/** Lekce s krátkým začátkem má součástky na úvodní obrazovce. */
+const QUICK_STEPS = ["Zadání", "Zapojení", "Program"] as const;
+
+/** Po jak dlouhé době bez postupu v zapojování se nabídne pomoc. */
+const STUCK_AFTER_MS = 25_000;
 
 /** Stabilní „žádný výpis" — SerialMonitor podle reference pozná nové řádky. */
 const NO_LINES: string[] = [];
@@ -57,6 +64,12 @@ interface Props {
   onContinue: () => void;
   /** Nahlásí vyžádanou nápovědu — z toho se pozná, kde lekce drhne. */
   onHint?: (kind: "wiring" | "code", index: number) => void;
+  /** První skutečná akce (klepnutí, stisk klávesy, tah). Může přijít víckrát. */
+  onEngaged?: () => void;
+  /** Milník průchodu. Každý nejvýš jednou za otevření lekce. */
+  onMilestone?: (step: LessonMilestone) => void;
+  /** Spuštěný program a jak dopadl. */
+  onRun?: (result: { passed: boolean; attempt: number; mode: EditorMode }) => void;
   /**
    * Režim editoru uložený u profilu dítěte. `undefined` = anonym (nebo není
    * jasné, kdo se učí) — pak platí jen prohlížeč. `null` = profil ještě
@@ -86,6 +99,9 @@ export function LessonWorkbench({
   onSolved,
   onContinue,
   onHint,
+  onEngaged,
+  onMilestone,
+  onRun,
   childEditorMode,
   profileId,
 }: Props) {
@@ -143,6 +159,9 @@ export function LessonWorkbench({
      v obvodu ho nemění — viz efekt níž. */
   const [lastRun, setLastRun] = useState<{ passed: boolean } | null>(null);
   const restored = useRef(false);
+  /* Milníky, které už jsou nahlášené nebo byly splněné v obnoveném konceptu. */
+  const reached = useRef(new Set<LessonMilestone>());
+  const attempts = useRef(0);
   const firstStep = useRef(true);
 
   /* Rozpracovaná lekce z minula.
@@ -155,6 +174,7 @@ export function LessonWorkbench({
     if (!draft) return;
 
     restored.current = true;
+    for (const m of circuitMilestones(seed, draft.circuit, lesson.wiring)) reached.current.add(m);
     /* eslint-disable react-hooks/set-state-in-effect -- jednorázové přečtení
        vnějšího stavu po připojení, ne řetězení stavů; localStorage na
        serveru není, takže dřív to načíst nejde. */
@@ -174,7 +194,7 @@ export function LessonWorkbench({
       if (resume === "code") setStep(STEP.CODE);
     }
     /* eslint-enable react-hooks/set-state-in-effect */
-  }, [lesson, profileId]);
+  }, [lesson, profileId, seed]);
 
   useEffect(() => {
     /* Netknutá lekce se neukládá — jinak by se konceptem stalo i to, že
@@ -267,9 +287,14 @@ export function LessonWorkbench({
   useEffect(() => {
     if (!lastRun) return;
     if (lastRun.passed) {
-      const id = requestAnimationFrame(() =>
-        successRef.current?.scrollIntoView({ behavior: "smooth", block: "center" }),
-      );
+      const id = requestAnimationFrame(() => {
+        /* V jednom sloupci (telefon, tablet) by posun na tlačítko odvezl z obrazovky
+           svítící LED – tu jedinou věc, kvůli které to celé dítě dělalo.
+           Od začátku náhledu se vejde LED i „Mám hotovo“. */
+        const oneColumn = !window.matchMedia("(min-width: 1024px)").matches;
+        if (oneColumn) previewColumn.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+        else successRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+      });
       return () => cancelAnimationFrame(id);
     }
     const id = requestAnimationFrame(() => {
@@ -294,12 +319,41 @@ export function LessonWorkbench({
   const buzzer = player.frame?.buzzers.find((b) => b.frequency > 0);
   useBuzzerSound(buzzer?.frequency ?? 0, player.active);
 
+  const milestone = useCallback(
+    (step: LessonMilestone) => {
+      if (reached.current.has(step)) return;
+      reached.current.add(step);
+      onEngaged?.();
+      onMilestone?.(step);
+    },
+    [onEngaged, onMilestone],
+  );
+
+  const goTo = (next: number) => {
+    setStep(next);
+    if (next === STEP.WIRING) milestone("wiring_open");
+    if (next === STEP.CODE) milestone("program_open");
+  };
+
   const onCircuitChange = useCallback((next: Circuit) => {
     setCircuit(next);
+    circuitMilestones(seed, next, lesson.wiring).forEach(milestone);
     /* Změna zapojení zneplatní starý výsledek. Nechat na obrazovce zelené
        fajfky z předchozího obvodu by bylo lhaní. */
     setRun(null);
-  }, []);
+  }, [seed, lesson.wiring, milestone]);
+
+  /* Dítě se zaseklo: 25 vteřin se v obvodu nic nezměnilo. Pomoc se nabídne
+     u kroku, na který se dívá – ne až po čtyřech nápovědách pod plochou. */
+  const [stuck, setStuck] = useState(false);
+  useEffect(() => {
+    if (step !== STEP.WIRING || wiring.ok) return;
+    const id = window.setTimeout(() => setStuck(true), STUCK_AFTER_MS);
+    return () => {
+      window.clearTimeout(id);
+      setStuck(false);
+    };
+  }, [step, circuit, wiring.ok]);
 
   function revealHint(kind: "wiring" | "code") {
     const shown = hints[kind] + 1;
@@ -326,7 +380,7 @@ export function LessonWorkbench({
     if (!step2) return;
 
     const next = applyStep(circuit, step2);
-    setCircuit(next);
+    onCircuitChange(next);
     setPushed(next);
     setWiringChecked(false);
     setRun(null);
@@ -386,6 +440,8 @@ export function LessonWorkbench({
       setRun(result);
       setRunning(false);
       setLastRun({ passed: result.passed });
+      attempts.current += 1;
+      onRun?.({ passed: result.passed, attempt: attempts.current, mode });
 
       if (result.passed && !solved) {
         setSolved(true);
@@ -402,6 +458,30 @@ export function LessonWorkbench({
       }
     }, 160);
   }
+
+  const starterProgram = useMemo(
+    () => blocksToArduino(lesson.blocks.starter).code,
+    [lesson.blocks.starter],
+  );
+
+  const toProgram = (
+    <Button size="lg" className="animate-glow mt-3" onClick={() => goTo(STEP.CODE)}>
+      Napsat program →
+    </Button>
+  );
+
+  const stuckHelp = stuck ? (
+    <div
+      role="status"
+      className="animate-slide-in mt-3 flex flex-wrap items-center gap-3 border-t border-ink/10 pt-3"
+    >
+      <span className="font-semibold text-ink">Nejde to?</span>
+      <Button size="sm" variant="outline" onClick={assistWiring}>
+        <Wand2 className="h-4 w-4" aria-hidden="true" />
+        Zapoj tenhle krok za mě
+      </Button>
+    </div>
+  ) : null;
 
   const firstUnmet = run?.outcomes.find((o) => !o.passed);
 
@@ -422,13 +502,26 @@ export function LessonWorkbench({
   const vocabulary = vocabularyFor(lesson.solution);
 
   return (
-    <div className="flex flex-col gap-6">
+    <div
+      className="flex flex-col gap-6"
+      onClickCapture={(e) => {
+        if (isLessonAction(e.target, e.nativeEvent.isTrusted)) onEngaged?.();
+      }}
+      onKeyDownCapture={(e) => {
+        if (isLessonAction(e.target, e.nativeEvent.isTrusted)) onEngaged?.();
+      }}
+    >
       {/* Odměna za dvacet minut práce. Zelený rámeček je oznámení,
           konfety jsou odměna — a ten rozdíl je přesně to, proč se
           v Duolingu chce pokračovat. */}
       <Celebration active={solved} />
 
-      <Stepper steps={STEPS} current={step} label="Postup lekcí" tone="loud" />
+      <Stepper
+        steps={lesson.quickStart ? QUICK_STEPS : STEPS}
+        current={lesson.quickStart && step > STEP.BRIEF ? step - 1 : step}
+        label="Postup lekcí"
+        tone="loud"
+      />
 
       {step === STEP.BRIEF && (
         <section className="flex flex-col gap-5">
@@ -437,7 +530,7 @@ export function LessonWorkbench({
               <p className="text-sm font-semibold text-primary-800">
                 Z minula tu na tebe čeká{"\u00a0"}rozdělaná práce.
               </p>
-              <Button size="sm" variant="outline" onClick={() => setStep(STEP.WIRING)}>
+              <Button size="sm" variant="outline" onClick={() => goTo(STEP.WIRING)}>
                 Pokračovat, kde jsem skončil →
               </Button>
             </div>
@@ -449,13 +542,37 @@ export function LessonWorkbench({
             Co tě čeká
           </h2>
 
-          <div className="flex flex-col gap-3">
-            {lesson.brief.map((paragraph) => (
-              <p key={paragraph} className="lesson-body max-w-prose text-ink-700">
-                {paragraph}
+          {lesson.quickStart && (
+            <>
+              <p className="lesson-body max-w-prose text-ink-700">{lesson.quickStart}</p>
+              <div>
+                <Button size="lg" onClick={() => goTo(STEP.WIRING)}>
+                  Jdu zapojovat →
+                </Button>
+              </div>
+              {/* Telefon lekci zvládne, ale na počítači se skládá líp. Formulář
+                  je na stránce pro rodiče – do dětské obrazovky nepatří. */}
+              <p className="text-ink-500 sm:hidden">
+                Na počítači se to skládá líp.{" "}
+                <Link
+                  href="/pro-rodice"
+                  className="inline-flex min-h-11 items-center font-semibold text-primary-700 underline underline-offset-4"
+                >
+                  Ať mi rodič pošle odkaz
+                </Link>
               </p>
-            ))}
-          </div>
+            </>
+          )}
+
+          {!lesson.quickStart && (
+            <div className="flex flex-col gap-3">
+              {lesson.brief.map((paragraph) => (
+                <p key={paragraph} className="lesson-body max-w-prose text-ink-700">
+                  {paragraph}
+                </p>
+              ))}
+            </div>
+          )}
 
           {lesson.concept && (
             <Card className="border-l-4 border-l-primary-600 p-5">
@@ -465,11 +582,15 @@ export function LessonWorkbench({
             </Card>
           )}
 
-          <div>
-            <Button size="lg" onClick={() => setStep(STEP.PARTS)}>
-              Jdu na to →
-            </Button>
-          </div>
+          {lesson.quickStart ? (
+            <PartsIntro parts={["arduino-uno", ...lesson.palette]} ready={partsReady} />
+          ) : (
+            <div>
+              <Button size="lg" onClick={() => setStep(STEP.PARTS)}>
+                Jdu na to →
+              </Button>
+            </div>
+          )}
         </section>
       )}
 
@@ -493,7 +614,7 @@ export function LessonWorkbench({
             <Button variant="ghost" onClick={() => setStep(STEP.BRIEF)}>
               ← Zpátky na zadání
             </Button>
-            <Button size="lg" onClick={() => setStep(STEP.WIRING)}>
+            <Button size="lg" onClick={() => goTo(STEP.WIRING)}>
               Jdu zapojovat →
             </Button>
           </div>
@@ -509,7 +630,12 @@ export function LessonWorkbench({
           {/* Aktuální krok těsně nad plochou, celý seznam až pod ní. Celý
               průvodce nahoře plochu vytlačil z obrazovky a dítě pak rolovalo
               mezi tím, CO má udělat, a tím, KDE to má udělat. */}
-          <CurrentStep steps={steps} current={step2} />
+          <CurrentStep
+            steps={steps}
+            current={step2}
+            next={<div className="lg:hidden">{toProgram}</div>}
+            help={stuckHelp}
+          />
 
           {/* Na širší obrazovce postup a tlačítka vedle plochy, ne pod ní.
               Na notebooku s výškou 750 px byl pod 560px plochou schovaný
@@ -532,7 +658,7 @@ export function LessonWorkbench({
                  Kdo chce ještě víc místa, roztáhne si ji přes celou
                  obrazovku — návod pojede s ním. */
               height={520}
-              toolbar={<CurrentStep steps={steps} current={step2} />}
+              toolbar={<CurrentStep steps={steps} current={step2} next={toProgram} help={stuckHelp} />}
               pushCircuit={pushed}
               resetTo={seed}
               onReset={() => {
@@ -546,14 +672,17 @@ export function LessonWorkbench({
                   nesedí, je to kontrola; jakmile sedí, „Napsat program". Dvě
                   amber tlačítka vedle sebe dítěti neříkají, kam kliknout. */}
               {wiring.ok ? (
-                <Button
-                  size="lg"
-                  fullWidth
-                  className="animate-glow"
-                  onClick={() => setStep(STEP.CODE)}
-                >
-                  Napsat program →
-                </Button>
+                /* Na úzké obrazovce je tlačítko přímo v kartě „Hotovo!“. */
+                <div className="hidden lg:block">
+                  <Button
+                    size="lg"
+                    fullWidth
+                    className="animate-glow"
+                    onClick={() => goTo(STEP.CODE)}
+                  >
+                    Napsat program →
+                  </Button>
+                </div>
               ) : (
                 /* Dokud zbývají kroky, není kontrola to hlavní — hlavní je
                    další krok návodu (amber kartička v paletě, blikající
@@ -590,7 +719,7 @@ export function LessonWorkbench({
 
               {/* Nápovědy došly. Bez tohohle končí lekce tady: tlačítko
                   „Napsat program" se objeví teprve, když zapojení sedí. */}
-              {hints.wiring >= lesson.wiringHints.length && step2 && (
+              {hints.wiring >= lesson.wiringHints.length && step2 && !stuck && (
                 <Button variant="outline" onClick={assistWiring}>
                   <Wand2 className="h-4 w-4" aria-hidden="true" />
                   Zapoj tenhle krok za mě
@@ -603,8 +732,11 @@ export function LessonWorkbench({
           </div>
 
           <div>
-            <Button variant="ghost" onClick={() => setStep(STEP.PARTS)}>
-              ← Zpátky k součástkám
+            <Button
+              variant="ghost"
+              onClick={() => setStep(lesson.quickStart ? STEP.BRIEF : STEP.PARTS)}
+            >
+              {lesson.quickStart ? "← Zpátky na zadání" : "← Zpátky k součástkám"}
             </Button>
           </div>
         </section>
@@ -752,6 +884,8 @@ export function LessonWorkbench({
                     onChange={(next) => {
                       setBlocks(next);
                       setRun(null);
+                      /* Editor hlásí i načtení výchozích bloků; to není úprava. */
+                      if (blocksToArduino(next).code !== starterProgram) milestone("program_edited");
                     }}
                     height={480}
                   />
@@ -784,6 +918,7 @@ export function LessonWorkbench({
                   onChange={(next) => {
                     setCode(next);
                     setRun(null);
+                    milestone("program_edited");
                   }}
                   /* Chyba překladu i příkaz schovaný v komentáři ukazují na
                      řádek. Bez toho musí dítě hledat „řádek 6" očima. */
@@ -944,7 +1079,7 @@ export function LessonWorkbench({
               {run?.silent && (
                 <Alert tone="warning" title="Program zatím nic nedělá" className="run-feedback">
                   {mode === "blocks"
-                    ? "Přetáhni bloky zleva do „na začátku jednou“ a „pak pořád dokola“ — co leží jinde, nic nedělá."
+                    ? "Přetáhni bloky z nabídky do „na začátku jednou“ a „pak pořád dokola“ — co leží jinde, nic nedělá."
                     : run.silent.message}
                 </Alert>
               )}

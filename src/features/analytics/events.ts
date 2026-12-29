@@ -16,8 +16,19 @@ export const EVENT = {
   /** První návštěva v relaci. Nese UTM, referrer a vstupní cestu. */
   VISIT_FIRST: "visit_first",
 
-  /** Jmenovatel metriky brány 1. Bez něj nejde spočítat dokončení. */
+  /**
+   * OTEVŘENÍ stránky lekce, ne začátek práce. Posílá se po vykreslení, takže
+   * ho vyrobí i robot, který umí JavaScript (12/2026: přes polovinu „začátků“).
+   * Kdo opravdu začal, říká `lesson_engaged`.
+   */
   LESSON_START: "lesson_start",
+  /**
+   * První skutečná akce v lekci: klepnutí na tlačítko, položená součástka,
+   * stisk klávesy. Jednou za lekci a záložku. Jmenovatel dokončení.
+   */
+  LESSON_ENGAGED: "lesson_engaged",
+  /** Milník průchodu (`step`, viz `lessons/milestones.ts`). Jednou za záložku. */
+  LESSON_STEP: "lesson_step",
   /** Čitatel téže metriky. */
   LESSON_COMPLETE: "lesson_complete",
 

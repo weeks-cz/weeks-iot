@@ -2,6 +2,7 @@
 
 import { createClient } from "@/lib/supabase/client";
 import { ensureAnonSession } from "@/features/anon-session/storage";
+import { isAutomated } from "./automation";
 import { EVENT, isServerOnlyEvent, type EventName } from "./events";
 import { mirrorToVendors } from "@/features/cookies/vendors";
 
@@ -34,6 +35,8 @@ function cleanProps(props: EventProps): Record<string, string | number | boolean
 
 export async function track(name: EventName, props: EventProps = {}): Promise<void> {
   if (typeof window === "undefined") return;
+  /* Přiznaní roboti a naše testy v prohlížeči. Dřív plnili produkční čísla. */
+  if (isAutomated(window.navigator)) return;
 
   if (isServerOnlyEvent(name)) {
     /* Tichý návrat by tuhle chybu schoval až do chvíle, kdy se v datech

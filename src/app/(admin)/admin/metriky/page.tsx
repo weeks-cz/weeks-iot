@@ -99,7 +99,13 @@ export default async function MetricsPage({
             label="Dokončení lekce 1"
             stat={m.lessonCompletion}
             unit="%"
-            hint="Z těch, kdo ji začali — včetně anonymních. Tohle je metrika brány."
+            hint="Z těch, kdo ji otevřeli – včetně anonymních a robotů, kteří se nepřiznají."
+          />
+          <StatTile
+            label="Dokončení ze začínajících"
+            stat={m.engagedCompletion}
+            unit="%"
+            hint="Z těch, kdo v lekci 1 opravdu něco udělali. Měří se od nasazení lesson_engaged."
           />
           <StatTile
             label="V cílové skupině"

@@ -21,6 +21,9 @@ type BlocklyModule = typeof import("blockly/core");
 
 let defined = false;
 
+/** Pod touhle šířkou se nabídka bloků přesune nad program. */
+const NARROW_WIDTH = 560;
+
 /**
  * Editor bloků.
  *
@@ -88,7 +91,20 @@ export function BlockEditor({ initial, palette, onChange, pushState, height = 46
           },
         });
 
+        /* Úzká plocha (telefon): nabídka bloků nahoře vodorovně. Svislá zabrala
+           přes 300 z 358 px a z programu, KAM se bloky přetahují, zbyl
+           třicetipixelový proužek – lekce se na telefonu nedala dodělat. */
+        const narrow = host.current.clientWidth < NARROW_WIDTH;
+
+        /* Přichycení se měří v jednotkách plochy, takže na zmenšených blocích
+           vychází v pixelech menší – a prst míří hůř než myš. */
+        if (narrow) {
+          Blockly.config.snapRadius = 40;
+          Blockly.config.connectingSnapRadius = 40;
+        }
+
         const ws = Blockly.inject(host.current, {
+          horizontalLayout: narrow,
           toolbox: {
             kind: "flyoutToolbox",
             contents: paletteRef.current.map((b) => ({ kind: "block", ...b })),
@@ -100,10 +116,14 @@ export function BlockEditor({ initial, palette, onChange, pushState, height = 46
           renderer: "zelos",
           theme,
           trashcan: true,
+          /* Koš jen maže, obsah se z něj nevybírá. S obsahem by měl vlastní
+             nabídku a její prázdný neviditelný posuvník ležel na dotyku přes
+             levý horní roh palety: prst chytil jeho místo bloku. */
+          maxTrashcanContents: 0,
           sounds: false,
           /* Bloky se srovnávají do mřížky — plocha pak nevypadá jako nepořádek. */
           grid: { spacing: 24, length: 2, colour: "#d9dbe6", snap: true },
-          zoom: { controls: true, wheel: false, startScale: 0.8, maxScale: 1.6, minScale: 0.5 },
+          zoom: { controls: true, wheel: false, startScale: narrow ? 0.7 : 0.8, maxScale: 1.6, minScale: 0.5 },
           move: { scrollbars: true, drag: true, wheel: true },
         });
         workspace.current = ws;

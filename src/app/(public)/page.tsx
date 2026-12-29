@@ -158,6 +158,16 @@ export default async function HomePage({
                 Jak to funguje
               </a>
             </div>
+            {/* Ze skupin a reklam přichází rodič na telefonu; lekce je pro dítě
+                u počítače. Odkaz na počítač umí `/pro-rodice`. */}
+            <p className="mt-3 sm:hidden">
+              <Link
+                href="/pro-rodice"
+                className="inline-flex min-h-11 items-center font-semibold text-paper underline decoration-paper/40 underline-offset-4"
+              >
+                Jste rodič? Pošleme vám odkaz na počítač
+              </Link>
+            </p>
 
             <dl className="mt-10 flex flex-wrap gap-x-10 gap-y-4 border-t border-paper/15 pt-6">
               <div>

@@ -24,7 +24,7 @@ export const metadata: Metadata = {
  */
 export default function PrivacyPage() {
   return (
-    <LegalDoc title="Ochrana osobních údajů" updated="19. 11. 2026">
+    <LegalDoc title="Ochrana osobních údajů" updated="29. 12. 2026">
       <section>
         <h2>Kdo údaje zpracovává</h2>
         <p>
@@ -42,7 +42,8 @@ export default function PrivacyPage() {
         </p>
         <p>
           Prohlížeč si zároveň pamatuje náhodný identifikátor, který nikoho nepojmenovává.
-          S ním nám posílá, že se návštěva uskutečnila, kterou lekci dítě začalo a dokončilo
+          S ním nám posílá, že se návštěva uskutečnila, kterou lekci dítě začalo a dokončilo,
+          ke kterému kroku v ní došlo, jestli program po spuštění fungoval
           a odkud návštěva přišla: odkazující stránku, označení kampaně v odkazu a to, jestli
           jde o prohlížeč uvnitř aplikace Facebook nebo Instagram. Nic dalšího o vašem
           prohlížeči ani zařízení si neukládáme.
