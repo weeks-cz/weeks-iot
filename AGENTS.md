@@ -358,6 +358,13 @@ Mobile-first od 320 px. Dotykové cíle minimálně 44 px.
 - **E2E smoke test** (`npm run e2e`, Playwright). Čte, nezakládá účty. Lokálně
   spustí `npm run dev`; proti běžícímu serveru `BASE_URL=... npm run e2e`.
 
+## Stránka pro učitele
+
+`/pro-ucitele` je cíl odkazu z mailu školám. Texty jsou v `features/teachers/content.ts`,
+zdroje PDF v `docs/pro-ucitele/` (`node docs/pro-ucitele/pdf.mjs` je vyrobí do
+`public/materialy/`). Plán hodiny a pracovní list citují tlačítka, kroky a hlášky
+lekce 1. **Měníš průběh lekce 1? Projdi i je**, žádný test to nepozná.
+
 ## Před commitem
 
 ```bash
