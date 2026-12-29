@@ -41,6 +41,18 @@ describe("přehled v účtu – všechny stavy", () => {
     expect(html.indexOf("Tohle všechno naživo")).toBeLessThan(html.indexOf("Hotové kurzy"));
   });
 
+  it("hotový jen kurz 1 ze dvou: 7 z 12, jeden certifikát, další lekce je z kurzu 2", () => {
+    const html = render("kurz-1-hotovy");
+    const t = text(html);
+    expect(t).toMatch(/Tonda má hotovo 7 z 12 lekcí/);
+    expect(t).toMatch(/7 z 7/);
+    expect(t).toMatch(/0 z 5/);
+    expect(t).not.toMatch(/všech(ny)? /);
+    expect(t).toMatch(/Co dál: Stmívač/);
+    expect(html).toContain("/ucet/certifikat/nahled-tonda/iot/");
+    expect(html).not.toContain("/ucet/certifikat/nahled-tonda/iot-2/");
+  });
+
   it("víc dětí: každé má svůj přehled a žádné tlačítko není hlavní", () => {
     const html = render("vic-deti");
     expect(text(html)).toMatch(/Bára má rozdělanou lekci/);
@@ -67,6 +79,11 @@ describe("přehled v účtu – všechny stavy", () => {
   it("všechno hotové: neslibuje další lekci", () => {
     const t = text(render("vsechno-hotovo"));
     expect(t).toMatch(/hotové všechny lekce/);
+    expect(t).toMatch(/7 z 7/);
+    expect(t).toMatch(/5 z 5/);
+    const html = render("vsechno-hotovo");
+    expect(html).toContain("/ucet/certifikat/nahled-tonda/iot/");
+    expect(html).toContain("/ucet/certifikat/nahled-tonda/iot-2/");
     expect(t).not.toMatch(/Co dál/);
   });
 

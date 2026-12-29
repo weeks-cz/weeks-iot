@@ -87,6 +87,15 @@ export const PREVIEW_STATES: readonly PreviewState[] = [
     children: [TONDA],
   },
   {
+    slug: "kurz-1-hotovy",
+    label: "Kurz 1 hotový, kurz 2 čeká",
+    what: "Oba kurzy zveřejněné, z druhého zatím nic. Jeden certifikát, 7 z 12. Praha.",
+    accountType: "guardian",
+    region: "CZ-PR",
+    course2: true,
+    children: [{ profile: profile("Tonda", "robot"), done: COURSE_1 }],
+  },
+  {
     slug: "vic-deti",
     label: "Víc dětí",
     what: "Tři profily: rozjetý kurz, jen rozdělaná lekce, zamčený profil. Karlovarsko.",

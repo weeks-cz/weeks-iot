@@ -3,8 +3,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Alert, Card, MonoLabel } from "@/components/ui/Surface";
 import {
+  forgetLesson,
   markLessonCompleted,
   markLessonStarted,
+  readAnonSession,
 } from "@/features/anon-session/storage";
 import { EVENT, track, trackOnce } from "@/features/analytics/track";
 import { LessonWorkbench } from "@/features/lessons/components/LessonWorkbench";
@@ -114,10 +116,15 @@ export function LessonRunner({
      a certifikátem (viz `celebrationAfter`). */
   const hasFinale = Object.hasOwn(CERTIFICATES, courseSlug);
 
+  /* Lekce, kterou má dítě v účtu hotovou, není rozdělaná. Její otevření do
+     prohlížeče nepatří: účet by ji rodiči nabízel k převzetí. */
+  const profileBacked = isAuthenticated && !needsChildProfile;
+  const doneInProfile = profileBacked && completedSlugs.includes(lessonSlug);
+
   /* Zaznamenání otevření. Tohle je nález N4 — bez lesson_start neexistuje
      jmenovatel metriky brány 1 a dokončení se nedá spočítat vůbec. */
   useEffect(() => {
-    markLessonStarted(courseSlug, lessonSlug);
+    if (!doneInProfile) markLessonStarted(courseSlug, lessonSlug);
     void trackOnce(EVENT.LESSON_START, `${courseSlug}/${lessonSlug}`, {
       course: courseSlug,
       lesson: lessonSlug,
@@ -134,7 +141,7 @@ export function LessonRunner({
         anonymous: !isAuthenticated,
       });
     }
-  }, [courseSlug, lessonSlug, lessonOrder, isAuthenticated]);
+  }, [courseSlug, lessonSlug, lessonOrder, isAuthenticated, doneInProfile]);
 
   /* Začátek práce, ne otevření stránky (viz `events.ts`). `trackOnce` hlídá,
      aby každá z nich odešla za záložku nejvýš jednou. Jen nepřihlášení:
@@ -184,6 +191,11 @@ export function LessonRunner({
    * chce dál. Zeď má stát za doručenou hodnotou, ne místo ní.
    */
   function handleSolved(hintsUsed: number, build: LessonBuildDraft) {
+    /* Hotová už před tímhle průchodem? Pak ji mohl na tomhle počítači udělat
+       sourozenec bez přihlášení a z prohlížeče ji smí odklidit jen rodič. */
+    const doneBefore = readAnonSession()?.lessons.some(
+      (l) => l.courseSlug === courseSlug && l.lessonSlug === lessonSlug && l.completedAt,
+    );
     const session = markLessonCompleted(courseSlug, lessonSlug, hintsUsed);
 
     /* Přihlášenému dítěti se postup zapisuje i do účtu. Bez toho zůstal
@@ -197,6 +209,9 @@ export function LessonRunner({
         const saving = saveLessonProgressAction(record)
           .then((res) => {
             if (!res.ok) console.warn("[lekce] Postup se do účtu nezapsal");
+            /* V účtu je, v prohlížeči už nemá co dělat – jinak by ji přehled
+               rodiči hned nabízel jako rozdělanou. */
+            else if (!doneBefore) forgetLesson(courseSlug, lessonSlug);
             return res.ok;
           })
           .catch(() => false);
@@ -211,7 +226,7 @@ export function LessonRunner({
 
     /* Výtvor do sbírky jen u dítěte s aktivním profilem; server si profil
        odvodí sám. Slugy doplňuje až tady, protože editor lekce kurz nezná. */
-    if (isAuthenticated && !needsChildProfile) {
+    if (profileBacked) {
       void saveLessonBuildAction({ ...build, courseSlug, lessonSlug })
         .then((res) => {
           setSavedToCollection(res.ok);
@@ -245,7 +260,7 @@ export function LessonRunner({
         .filter((l) => l.courseSlug === courseSlug && l.completedAt)
         .map((l) => l.lessonSlug),
       lessonSlug,
-      profileBacked: isAuthenticated && !needsChildProfile,
+      profileBacked,
     });
     setDoneSlugs(allDone);
 
