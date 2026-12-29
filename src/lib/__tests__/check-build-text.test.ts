@@ -53,6 +53,15 @@ describe("ztracený text", () => {
     expect(lost(code, ["jedna\u00a0čtyři\u00a0sedm\u00a0osm"])).toHaveLength(1);
   });
 
+  it("pozná i text, ze kterého zbyl jen zlomek", () => {
+    const code =
+      'const N = "\\u00a0"; const t = `Dítě v${N}nich postaví třeba semafor, bzučák na tlačítko ` + ' +
+      '`a${N}noční světlo, které se rozsvítí samo, když se setmí. Druhý kurz má pět lekcí ` + ' +
+      '`a${N}končí lampičkou.`;';
+    const built = "Dítě v\u00a0a\u00a0a\u00a0končí lampičkou.";
+    expect(lost(code, [built])).toEqual([built]);
+  });
+
   it("nepoužitý kód není ztráta", () => {
     const result = check(SOURCE, ["úplně jiný text"]);
     expect(result.lost).toEqual([]);

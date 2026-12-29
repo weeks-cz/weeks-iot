@@ -95,6 +95,7 @@ function pieces(node, env, depth = 0) {
     const out = [node.head.text];
     for (const span of node.templateSpans)
       out.push(...(pieces(span.expression, env, depth + 1) ?? [HOLE]), span.literal.text);
+    if (env.cut?.has(node)) out.pop();
     return out;
   }
   if (ts.isBinaryExpression(node) && node.operatorToken.kind === ts.SyntaxKind.PlusToken) {
@@ -113,6 +114,24 @@ function pieces(node, env, depth = 0) {
     }
   }
   return undefined;
+}
+
+/**
+ * Šablony v součtu, kterým minifikátor uřízne konec: všechny kromě poslední.
+ * Podle nich se dá říct předem, jak by zkomolený text vypadal, i když z něj
+ * zbude jen zlomek.
+ */
+function cutTemplates(node) {
+  const found = [];
+  const walk = (n) => {
+    if (ts.isParenthesizedExpression(n)) walk(n.expression);
+    else if (ts.isBinaryExpression(n)) {
+      walk(n.left);
+      walk(n.right);
+    } else if (ts.isTemplateExpression(n)) found.push(n);
+  };
+  if (ts.isBinaryExpression(node)) walk(node);
+  return new Set(found.slice(0, -1));
 }
 
 const join2 = (parts) => {
@@ -202,7 +221,16 @@ export function textSegments(name, code) {
     ) {
       const found = pieces(node, env);
       if (found) {
-        for (const text of join2(found)) out.push({ text, pos: node.getStart(root) });
+        const texts = join2(found);
+        const cut = cutTemplates(node);
+        const broken = cut.size > 0 ? join2(pieces(node, { ...env, cut })) : [];
+        texts.forEach((text, i) =>
+          out.push({
+            text,
+            pos: node.getStart(root),
+            broken: broken.length === texts.length && broken[i] !== text ? broken[i] : undefined,
+          }),
+        );
         covered = true;
       }
     }
@@ -214,7 +242,11 @@ export function textSegments(name, code) {
   };
   visit(root, false);
   const line = (pos) => root.getLineAndCharacterOfPosition(pos).line + 1;
-  return out.map((s) => ({ text: squash(s.text), line: line(s.pos) }));
+  return out.map((s) => ({
+    text: squash(s.text),
+    line: line(s.pos),
+    ...(s.broken === undefined ? {} : { broken: squash(s.broken) }),
+  }));
 }
 
 /**
@@ -269,11 +301,15 @@ export function lostTexts(sources, build) {
   );
   /* Kratší text, který někdo opravdu napsal, není zkomolenina delšího. */
   const written = new Set(parsed.map((s) => s.text));
-  for (const { file, line, text } of parsed) {
+  for (const { file, line, text, broken } of parsed) {
     if (text.length < MIN_LENGTH || !/\s/.test(text.trim())) continue;
     checked += 1;
     if (build.all.includes(text)) {
       intact.set(file, [...(intact.get(file) ?? []), text]);
+      continue;
+    }
+    if (broken && build.all.includes(`\u0000${broken}\u0000`)) {
+      lost.push({ file, line, text, built: broken });
       continue;
     }
     const built = [`^${text.slice(0, EDGE)}`, `$${text.slice(-EDGE)}`]
