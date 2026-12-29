@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import { lessonBySlug } from "../content";
 import { referenceCircuit } from "../reference-circuit";
 import { runLessonChecks } from "../run-check";
+import { buzzerSounded } from "../types";
+import { blocksToArduino } from "@/features/blocks/program";
 
 /**
  * Nápověda, která dítěti radí „zkus jiný rozsah“, nesmí poslat program
@@ -52,5 +54,29 @@ describe("stmívač: rada prohodit 0 a 255", () => {
       expect(h).toMatch(/Až ti to projde/);
       expect(h).toMatch(/vrať/);
     }
+  });
+});
+
+describe("alarm: po spuštění je klid", () => {
+  const lesson = lessonBySlug("alarm")!;
+
+  /* Jezdec „Světlo v místnosti“ stojí po spuštění uprostřed (512).
+     Zadání říká, že alarm spustí až posunutí doprava. */
+  it.each([
+    ["vzorový kód", () => lesson.solution],
+    ["program z bloků", () => blocksToArduino(lesson.blocks.solution).code],
+    ["startovní kód s doplněným řešením", () => lesson.solution.replace(/int hranice = \d+;/, lesson.starterCode.match(/int hranice = \d+;/)![0])],
+  ])("%s s jezdcem uprostřed nepípá", (_name, code) => {
+    const quiet = {
+      ...lesson,
+      checks: [
+        {
+          label: "jezdec uprostřed",
+          iterations: 3,
+          verify: (frames: Parameters<typeof buzzerSounded>[0]) => !buzzerSounded(frames),
+        },
+      ],
+    };
+    expect(runLessonChecks(quiet, referenceCircuit(lesson.wiring), code()).passed).toBe(true);
   });
 });
