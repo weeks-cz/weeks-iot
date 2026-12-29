@@ -1,5 +1,6 @@
 import "server-only";
 import { createClient, createServiceClient } from "@/lib/supabase/server";
+import { COURSE_2_SLUG } from "@/features/lessons/content";
 
 /**
  * Osnova kurzu pro veřejné stránky.
@@ -76,4 +77,47 @@ export async function getCourseOutline(slug: string): Promise<CourseOutline | nu
 /** První lekce, kterou jde otevřít. Cíl tlačítka „Zkusit zdarma". */
 export function firstPlayableLesson(outline: CourseOutline | null): OutlineLesson | null {
   return outline?.lessons.find((l) => l.isPublished) ?? null;
+}
+
+/**
+ * Kurz, který navazuje na daný (kurz 1 → kurz 2). Odkaz se vrátí jen
+ * u zveřejněného kurzu s aspoň jednou zveřejněnou lekcí; jinak null a
+ * obrazovky zůstanou u dnešního „další kurz chystáme“.
+ */
+export const FOLLOW_UP_COURSE: Readonly<Record<string, string>> = { iot: COURSE_2_SLUG };
+
+export async function followUpCourse(
+  slug: string,
+): Promise<{ href: string; title: string } | null> {
+  const next = FOLLOW_UP_COURSE[slug];
+  if (!next) return null;
+  const outline = await getCourseOutline(next);
+  return outline && outline.publishedCount > 0
+    ? { href: `/kurz/${outline.slug}`, title: outline.title }
+    : null;
+}
+
+/**
+ * Veřejné cesty zveřejněného kurzu pro sitemap: přehled a první lekce
+ * (jen ta je indexovaná). Servisním klientem bez cookies, ať jde sitemap
+ * vygenerovat i mimo požadavek. Nezveřejněný kurz vrátí prázdno.
+ */
+export async function publicCoursePaths(slug: string): Promise<string[]> {
+  const service = createServiceClient();
+  const { data: course } = await service
+    .from("courses")
+    .select("id, slug")
+    .eq("slug", slug)
+    .eq("is_published", true)
+    .maybeSingle();
+  if (!course) return [];
+  const { data: first } = await service
+    .from("lessons")
+    .select("slug")
+    .eq("course_id", course.id)
+    .eq("is_published", true)
+    .order("order_index")
+    .limit(1)
+    .maybeSingle();
+  return first ? [`/kurz/${course.slug}/`, `/kurz/${course.slug}/${first.slug}/`] : [];
 }

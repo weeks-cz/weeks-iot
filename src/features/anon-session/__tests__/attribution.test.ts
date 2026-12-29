@@ -34,4 +34,10 @@ describe("captureAttribution", () => {
     const next = captureAttribution(new URL("https://ucebna.weeks.cz/?utm_source=ig"), "");
     expect(next.attribution.landingPath).toBe("/?utm_source=ig");
   });
+
+  it("na /odhlasit/ucet/ (odhlášení účtu) se první dotyk nezaznamená", () => {
+    const s = captureAttribution(new URL("https://ucebna.weeks.cz/odhlasit/ucet/?t=uuid.mac"), "");
+    expect(s.attribution).toEqual({});
+    expect(JSON.stringify(window.localStorage)).not.toContain("uuid.mac");
+  });
 });

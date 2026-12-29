@@ -5,7 +5,7 @@ import { ButtonLink } from "@/components/ui/Button";
 import { Alert, MonoLabel } from "@/components/ui/Surface";
 import { HeroCircuit } from "@/components/landing/HeroCircuit";
 import { SITE } from "@/lib/site";
-import { firstPlayableLesson, getCourseOutline } from "@/features/courses/queries";
+import { firstPlayableLesson, followUpCourse, getCourseOutline } from "@/features/courses/queries";
 
 export const metadata: Metadata = {
   /* `absolute` schválně: kořenový layout má šablonu "%s | Weeks Učebna",
@@ -81,7 +81,14 @@ export default async function HomePage({
 
   /* Osnova se čte serverově a jen s bezpečnými sloupci — RLS by jinak
      nepublikované lekce skryla a kurz by vypadal jako jediná lekce. */
-  const outline = await getCourseOutline("iot");
+  const [outline, nextCourse] = await Promise.all([
+    getCourseOutline("iot"),
+    /* Kurz 2 se ukáže, jen když je zveřejněný; do té doby stránka beze změny. */
+    followUpCourse("iot").catch((error: unknown) => {
+      console.error("[home] navazující kurz se nenačetl", error);
+      return null;
+    }),
+  ]);
   const lessons = outline?.lessons ?? [];
   const firstLesson = firstPlayableLesson(outline);
   const startHref = firstLesson ? `/kurz/iot/${firstLesson.slug}` : "/kurz/iot";
@@ -337,6 +344,18 @@ export default async function HomePage({
               );
             })}
           </ol>
+
+          {nextCourse && (
+            <div className="flex flex-col gap-4 rounded-md border border-ink bg-white p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6 lg:col-span-8 lg:col-start-5">
+              <div>
+                <MonoLabel className="mb-1">Kurz 2 · navazuje</MonoLabel>
+                <p className="font-display text-lg font-semibold text-ink">{nextCourse.title}</p>
+              </div>
+              <ButtonLink href={nextCourse.href} variant="outline" className="shrink-0">
+                Prohlédnout kurz <ArrowRight aria-hidden="true" className="size-4" />
+              </ButtonLink>
+            </div>
+          )}
         </div>
       </section>
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { lesson7 } from "@/features/lessons/content";
+import { lesson7, stmivac } from "@/features/lessons/content";
 import { referenceCircuit } from "@/features/lessons/reference-circuit";
 import { COMPONENT_REGISTRY } from "@/features/circuit/components";
 import { lessonBuildSchema } from "../schema";
@@ -23,6 +23,18 @@ describe("lessonBuildSchema", () => {
       ...valid,
       mode: "blocks",
       blocks: lesson7.blocks.solution,
+    });
+    expect(r.success).toBe(true);
+  });
+
+  it("přijme výtvor ze Stmívače: potenciometr a blok přepočtu", () => {
+    const r = lessonBuildSchema.safeParse({
+      courseSlug: "iot-2",
+      lessonSlug: "stmivac",
+      circuit: referenceCircuit(stmivac.wiring),
+      code: stmivac.solution,
+      mode: "blocks",
+      blocks: stmivac.blocks.solution,
     });
     expect(r.success).toBe(true);
   });

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { silentProgramReason } from "../silent-program";
-import { COURSE_LESSONS } from "@/features/lessons/content";
+import { ALL_LESSONS, COURSE_LESSONS } from "@/features/lessons/content";
 
 /** Kód přesně tak, jak ho dítě mělo na obrazovce. */
 const ZE_SNIMKU = `// Číslo pinu, na kterém máš LED.
@@ -32,7 +32,7 @@ describe("silentProgramReason", () => {
   });
 
   it("vzorové řešení žádný důvod k mlčení nemá", () => {
-    for (const lesson of COURSE_LESSONS) {
+    for (const lesson of ALL_LESSONS) {
       expect(silentProgramReason(lesson.solution), lesson.slug).toBeNull();
     }
   });
@@ -41,7 +41,7 @@ describe("silentProgramReason", () => {
     /* Zadání v komentářích není kód, který si dítě schovalo. Lekce
        o tlačítku má v zadání „1) přečti tlačítko: digitalRead(tlacitko)"
        — ukázat na ni „máš tu příkaz schovaný za //" by byla lež. */
-    for (const lesson of COURSE_LESSONS) {
+    for (const lesson of ALL_LESSONS) {
       const reason = silentProgramReason(lesson.starterCode, lesson.starterCode);
       expect(reason?.line ?? null, lesson.slug).toBeNull();
     }

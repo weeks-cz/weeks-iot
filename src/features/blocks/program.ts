@@ -43,6 +43,7 @@ export const BLOCK_TYPES = [
   "delay_ms",
   "analog_write",
   "tone_play",
+  "tone_value",
   "tone_stop",
   "serial_begin",
   "serial_println",
@@ -55,6 +56,7 @@ export const BLOCK_TYPES = [
   "analog_read",
   "compare",
   "loop_value",
+  "map_range",
 ] as const;
 
 export type BlockType = (typeof BLOCK_TYPES)[number];
@@ -120,6 +122,18 @@ export const tone = (pin: number, hz: number): Statement => ({
   fields: { PIN: pin, HZ: hz },
 });
 
+/**
+ * Tón, jehož výška přijde z okénka – třeba z přepočtu knoflíku.
+ *
+ * `tone_play` má výšku jako pevné číslo v poli. Theremin potřebuje výšku,
+ * která se mění s knoflíkem, a pole hodnotu z jiného bloku nepřijme.
+ */
+export const toneValue = (pin: number, hz: Value): Statement => ({
+  type: "tone_value",
+  fields: { PIN: pin },
+  inputs: { HZ: { block: hz } },
+});
+
 export const noTone = (pin: number): Statement => ({ type: "tone_stop", fields: { PIN: pin } });
 
 export const serialBegin = (): Statement => ({ type: "serial_begin" });
@@ -168,6 +182,25 @@ export const analogRead = (pin: "A0" | "A1" | "A2" | "A3" | "A4" | "A5"): Value 
   fields: { PIN: pin },
 });
 export const loopValue = (): Value => ({ type: "loop_value" });
+
+/**
+ * Přepočet z jednoho rozsahu do jiného – Arduino `map`.
+ *
+ * Bez proměnných a bez aritmetiky je to v blocích jediný způsob, jak
+ * z knoflíku (0–1023) udělat jas (0–255). Rozsahy jsou pole, ne okénka:
+ * dítě je přepisuje jako čísla a nemusí skládat další bloky.
+ */
+export const mapRange = (
+  input: Value,
+  fromLow: number,
+  fromHigh: number,
+  toLow: number,
+  toHigh: number,
+): Value => ({
+  type: "map_range",
+  fields: { FROM_LOW: fromLow, FROM_HIGH: fromHigh, TO_LOW: toLow, TO_HIGH: toHigh },
+  inputs: { VALUE: { block: input } },
+});
 
 const OPS = { "==": "EQ", "!=": "NEQ", "<": "LT", "<=": "LTE", ">": "GT", ">=": "GTE" } as const;
 
@@ -245,6 +278,8 @@ function value(block: BlockState | undefined, loops: string[]): string {
     case "loop_value":
       /* Mimo opakování žádná hodnota není. Nula je nejmenší překvapení. */
       return loops.at(-1) ?? "0";
+    case "map_range":
+      return `map(${value(inputBlock(block, "VALUE"), loops)}, ${numField(block, "FROM_LOW", 0)}, ${numField(block, "FROM_HIGH", 1023)}, ${numField(block, "TO_LOW", 0)}, ${numField(block, "TO_HIGH", 255)})`;
     default:
       return "0";
   }
@@ -274,6 +309,13 @@ function statements(first: BlockState | undefined, depth: number, loops: string[
         break;
       case "tone_play":
         lines.push(`${pad}tone(${pinField(block)}, ${numField(block, "HZ", 440)});`);
+        break;
+      case "tone_value":
+        /* Prázdné okénko by byl tón 0 Hz, tedy ticho. Výchozí 440 Hz je
+           menší překvapení než bzučák, který mlčí bez důvodu. */
+        lines.push(
+          `${pad}tone(${pinField(block)}, ${inputBlock(block, "HZ") ? value(inputBlock(block, "HZ"), loops) : "440"});`,
+        );
         break;
       case "tone_stop":
         lines.push(`${pad}noTone(${pinField(block)});`);

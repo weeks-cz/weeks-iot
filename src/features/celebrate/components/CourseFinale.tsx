@@ -39,6 +39,11 @@ export interface CourseFinaleProps {
   builds?: BuildTile[];
   /** Výběr profilu se zápisem téhle lekce — jen rodič bez profilu. */
   zapsatHref?: string;
+  /**
+   * Navazující kurz. Jen když je zveřejněný (stránka lekce se ptá databáze);
+   * do té doby karta „Co dál" říká, že další kurz chystáme.
+   */
+  nextCourse?: { href: string; title: string } | null;
 }
 
 const THUMB_HEIGHT = 80;
@@ -107,6 +112,7 @@ export function CourseFinale({
   afterLesson,
   builds = [],
   zapsatHref,
+  nextCourse = null,
 }: CourseFinaleProps) {
   const titleId = useId();
   const [landed, setLanded] = useState(false);
@@ -240,7 +246,11 @@ export function CourseFinale({
             </Alert>
           )}
 
-          {mode === "anon" ? <AnonNext /> : <ChildNext builds={builds} withCollection={Boolean(childId)} />}
+          {mode === "anon" ? (
+            <AnonNext nextCourse={nextCourse} />
+          ) : (
+            <ChildNext builds={builds} withCollection={Boolean(childId)} nextCourse={nextCourse} />
+          )}
 
           {camp && (
             <CampCard
@@ -349,15 +359,47 @@ function AnonActions({
 
 /* ── Co dál ───────────────────────────────────────────────────────────── */
 
-function ChildNext({ builds, withCollection }: { builds: BuildTile[]; withCollection: boolean }) {
+type NextCourseLink = { href: string; title: string } | null;
+
+/** Odkaz na navazující kurz. Obrysový: amber patří certifikátu. */
+function NextCourseButton({ nextCourse }: { nextCourse: NonNullable<NextCourseLink> }) {
+  return (
+    <ButtonLink href={nextCourse.href} variant="outline" className="mt-4 w-fit">
+      Pokračovat kurzem {nextCourse.title} <span aria-hidden="true">→</span>
+    </ButtonLink>
+  );
+}
+
+function ChildNext({
+  builds,
+  withCollection,
+  nextCourse,
+}: {
+  builds: BuildTile[];
+  withCollection: boolean;
+  nextCourse: NextCourseLink;
+}) {
   return (
     <section className="flex h-full flex-col rounded-md border border-ink bg-white p-6 sm:p-8">
       <MonoLabel className="mb-3">Co dál</MonoLabel>
-      <h3 className="heading-3 mb-3">Další kurz chystáme</h3>
-      <p className="max-w-prose leading-relaxed text-ink-500">
-        Až bude hotový, ukáže se tady i v lobby. Mezitím si můžeš kteroukoli lekci zopakovat
-        a vylepšit.
-      </p>
+      {nextCourse ? (
+        <>
+          <h3 className="heading-3 mb-3">Navazuje kurz {nextCourse.title}</h3>
+          <p className="max-w-prose leading-relaxed text-ink-500">
+            Co umíš z tohohle kurzu, tam rozjedeš dál. Najdeš ho i v lobby a kteroukoli lekci
+            si tady můžeš kdykoli zopakovat.
+          </p>
+          <NextCourseButton nextCourse={nextCourse} />
+        </>
+      ) : (
+        <>
+          <h3 className="heading-3 mb-3">Další kurz chystáme</h3>
+          <p className="max-w-prose leading-relaxed text-ink-500">
+            Až bude hotový, ukáže se tady i v lobby. Mezitím si můžeš kteroukoli lekci zopakovat
+            a vylepšit.
+          </p>
+        </>
+      )}
 
       {withCollection && builds.length > 0 && (
         <ul className="mt-5 grid grid-cols-4 gap-2 sm:gap-3">
@@ -397,7 +439,7 @@ function ChildNext({ builds, withCollection }: { builds: BuildTile[]; withCollec
 }
 
 /** Text dřívější zdi na konci kurzu — postup je zatím jen v prohlížeči. */
-function AnonNext() {
+function AnonNext({ nextCourse }: { nextCourse: NextCourseLink }) {
   return (
     <section className="flex h-full flex-col rounded-md border border-ink bg-white p-6 sm:p-8">
       <MonoLabel className="mb-3">Co dál</MonoLabel>
@@ -407,6 +449,7 @@ function AnonNext() {
         postup z tohoto prohlížeče se do něj přenese a certifikát se vystaví s datem
         dokončení kurzu.
       </p>
+      {nextCourse && <NextCourseButton nextCourse={nextCourse} />}
       <p className="mt-auto pt-5 font-mono text-xs text-ink-300">
         účet zakládá rodič · e-mail dítěte nepotřebujeme · lekce zůstávají otevřené
       </p>

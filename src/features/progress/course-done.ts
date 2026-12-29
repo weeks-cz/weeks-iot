@@ -46,10 +46,16 @@ export function lessonsDoneAfter({
  * Finále jen když je po téhle lekci hotový CELÝ kurz (stejné pravidlo jako
  * certifikát), ne „nemám kam dál": kdo skočil rovnou na poslední lekci,
  * dostane malou oslavu s tím, kolik mu chybí.
+ *
+ * `hasFinale`: kurz, který ještě nemá závěrečný projekt a certifikát
+ * (`CERTIFICATES`), finále nedostane. Kurz 2 se zveřejňuje po lekcích –
+ * bez tohohle by dítě po jediné hotové lekci slavilo konec kurzu a tlačítko
+ * „Stáhnout certifikát“ by vedlo na 404.
  */
 export function celebrationAfter(
   publishedSlugs: readonly string[],
   done: ReadonlySet<string>,
+  hasFinale = true,
 ): "finale" | "lesson" {
-  return isCourseDone(publishedSlugs, done) ? "finale" : "lesson";
+  return hasFinale && isCourseDone(publishedSlugs, done) ? "finale" : "lesson";
 }

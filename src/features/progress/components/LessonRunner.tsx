@@ -11,6 +11,7 @@ import { LessonWorkbench } from "@/features/lessons/components/LessonWorkbench";
 import { lessonBySlug } from "@/features/lessons/content";
 import { saveLessonProgressAction } from "@/features/progress/actions";
 import { celebrationAfter, lessonsDoneAfter } from "@/features/progress/course-done";
+import { CERTIFICATES } from "@/features/certificates/content";
 import { saveLessonBuildAction } from "@/features/collection/actions";
 import { saveAnonBuild } from "@/features/collection/anon-builds";
 import type { LessonBuildDraft } from "@/features/collection/schema";
@@ -74,6 +75,8 @@ interface Props {
    * nakreslí vzorová zapojení.
    */
   savedCircuits?: Record<string, Circuit>;
+  /** Zveřejněný navazující kurz pro finále; jinak null. */
+  nextCourse?: { href: string; title: string } | null;
 }
 
 export function LessonRunner({
@@ -91,6 +94,7 @@ export function LessonRunner({
   nick = null,
   campOffer = null,
   savedCircuits = {},
+  nextCourse = null,
 }: Props) {
   const [completed, setCompleted] = useState(false);
   /* Jestli se výtvor uložil do sbírky — oslava po lekci podle toho řekne
@@ -105,6 +109,9 @@ export function LessonRunner({
   /* Obvod, který dítě právě postavilo — první náhled v „Co dál" finále. */
   const [builtCircuit, setBuiltCircuit] = useState<Circuit | null>(null);
   const wallRef = useRef<HTMLDivElement>(null);
+  /* Finále a course_complete jen u kurzu se závěrečným projektem
+     a certifikátem (viz `celebrationAfter`). */
+  const hasFinale = Object.hasOwn(CERTIFICATES, courseSlug);
 
   /* Zaznamenání začátku. Tohle je nález N4 — bez lesson_start neexistuje
      jmenovatel metriky brány 1 a dokončení se nedá spočítat vůbec. */
@@ -216,7 +223,7 @@ export function LessonRunner({
     });
     setDoneSlugs(allDone);
 
-    if (celebrationAfter(publishedSlugs, allDone) === "finale") {
+    if (celebrationAfter(publishedSlugs, allDone, hasFinale) === "finale") {
       void trackOnce(EVENT.COURSE_COMPLETE, courseSlug, {
         course: courseSlug,
         lessons: publishedSlugs.length,
@@ -239,7 +246,7 @@ export function LessonRunner({
 
   if (completed) {
     /* Finále jen po celém kurzu, jinak malá oslava (`celebrationAfter`). */
-    if (celebrationAfter(publishedSlugs, doneSlugs) === "lesson" && lesson) {
+    if (celebrationAfter(publishedSlugs, doneSlugs, hasFinale) === "lesson" && lesson) {
       const path = contentPath(publishedSlugs, doneSlugs);
       return (
         <div ref={wallRef} tabIndex={-1} className="outline-none">
@@ -279,6 +286,7 @@ export function LessonRunner({
           zapsatHref={
             isAuthenticated && needsChildProfile ? zapsatHref(courseSlug, lessonSlug) : undefined
           }
+          nextCourse={nextCourse}
         />
       </div>
     );

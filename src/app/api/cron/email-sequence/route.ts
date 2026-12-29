@@ -4,6 +4,10 @@ import { sendTemplate } from "@/lib/email/send";
 import { campCityForRegion } from "@/lib/camp-offer";
 import { maskEmail, safeRunDeviceLinkJobs } from "@/features/device-link/jobs";
 import {
+  accountUnsubscribeToken,
+  withAccountUnsubscribe,
+} from "@/features/email-unsubscribe/links";
+import {
   COURSE_SLUG,
   SEQUENCE,
   buildStep,
@@ -236,7 +240,18 @@ export async function GET(request: Request) {
           null,
       };
 
-      const result = await sendTemplate(parent.email, buildStep(step.id, ctx));
+      /* Obchodní sdělení nese odkaz na odhlášení i hlavičky pro jedno
+         kliknutí ve schránce. Bez secretu jde jako dřív (Účet → Souhlasy). */
+      let template = buildStep(step.id, ctx);
+      let headers: Record<string, string> = {};
+      const unsubscribeToken = step.requiresMarketingConsent
+        ? accountUnsubscribeToken(parent.id)
+        : null;
+      if (unsubscribeToken) {
+        ({ template, headers } = withAccountUnsubscribe(template, unsubscribeToken));
+      }
+
+      const result = await sendTemplate(parent.email, template, [], headers);
 
       await service
         .from("email_log")
