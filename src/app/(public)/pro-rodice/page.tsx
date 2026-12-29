@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { ArrowRight, Award, Clock, Gift, Globe, Play, Puzzle, UserRound } from "lucide-react";
 import { MonoLabel } from "@/components/ui/Surface";
 import { SITE } from "@/lib/site";
-import { firstPlayableLesson, getCourseOutline } from "@/features/courses/queries";
+import { firstPlayableLesson, publishedCourses } from "@/features/courses/queries";
+import { courseTotals, lessonsLabel } from "@/features/courses/totals";
 import { DeviceOrder } from "@/features/device-link/components/DeviceOrder";
 
 /**
@@ -34,20 +35,14 @@ export const metadata: Metadata = {
 /* Jako `/`: osnova se mění zřídka, změna se má projevit bez nasazení. */
 export const revalidate = 300;
 
-/** „1 lekce“, „3 lekce“, „7 lekcí“. */
-function lekci(count: number): string {
-  const word = count >= 1 && count <= 4 ? "lekce" : "lekcí";
-  return `${count}${NBSP}${word}`;
-}
-
-/* Počet lekcí se bere z osnovy (jen publikované, jako na `/`), aby text
-   nesliboval jiný počet, než kolik jich v kurzu opravdu je. */
+/* Počet lekcí se bere z osnov všech zveřejněných kurzů, jako na `/`, aby
+   text nesliboval jiný počet, než kolik jich v učebně opravdu je. */
 const coCeka = (lessonCount: number) => [
   {
     icon: Clock,
     title:
       lessonCount > 0
-        ? `${lekci(lessonCount)} po 20–30${NBSP}minutách`
+        ? `${lessonsLabel(lessonCount)} po 20–30${NBSP}minutách`
         : `Lekce po 20–30${NBSP}minutách`,
     body: `V${NBSP}každé lekci dítě zapojí obvod a${NBSP}naprogramuje ho.`,
   },
@@ -59,7 +54,7 @@ const coCeka = (lessonCount: number) => [
   {
     icon: Award,
     title: "Certifikát na konci",
-    body: "Za dokončený kurz dostane dítě certifikát.",
+    body: "Za každý dokončený kurz dostane dítě certifikát.",
   },
 ];
 
@@ -83,10 +78,10 @@ const PRO_RODICE = [
 ] as const;
 
 export default async function ProRodicePage() {
-  const outline = await getCourseOutline("iot");
-  const firstLesson = firstPlayableLesson(outline);
+  const courses = await publishedCourses();
+  const firstLesson = firstPlayableLesson(courses.find((c) => c.slug === "iot") ?? null);
   const lessonHref = firstLesson ? `/kurz/iot/${firstLesson.slug}` : "/kurz/iot";
-  const lessonCount = outline?.lessons.filter((l) => l.isPublished).length ?? 0;
+  const totals = courseTotals(courses);
 
   return (
     <main>
@@ -148,11 +143,11 @@ export default async function ProRodicePage() {
       {/* ── Co dítě čeká ─────────────────────────────────────────────── */}
       <section className="bg-paper">
         <div className="section-container py-14 sm:py-20">
-          <MonoLabel className="mb-3">Kurz Arduina</MonoLabel>
+          <MonoLabel className="mb-3">{totals.courses > 1 ? "Kurzy Arduina" : "Kurz Arduina"}</MonoLabel>
           <h2 className="heading-2 mb-10 text-balance">Co dítě čeká</h2>
 
           <ul className="grid gap-8 md:grid-cols-3 md:gap-6">
-            {coCeka(lessonCount).map((item) => (
+            {coCeka(totals.lessons).map((item) => (
               <li key={item.title}>
                 <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-md border border-ink bg-white text-accent-600 shadow-hard-sm">
                   <item.icon className="h-7 w-7" aria-hidden="true" />

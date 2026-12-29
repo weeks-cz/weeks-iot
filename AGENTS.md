@@ -359,10 +359,13 @@ Mobile-first od 320 px. Dotykové cíle minimálně 44 px.
   dětskou routu, přidá ji i tam.
 - **Do GA jde jen whitelist** (`GA_PARAMS` v `vendors.ts`) a jen funnel
   události. Zápis do našeho Supabase se nemění — `track()` pošle vždy jako dřív.
-- **Kurz 2 se ukazuje až po zveřejnění.** Finále kurzu 1, hlavní stránka
-  (`followUpCourse`), sbírka (`collectionCourses`) a sitemap
+- **Kurz 2 se ukazuje až po zveřejnění.** Finále kurzu 1 (`followUpCourse`),
+  hlavní stránka a `/pro-rodice` (`publishedCourses`), sbírka (`collectionCourses`) a sitemap
   (`publicCoursePaths`, obnova po hodině) se ptají databáze; nezveřejněný
   kurz nevrátí nic a obrazovky zůstanou, jak byly.
+- **Počty kurzů, lekcí a hodin za celou učebnu počítá `courseTotals`** z osnov
+  zveřejněných kurzů. Nesčítej publikované lekce napříč ani `ALL_LESSONS`:
+  lekce skrytého kurzu jsou publikované dřív než kurz.
 - **Obchodní e-maily účtům nesou odhlášení jedním kliknutím**
   (`features/email-unsubscribe`). Token je podepsané id rodiče (účel
   `account-unsub`, secret `DEVICE_LINK_SECRET`), odkaz v patičce vede na
