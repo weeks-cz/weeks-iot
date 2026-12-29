@@ -68,6 +68,20 @@ export function heroState(
 }
 
 /**
+ * Kurzy ve sbírce. Kurz lobby tam je vždycky; navazující jen tehdy, když
+ * je zveřejněný (jinak ho dotaz na osnovu nevrátí a sem přijde null)
+ * a dítě v něm aspoň jednu lekci dokončilo. Dřív sbírka znala jen kurz 1,
+ * takže po dokončení kurzu 2 lobby slibovalo certifikát „ve sbírce“, kde
+ * nebyl.
+ */
+export function collectionCourses<T extends { path: readonly PathLesson[] }>(
+  main: T,
+  next: T | null,
+): T[] {
+  return next && next.path.some((l) => l.done) ? [main, next] : [main];
+}
+
+/**
  * Kurz je hotový, když je hotová KAŽDÁ publikovaná lekce (stejné pravidlo
  * jako u certifikátu). Prázdný kurz hotový není.
  */
@@ -111,4 +125,31 @@ export function lobbyBuilds(
     tiles.push({ slug: lesson.slug, title: lesson.title, circuit, reference: !own });
   }
   return tiles.slice(-limit);
+}
+
+/** Navazující kurz, na který lobby ukáže po dokončení toho svého. */
+export interface NextCourse {
+  slug: string;
+  title: string;
+  /** První nedokončená lekce navazujícího kurzu. */
+  lesson: PathLesson;
+  /** Dítě už v navazujícím kurzu něco dokončilo. */
+  started: boolean;
+}
+
+/**
+ * Nabídka navazujícího kurzu: jen když je hotový ten v lobby a v dalším
+ * zbývá aspoň jedna publikovaná lekce. `next` je null, dokud navazující
+ * kurz není publikovaný – odkaz se tak objeví sám, až ho Lukáš zveřejní.
+ */
+export function nextCourseOffer(
+  path: PathLesson[],
+  next: { slug: string; title: string; path: PathLesson[] } | null,
+): NextCourse | null {
+  if (!next || !isCourseDone(path.map((l) => l.slug), new Set(path.filter((l) => l.done).map((l) => l.slug)))) {
+    return null;
+  }
+  const lesson = next.path.find((l) => !l.done);
+  if (!lesson) return null;
+  return { slug: next.slug, title: next.title, lesson, started: next.path.some((l) => l.done) };
 }

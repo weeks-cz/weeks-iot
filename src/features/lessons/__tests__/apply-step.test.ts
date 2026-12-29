@@ -5,7 +5,7 @@ import { PLUGGABLE, pinKey, resolveNets } from "@/features/circuit/nets";
 import { checkWiring, defaultConnections } from "@/features/circuit/wiring-check";
 import type { Circuit } from "@/features/circuit/types";
 import { applyStep } from "../apply-step";
-import { COURSE_LESSONS } from "../content";
+import { ALL_LESSONS, COURSE_LESSONS } from "../content";
 import { runLessonChecks } from "../run-check";
 import { lessonSeedCircuit } from "../seed-circuit";
 import { currentStep, wiringSteps } from "../wiring-steps";
@@ -39,7 +39,7 @@ function buildByHatch(lesson: (typeof COURSE_LESSONS)[number]): {
   return { circuit, taken };
 }
 
-describe.each(COURSE_LESSONS.map((l) => [l.slug, l] as const))("applyStep — %s", (slug, lesson) => {
+describe.each(ALL_LESSONS.map((l) => [l.slug, l] as const))("applyStep — %s", (slug, lesson) => {
   const { circuit, taken } = buildByHatch(lesson);
 
   it("dojde na konec, každý krok posune obvod dál", () => {
@@ -165,7 +165,7 @@ function unexpectedMerges(circuit: Circuit, lesson: (typeof COURSE_LESSONS)[numb
   return problems;
 }
 
-describe.each(COURSE_LESSONS.map((l) => [l.slug, l] as const))(
+describe.each(ALL_LESSONS.map((l) => [l.slug, l] as const))(
   "applyStep na breadboardu — %s",
   (slug, lesson) => {
     const snapshots: Circuit[] = [];

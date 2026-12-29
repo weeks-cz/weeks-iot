@@ -75,21 +75,41 @@ export function referenceCircuit(spec: WiringSpec, side: SeriesSide = "anode"): 
   let wireId = 0;
 
   /* Piny Arduina smí mít jen jeden drátek. Zemí jsou tři, takže každý spoj
-     na GND dostane svou — jinak by dva drátky seděly na jedné nožičce, což
-     deska nepustí. */
+     na GND dostane svou – jinak by dva drátky seděly na jedné nožičce, což
+     deska nepustí.
+
+     Když piny dojdou (čtyři zemnění v ukazateli hladiny, dva senzory na
+     jediném 5V v lampičce), drátek se napojí na DRUHÝ konec drátku, který
+     už na tom pinu je. Tam je nožička součástky, ta víc drátků unese,
+     a síť je elektricky stejná – jako když dítě vede napájení přes lištu. */
   const arduinoRoles = new Set(spec.parts.filter((p) => p.type === "arduino-uno").map((p) => p.role));
   const usedPins = new Set<string>();
+  /** Pin Arduina → druhý konec drátku, který na něm sedí. */
+  const otherEnd = new Map<string, [string, string]>();
   const pin = (ref: [string, string]): [string, string] => {
-    if (!arduinoRoles.has(ref[0]) || !ref[1].startsWith("GND")) return ref;
-    const free = ["GND-1", "GND-2", "GND-3"].find((g) => !usedPins.has(`${ref[0]}#${g}`));
-    const chosen = free ?? ref[1];
-    usedPins.add(`${ref[0]}#${chosen}`);
-    return [ref[0], chosen];
+    if (!arduinoRoles.has(ref[0])) return ref;
+    const family = ref[1].startsWith("GND") ? ["GND-1", "GND-2", "GND-3"] : [ref[1]];
+    const free = family.find((g) => !usedPins.has(`${ref[0]}#${g}`));
+    if (free) {
+      usedPins.add(`${ref[0]}#${free}`);
+      return [ref[0], free];
+    }
+    for (const g of family) {
+      const end = otherEnd.get(`${ref[0]}#${g}`);
+      if (end) return end;
+    }
+    return ref;
   };
 
   const wire = (rawFrom: [string, string], rawTo: [string, string]): void => {
     const from = pin(rawFrom);
     const to = pin(rawTo);
+    if (arduinoRoles.has(from[0]) && !otherEnd.has(`${from[0]}#${from[1]}`)) {
+      otherEnd.set(`${from[0]}#${from[1]}`, to);
+    }
+    if (arduinoRoles.has(to[0]) && !otherEnd.has(`${to[0]}#${to[1]}`)) {
+      otherEnd.set(`${to[0]}#${to[1]}`, from);
+    }
     wires.push({
       id: `ref-w${++wireId}`,
       from: { compId: from[0], pinName: from[1] },

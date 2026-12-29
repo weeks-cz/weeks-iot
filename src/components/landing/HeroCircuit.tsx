@@ -1,13 +1,13 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { CircuitBuilder } from "@/features/circuit/components/CircuitBuilder";
 import { PITCH } from "@/features/circuit/constants";
 import type { SimulationFrame } from "@/features/circuit/simulate";
 import type { Circuit } from "@/features/circuit/types";
 
 /**
- * Obvod z první lekce, jak ho dítě postaví — a LED v něm bliká.
+ * Obvod z první lekce, jak ho dítě postaví, s rozsvícenou LED.
+ * Svítí, nebliká: blikat se učí až lekce 2 a ukázka nesmí slibovat víc.
  *
  * Místo fotky, protože fotka z tábora by slibovala tábor. Tohle je přímo
  * to, co učebna dělá: stejné součástky, stejná plocha, stejný simulátor.
@@ -30,29 +30,20 @@ const CIRCUIT: Circuit = {
   ],
 };
 
-const frame = (on: boolean): SimulationFrame => ({
-  leds: [{ compId: "led", brightness: on ? 255 : 0 }],
+const LIT: SimulationFrame = {
+  leds: [{ compId: "led", brightness: 255 }],
   buzzers: [],
   serial: [],
   elapsedMs: 0,
-});
+};
 
 export function HeroCircuit() {
-  const [on, setOn] = useState(true);
-
-  useEffect(() => {
-    /* Kdo si vyžádal omezený pohyb, dostane LED, která prostě svítí. */
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const id = window.setInterval(() => setOn((v) => !v), 700);
-    return () => window.clearInterval(id);
-  }, []);
-
   return (
     <CircuitBuilder
       palette={[]}
       initialCircuit={CIRCUIT}
       onChange={() => {}}
-      frame={frame(on)}
+      frame={LIT}
       readOnly
       bare
       height={380}

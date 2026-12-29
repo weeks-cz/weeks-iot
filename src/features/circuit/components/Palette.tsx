@@ -127,8 +127,12 @@ export function Palette({ palette, armed, dispatch, ready, suggested, disabled }
               dispatch({ type: "ARM", kind: isArmed ? null : type });
             }}
             /* Na mobilu je paleta vodorovný pás: do strany se roluje, dolů
-               se táhne do plochy. Na širší obrazovce naopak. */
-            className={`relative flex w-24 shrink-0 cursor-grab touch-pan-x flex-col items-center gap-1 rounded-md border p-2 text-center transition active:cursor-grabbing sm:w-full sm:touch-pan-y ${
+               se táhne do plochy. Na širší obrazovce naopak.
+               Přímo `touch-action`, ne `touch-pan-x sm:touch-pan-y`: ty dvě
+               třídy se v Tailwindu 4 SČÍTAJÍ na `pan-x pan-y`, prohlížeč si
+               pak každý tah vezme pro rolování a na tabletu nešlo přetáhnout
+               nic. */
+            className={`relative flex w-24 shrink-0 cursor-grab [touch-action:pan-x] flex-col items-center gap-1 rounded-md border p-2 text-center transition active:cursor-grabbing sm:w-full sm:[touch-action:pan-y] ${
               isArmed
                 ? "border-primary-600 bg-primary-50 shadow-hard"
                 : isSuggested

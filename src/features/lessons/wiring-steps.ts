@@ -8,6 +8,15 @@ import {
   type WiringSpec,
 } from "@/features/circuit/wiring-check";
 import type { Circuit, ComponentType, PinRef } from "@/features/circuit/types";
+import { occupiedSockets } from "@/features/circuit/occupancy";
+import { usableEnds } from "./free-spots";
+
+/**
+ * Dovětek kroku, když jsou všechny piny Arduina, na které krok vede,
+ * obsazené a blikají místa ve stejné síti (lišta, sloupec, nožička).
+ */
+export const SAME_NET_NOTE =
+  "Ten pin Arduina už drátek má a druhý neunese. Blikají místa, kam z něj už vede – drátek veď tam.";
 
 /**
  * Zapojení rozložené na kroky.
@@ -147,6 +156,13 @@ export function wiringSteps(circuit: Circuit, spec: WiringSpec): WiringStep[] {
   const connections = wiring.connections;
   const withConnections: WiringSpec = { ...spec, connections };
 
+  /* Blikat má jen to, kam se drátek opravdu zapíchne (viz `usableEnds`). */
+  const taken = occupiedSockets(circuit);
+  const ends = (refs: PinRef[], done: boolean, near: PinRef[] = []) =>
+    done ? { pins: refs, sameNet: false } : usableEnds(circuit, refs, taken, near);
+  const withNote = (detail: string | undefined, ...sides: { sameNet: boolean }[]) =>
+    sides.some((s) => s.sameNet) ? [detail, SAME_NET_NOTE].filter(Boolean).join(" ") : detail;
+
   /* 1. Součástky, které ještě nejsou na desce. Arduino a breadboard se
         nepočítají — ty tam leží od začátku. */
   const present = new Map<ComponentType, number>();
@@ -220,12 +236,14 @@ export function wiringSteps(circuit: Circuit, spec: WiringSpec): WiringStep[] {
 
     /* Spoj bez mezičlánku je jeden drátek a jeden krok. */
     if (via.length === 0) {
+      const a = ends(fromPins, satisfied, toPins);
+      const b = ends(toPins, satisfied, a.pins);
       steps.push(
         connectStep({
           instruction: `${fromWhat} → ${toWhat}`,
-          detail: conn.hint,
-          from: fromPins,
-          to: toPins,
+          detail: withNote(conn.hint, a, b),
+          from: a.pins,
+          to: b.pins,
           done: satisfied,
         }),
       );
@@ -256,13 +274,16 @@ export function wiringSteps(circuit: Circuit, spec: WiringSpec): WiringStep[] {
           ),
       );
 
+    const firstFrom = ends(fromPins, firstDone, viaPins);
     steps.push(
       connectStep({
         instruction: `${fromWhat} → ${viaLabel}`,
-        detail:
-          `Veď drátek z ${longHint(fromPart, conn.from.pin)} na kteroukoli nožičku. ` +
-          "Na tom, kterou stranou součástka leží, nezáleží.",
-        from: fromPins,
+        detail: withNote(
+          `Začni tady: ${longHint(fromPart, conn.from.pin)}. Skonči na kterékoli nožičce ` +
+            "další součástky, na straně nezáleží.",
+          firstFrom,
+        ),
+        from: firstFrom.pins,
         to: viaPins,
         done: firstDone,
       }),
@@ -293,12 +314,16 @@ export function wiringSteps(circuit: Circuit, spec: WiringSpec): WiringStep[] {
         )
       : [];
 
+    const secondTo = ends(toPins, satisfied, freePins.length > 0 ? freePins : viaPins);
     steps.push(
       connectStep({
         instruction: `${viaLabel} → ${toWhat}`,
-        detail: `Z DRUHÉ nožičky veď drátek na ${longHint(toPart, conn.to.pin)}. ${conn.hint}`,
+        detail: withNote(
+          `Začni z DRUHÉ nožičky, té volné. Skonči tady: ${longHint(toPart, conn.to.pin)}. ${conn.hint}`,
+          secondTo,
+        ),
         from: freePins.length > 0 ? freePins : viaPins,
-        to: toPins,
+        to: secondTo.pins,
         done: satisfied,
         warning: shorted
           ? "Oba drátky ti vedou na tutéž nožičku — proud tak součástku obejde, jako by " +
@@ -437,9 +462,10 @@ function describe(part: PartSpec, pin: string): string {
   return `${part.label} ${short}`;
 }
 
-/** Celá věta pod instrukci — tam už na skloňování místo je. */
+/** Delší popis konce drátku. V prvním pádu, proto za dvojtečku („Skonči tady: …“). */
 function longHint(part: PartSpec, pin: string): string {
-  return `${pinLabel(part.type, pin)} na součástce „${part.label}"`;
+  const label = pinLabel(part.type, pin);
+  return part.type === "arduino-uno" ? `${label} na Arduinu` : `${part.label}, ${label}`;
 }
 
 /**

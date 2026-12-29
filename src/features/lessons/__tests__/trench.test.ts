@@ -5,7 +5,7 @@ import { holeMap, occupiedSockets, placementConflicts, pluggedLegs } from "@/fea
 import { resolvePinPosition } from "@/features/circuit/pins";
 import { checkWiring } from "@/features/circuit/wiring-check";
 import type { Circuit, CircuitComponent } from "@/features/circuit/types";
-import { COURSE_LESSONS, lesson3 } from "../content";
+import { ALL_LESSONS, lesson3 } from "../content";
 import { placeOnBoard } from "../board-plan";
 import { applyStep } from "../apply-step";
 import { referenceCircuit } from "../reference-circuit";
@@ -127,7 +127,7 @@ describe("tlačítko přes prostřední drážku", () => {
 });
 
 describe("Zapoj za mě", () => {
-  it.each(COURSE_LESSONS.map((l) => [l.slug, l] as const))(
+  it.each(ALL_LESSONS.map((l) => [l.slug, l] as const))(
     "lekce %s: žádná dírka ani pin Arduina nedostane dvě věci",
     (_slug, lesson) => {
       let circuit = lessonSeedCircuit(lesson);
@@ -165,7 +165,7 @@ describe("Zapoj za mě", () => {
 });
 
 describe("referenční zapojení lekcí", () => {
-  it.each(COURSE_LESSONS.map((l) => [l.slug, l] as const))(
+  it.each(ALL_LESSONS.map((l) => [l.slug, l] as const))(
     "lekce %s: žádný pin Arduina není na dvou drátcích",
     (_slug, lesson) => {
       const circuit = referenceCircuit(lesson.wiring);

@@ -78,9 +78,13 @@ export function ensureAnonSession(): AnonSession {
   return readAnonSession() ?? write(emptySession());
 }
 
-/** Cesty, jejichž adresa nese podepsaný token a do atribuce nepatří. */
+/**
+ * Cesty, jejichž adresa nese podepsaný token a do atribuce nepatří:
+ * `/odhlasit` (odkaz na počítač) i `/odhlasit/ucet` (obchodní sdělení účtu).
+ */
 export function isTokenPath(pathname: string): boolean {
-  return pathname.replace(/\/+$/, "") === "/odhlasit";
+  const path = pathname.replace(/\/+$/, "");
+  return path === "/odhlasit" || path.startsWith("/odhlasit/");
 }
 
 /**

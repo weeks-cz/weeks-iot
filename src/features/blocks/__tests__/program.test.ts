@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { compile } from "@/features/arduino/interpreter";
-import { COURSE_LESSONS } from "@/features/lessons/content";
+import { ALL_LESSONS } from "@/features/lessons/content";
 import { referenceCircuit } from "@/features/lessons/reference-circuit";
 import { runLessonChecks } from "@/features/lessons/run-check";
 import {
@@ -12,10 +12,13 @@ import {
   ifElse,
   level,
   loopValue,
+  mapRange,
+  analogRead,
   paletteFor,
   pinMode,
   program,
   repeat,
+  toneValue,
   wait,
   type WorkspaceState,
 } from "../program";
@@ -96,6 +99,60 @@ describe("překlad bloků do Arduino C", () => {
   });
 });
 
+describe("přepočet rozsahu (map)", () => {
+  it("se přeloží na map() s rozsahy z polí", () => {
+    const { code } = blocksToArduino(
+      program({ loop: [analogWrite(9, mapRange(analogRead("A0"), 0, 1023, 0, 255))] }),
+    );
+    expect(code).toContain("analogWrite(9, map(analogRead(A0), 0, 1023, 0, 255));");
+    expect(compile(code).ok).toBe(true);
+  });
+
+  it("prázdné okénko přepočítá nulu, ne chybu překladu", () => {
+    const { code } = blocksToArduino(
+      program({ loop: [analogWrite(9, { type: "map_range", fields: { FROM_LOW: 0, FROM_HIGH: 1023, TO_LOW: 0, TO_HIGH: 255 } })] }),
+    );
+    expect(code).toContain("map(0, 0, 1023, 0, 255)");
+    expect(compile(code).ok).toBe(true);
+  });
+
+  it("v paletě je s rozsahy, ale bez vloženého čtení", () => {
+    const palette = paletteFor(
+      program({ loop: [analogWrite(9, mapRange(analogRead("A0"), 0, 1023, 0, 255))] }),
+    );
+    const block = palette.find((b) => b.type === "map_range");
+    expect(block?.fields).toEqual({ FROM_LOW: 0, FROM_HIGH: 1023, TO_LOW: 0, TO_HIGH: 255 });
+    expect(block?.inputs).toBeUndefined();
+  });
+});
+
+describe("tón s výškou z okénka", () => {
+  it("se přeloží na tone() s vloženou hodnotou", () => {
+    const { code } = blocksToArduino(
+      program({ loop: [toneValue(8, mapRange(analogRead("A0"), 0, 1023, 200, 2000)), wait(50)] }),
+    );
+    expect(code).toContain("tone(8, map(analogRead(A0), 0, 1023, 200, 2000));");
+    expect(compile(code).ok).toBe(true);
+  });
+
+  it("prázdné okénko zahraje 440 Hz, ne chybu překladu", () => {
+    const { code } = blocksToArduino(
+      program({ loop: [{ type: "tone_value", fields: { PIN: 8 } }] }),
+    );
+    expect(code).toContain("tone(8, 440);");
+    expect(compile(code).ok).toBe(true);
+  });
+
+  it("v paletě je s pinem, ale bez vložené výšky", () => {
+    const palette = paletteFor(
+      program({ loop: [toneValue(8, mapRange(analogRead("A0"), 0, 1023, 200, 2000))] }),
+    );
+    const block = palette.find((b) => b.type === "tone_value");
+    expect(block?.fields).toEqual({ PIN: 8 });
+    expect(block?.inputs).toBeUndefined();
+  });
+});
+
 describe("paleta lekce", () => {
   it("nabízí každý druh bloku z řešení jednou a bez obsahu", () => {
     const palette = paletteFor(
@@ -127,7 +184,7 @@ describe("paleta lekce", () => {
   });
 });
 
-describe.each(COURSE_LESSONS.map((l) => [l.slug, l] as const))("bloky lekce %s", (_s, lesson) => {
+describe.each(ALL_LESSONS.map((l) => [l.slug, l] as const))("bloky lekce %s", (_s, lesson) => {
   const circuit = referenceCircuit(lesson.wiring);
 
   it("řešení v blocích projde stejnými kontrolami jako kód", () => {

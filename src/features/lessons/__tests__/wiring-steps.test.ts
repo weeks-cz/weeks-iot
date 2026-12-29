@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { PITCH } from "@/features/circuit/constants";
 import type { Circuit } from "@/features/circuit/types";
-import { COURSE_LESSONS, lesson1 } from "../content";
+import { ALL_LESSONS, lesson1 } from "../content";
 import { referenceCircuit } from "../reference-circuit";
 import { lessonSeedCircuit } from "../seed-circuit";
 import { currentStep, wiringSteps } from "../wiring-steps";
@@ -137,7 +137,7 @@ describe("chyby, které obvod sám nedá najevo", () => {
   });
 });
 
-describe.each(COURSE_LESSONS.map((l) => [l.slug, l] as const))("lekce %s", (_slug, lesson) => {
+describe.each(ALL_LESSONS.map((l) => [l.slug, l] as const))("lekce %s", (_slug, lesson) => {
   it("má průvodce, který na vzorovém obvodu doběhne do konce", () => {
     const steps = wiringSteps(referenceCircuit(lesson.wiring), lesson.wiring);
 

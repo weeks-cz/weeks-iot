@@ -12,8 +12,10 @@ import {
   holePosition,
   placeOnBoard,
   plugged,
+  powerRailFor,
 } from "./board-plan";
 import type { WiringStep } from "./wiring-steps";
+import { usableEnds } from "./free-spots";
 
 /**
  * Provedení jednoho kroku zapojení za dítě.
@@ -63,11 +65,16 @@ export function applyStep(circuit: Circuit, step: WiringStep): Circuit {
     };
   }
 
-  /* Pin Arduina, do kterého už něco vede, se znovu nepoužije — jeden konec
-     drátku na jednom pinu. Zem má tři piny, takže volných bývá dost. */
+  /* Pin Arduina, do kterého už něco vede, se znovu nepoužije – jeden konec
+     drátku na jednom pinu. Zem má tři piny, takže volných bývá dost.
+
+     5V je ale jen jeden. Když ho už zabral jiný drátek (lampička má dva
+     senzory), vezme se místo něj volná dírka desky, která je s ním spojená
+     – typicky lišta +. Bez toho by krok „Zapoj za mě“ nic neudělal
+     a dítě by v zapojení uvízlo. */
   const taken = occupiedSockets(circuit);
   const free = (refs: PinRef[]) =>
-    refs.filter((r) => !taken.has(pinKey(r.compId, r.pinName)));
+    usableEnds(circuit, refs, taken).pins.filter((r) => !taken.has(pinKey(r.compId, r.pinName)));
   const pair = closestPair(circuit, free(step.from), free(step.to));
   if (!pair) return circuit;
 
@@ -89,9 +96,17 @@ function targetX(
   return x === undefined ? undefined : x + offset * PITCH;
 }
 
+function isArduinoPin(circuit: Circuit, ref: PinRef): boolean {
+  return circuit.comps.find((c) => c.id === ref.compId)?.type === "arduino-uno";
+}
+
 function isGround(circuit: Circuit, ref: PinRef): boolean {
-  const comp = circuit.comps.find((c) => c.id === ref.compId);
-  return comp?.type === "arduino-uno" && ref.pinName.startsWith("GND");
+  return isArduinoPin(circuit, ref) && ref.pinName.startsWith("GND");
+}
+
+/** Napájecí pin Arduina (5V, 3V3). Vede se k němu lišta +. */
+function isPower(circuit: Circuit, ref: PinRef): boolean {
+  return isArduinoPin(circuit, ref) && (ref.pinName === "5V" || ref.pinName === "3V3");
 }
 
 function positionOf(circuit: Circuit, ref: PinRef): { x: number; y: number } {
@@ -119,8 +134,9 @@ function wiresFor(circuit: Circuit, rawFrom: PinRef, rawTo: PinRef, groundOption
   if (!board) return [wire(rawFrom, rawTo)];
   const taken = occupiedSockets(circuit);
 
-  /* Zem ať je vždycky „kam". */
-  const [from, to] = isGround(circuit, rawFrom) && !isGround(circuit, rawTo)
+  /* Zem i napájení ať jsou vždycky „kam". */
+  const railEnd = (ref: PinRef) => isGround(circuit, ref) || isPower(circuit, ref);
+  const [from, to] = railEnd(rawFrom) && !railEnd(rawTo)
     ? [rawTo, rawFrom]
     : [rawFrom, rawTo];
 
@@ -128,8 +144,10 @@ function wiresFor(circuit: Circuit, rawFrom: PinRef, rawTo: PinRef, groundOption
   const toSpot = plugged(circuit, board, to);
   const hole = (name: string): PinRef => ({ compId: board.id, pinName: name });
 
-  if (fromSpot && isGround(circuit, to)) {
-    const rail = groundRailFor(fromSpot);
+  const kind = isGround(circuit, to) ? "ground" : isPower(circuit, to) ? "power" : null;
+
+  if (fromSpot && kind) {
+    const rail = kind === "ground" ? groundRailFor(fromSpot) : powerRailFor(fromSpot);
     const railName = freeRailHole(
       circuit,
       board,
@@ -144,37 +162,29 @@ function wiresFor(circuit: Circuit, rawFrom: PinRef, rawTo: PinRef, groundOption
       const wires = [wire(hole(colName), hole(railName))];
 
       /* Lišta ještě nevede k Arduinu? Pak jeden drátek navíc, jen
-         jednou — další zemnění už na lištu jen přibude. */
+         jednou – další zemnění (napájení) už na lištu jen přibude. */
       const nets = resolveNets(circuit);
-      /* Lišta je jedna síť po celé délce. Je-li spojená s kterýmkoli GND,
-         je hotovo; jinak ji připojí volný GND — jinak by dva GND piny
-         přišly o svůj jediný drátek. */
-      const groundPins = (uno: Circuit["comps"][number]) =>
+      /* Lišta je jedna síť po celé délce. Lišta − je hotová, je-li spojená
+         s kterýmkoli GND; lišta + jen se stejným napájecím pinem (5V ne
+         s 3V3). Jinak ji připojí volný pin – jinak by dva piny přišly
+         o svůj jediný drátek. */
+      const sourcePins = (uno: Circuit["comps"][number]) =>
         getComponentSpec("arduino-uno")
-          .pins.filter((p) => p.name.startsWith("GND"))
+          .pins.filter((p) => (kind === "ground" ? p.name.startsWith("GND") : p.name === to.pinName))
           .map((p) => pinKey(uno.id, p.name));
       const railConnected = circuit.comps.some(
         (c) =>
           c.type === "arduino-uno" &&
-          groundPins(c).some((k) => nets.connected(pinKey(board.id, railName), k)),
+          sourcePins(c).some((k) => nets.connected(pinKey(board.id, railName), k)),
       );
       if (!railConnected) {
-        const freeGround = groundOptions.filter(
-          (g) => isGround(circuit, g) && !taken.has(pinKey(g.compId, g.pinName)),
-        );
-        const gnd = nearest(
-          circuit,
-          freeGround.length > 0 ? freeGround : groundOptions.filter((g) => isGround(circuit, g)),
-          holePosition(board, railName),
-        ) ?? to;
-        const railForGnd = freeRailHole(
-          circuit,
-          board,
-          rail,
-          positionOf(circuit, gnd),
-          new Set([railName]),
-        );
-        if (railForGnd) wires.push(wire(hole(railForGnd), gnd));
+        const source = kind === "ground"
+          ? groundSource(circuit, groundOptions, taken, holePosition(board, railName)) ?? to
+          : powerSource(circuit, to, taken, nets);
+        const railForSource = source
+          ? freeRailHole(circuit, board, rail, positionOf(circuit, source), new Set([railName]))
+          : null;
+        if (source && railForSource) wires.push(wire(hole(railForSource), source));
       }
       return wires;
     }
@@ -194,6 +204,42 @@ function wiresFor(circuit: Circuit, rawFrom: PinRef, rawTo: PinRef, groundOption
     : null;
 
   return [wire(fromEnd ? hole(fromEnd) : from, toEnd ? hole(toEnd) : to)];
+}
+
+/** GND, ke kterému se připojí lišta −: přednostně volný, nejblíž liště. */
+function groundSource(
+  circuit: Circuit,
+  groundOptions: PinRef[],
+  taken: ReadonlySet<string>,
+  towards: { x: number; y: number },
+): PinRef | null {
+  const grounds = groundOptions.filter((g) => isGround(circuit, g));
+  const freeGround = grounds.filter((g) => !taken.has(pinKey(g.compId, g.pinName)));
+  return nearest(circuit, freeGround.length > 0 ? freeGround : grounds, towards);
+}
+
+/**
+ * Kam připojit lištu +: na napájecí pin, je-li volný. Když už na něm drátek
+ * je (třeba k VCC fotorezistoru), na nožičku součástky v téže síti – ta
+ * víc drátků unese a spoj je elektricky stejný.
+ */
+function powerSource(
+  circuit: Circuit,
+  power: PinRef,
+  taken: ReadonlySet<string>,
+  nets: ReturnType<typeof resolveNets>,
+): PinRef | null {
+  if (!taken.has(pinKey(power.compId, power.pinName))) return power;
+
+  for (const comp of circuit.comps) {
+    if (comp.type === "arduino-uno" || comp.type === "breadboard-half") continue;
+    for (const pin of getComponentSpec(comp.type).pins) {
+      if (nets.connected(pinKey(comp.id, pin.name), pinKey(power.compId, power.pinName))) {
+        return { compId: comp.id, pinName: pin.name };
+      }
+    }
+  }
+  return null;
 }
 
 /**
