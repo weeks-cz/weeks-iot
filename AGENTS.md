@@ -281,8 +281,9 @@ zastaví syntaxe dřív, než pochopí, co program dělá).
   zabrala skoro celou plochu, vodorovná se prstem neposouvala. Bloky jsou
   tlačítka nad programem (`chipLabel` z `definitions.ts`); klepnutí vloží
   blok viditelně do plochy a dítě ho dotáhne. Tlačítko jedná na
-  `pointerup`: po rychlém tahu bloku Chromium `click` dalšího klepnutí
-  občas nepošle.
+  `pointerup`. V emulaci dotyku (Playwright/CDP) se po tahu bloku puštěném
+  bez zastavení `click` dalšího klepnutí ztrácel; na skutečném zařízení
+  neověřeno, „Spustit“ a ostatní tlačítka na `click` dál stojí.
 - **Stav plochy jde ven jen přes `workspaceState`.** Blockly ho skládá
   z objektů bez prototypu a React je do serverové akce nepošle (odejde
   „$T“, výtvor se neuloží). `serialize.test.ts` to hlídá Reactím kodérem.

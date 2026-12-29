@@ -132,6 +132,10 @@ export async function getLobbyData(child: ChildSummary, parentId: string): Promi
       : null,
   );
 
+  /* Hotové lekce i obvody ze všech kurzů ve sbírce, ať čísla v lobby
+     sedí mezi sebou i s počtem certifikátů. */
+  const doneAll = collection.reduce((n, c) => n + c.path.filter((l) => l.done).length, 0);
+
   return {
     course,
     path,
@@ -139,9 +143,8 @@ export async function getLobbyData(child: ChildSummary, parentId: string): Promi
     certificate,
     camp,
     stats: {
-      lessons: completed.size,
-      /* Obvody ze všech kurzů ve sbírce, ať sedí s počtem certifikátů. */
-      builds: collection.reduce((n, c) => n + c.path.filter((l) => l.done).length, 0),
+      lessons: doneAll,
+      builds: doneAll,
       certificates: certificates.length,
     },
     nextCourse,

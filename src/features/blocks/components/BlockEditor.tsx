@@ -252,10 +252,10 @@ export function BlockEditor({ initial, palette, onChange, pushState, height = 46
 /**
  * Tlačítko bloku v nabídce na telefonu.
  *
- * Jedná na `pointerup`, ne na `click`: hned po tahu bloku v Blockly prohlížeč
- * občas `click` dalšího klepnutí nepošle (gesto se ještě dobíhá) a dítě
- * klepalo na blok, který se neobjevil. Klávesnice jde přes `click`
- * (`detail === 0`).
+ * Jedná na `pointerup`, ne na `click`: v emulaci dotyku se po tahu bloku
+ * puštěném bez zastavení `click` dalšího klepnutí ztrácel a blok se
+ * neobjevil. Na skutečném zařízení neověřeno; `pointerup` nic nestojí.
+ * Klávesnice jde přes `click` (`detail === 0`).
  */
 function ChipButton({ onActivate, children }: { onActivate: () => void; children: React.ReactNode }) {
   const down = useRef<{ id: number; x: number; y: number } | null>(null);
