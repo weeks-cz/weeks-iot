@@ -148,6 +148,44 @@ describe("posun na zvýrazněné piny", () => {
     expect(screen.y).toBeLessThan(viewport.height);
   });
 
+  it("pin pod spodní lištou ovládání se posune nad ni (telefon, 5V pod zoomem)", async () => {
+    const { ensureVisible } = await import("../components/fit");
+    const pin = { compId: "led", pinName: "anode" };
+    /* Anoda leží 60 px nad spodním okrajem: bez lišty je „vidět“, s lištou
+       vysokou 60 px je pod tlačítky a klepnout se na ni nedá. */
+    const low: Circuit = {
+      comps: [{ id: "led", type: "led-red", x: 250, y: 400 - 60 - 5 * PITCH, rotation: 0 }],
+      wires: [],
+    };
+    expect(ensureVisible(low, [pin], viewport, view)).toBeNull();
+    const pan = ensureVisible(low, [pin], viewport, view, { bottomInset: 60 });
+    expect(pan).not.toBeNull();
+    const y = 2000 + pan!.y + low.comps[0]!.y + 5 * PITCH;
+    expect(y).toBeLessThan(viewport.height - 60);
+  });
+
+  it("konce, které se do výřezu nevejdou oba, ukážou napřed začátek", async () => {
+    const { ensureVisible } = await import("../components/fit");
+    /* Telefon: VCC knoflíku nahoře na desce, 5V dole na Arduinu. Střed
+       mezi nimi by schoval oba; vidět musí být aspoň ten první. */
+    const tall: Circuit = {
+      comps: [
+        { id: "a", type: "led-red", x: 250, y: 0, rotation: 0 },
+        { id: "b", type: "led-red", x: 250, y: 900, rotation: 0 },
+      ],
+      wires: [],
+    };
+    const pins = [
+      { compId: "a", pinName: "anode" },
+      { compId: "b", pinName: "anode" },
+    ];
+    const pan = ensureVisible(tall, pins, viewport, { zoom: 1, pan: { x: -2000, y: -3000 } });
+    expect(pan).not.toBeNull();
+    const firstY = 2000 + pan!.y + 0 + 5 * PITCH;
+    expect(firstY).toBeGreaterThan(0);
+    expect(firstY).toBeLessThan(viewport.height);
+  });
+
   it("bez pinů se neposouvá", async () => {
     const { ensureVisible } = await import("../components/fit");
     expect(ensureVisible(circuit, [], viewport, view)).toBeNull();

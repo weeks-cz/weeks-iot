@@ -76,6 +76,8 @@ interface Props {
    * nakreslí vzorová zapojení.
    */
   savedCircuits?: Record<string, Circuit>;
+  /** Zveřejněný navazující kurz pro finále; jinak null. */
+  nextCourse?: { href: string; title: string } | null;
 }
 
 export function LessonRunner({
@@ -93,6 +95,7 @@ export function LessonRunner({
   nick = null,
   campOffer = null,
   savedCircuits = {},
+  nextCourse = null,
 }: Props) {
   const [completed, setCompleted] = useState(false);
   /* Jestli se výtvor uložil do sbírky — oslava po lekci podle toho řekne
@@ -309,6 +312,7 @@ export function LessonRunner({
           zapsatHref={
             isAuthenticated && needsChildProfile ? zapsatHref(courseSlug, lessonSlug) : undefined
           }
+          nextCourse={nextCourse}
         />
       </div>
     );

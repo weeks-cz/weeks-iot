@@ -119,7 +119,7 @@ int bzucak = 8;
 int led = 12;
 
 // Od jaké hodnoty je krabička otevřená?
-int hranice = 500;
+int hranice = 700;
 
 void setup() {
   pinMode(bzucak, OUTPUT);
@@ -145,7 +145,7 @@ void loop() {
   solution: `int senzor = A0;
 int bzucak = 8;
 int led = 12;
-int hranice = 500;
+int hranice = 700;
 
 void setup() {
   pinMode(bzucak, OUTPUT);
@@ -173,7 +173,7 @@ void loop() {
       setup: [pinMode(8, "OUTPUT"), pinMode(12, "OUTPUT")],
       loop: [
         ifElse(
-          compare(analogRead("A0"), ">", num(500)),
+          compare(analogRead("A0"), ">", num(700)),
           [
             digitalWrite(12, "HIGH"),
             tone(8, 1000),
@@ -188,11 +188,11 @@ void loop() {
     }),
     steps: [
       "Piny už jsou nastavené: bzučák je na pinu 8, LED na pinu 12.",
-      "Když je na A0 víc než 500 (světlo), rozsviť LED, pusť tón a chvíli počkej. Pak LED zhasni, bzučák ztiš a zase počkej.",
+      "Když je na A0 víc než 700 (světlo), rozsviť LED, pusť tón a chvíli počkej. Pak LED zhasni, bzučák ztiš a zase počkej.",
       "Jinak (tma) LED zhasni a bzučák ztiš.",
     ],
     hints: [
-      "Do „pak pořád dokola“ dej „když … udělej … jinak“ s porovnáním „přečti analogový pin A0“ > 500.",
+      "Do „pak pořád dokola“ dej „když … udělej … jinak“ s porovnáním „přečti analogový pin A0“ > 700.",
       `Do „udělej“ dej pod sebe: rozsviť pin 12, „tón na pinu 8 1000${NBSP}Hz“, „počkej 200${NBSP}ms“.`,
       `Pod ně: zhasni pin 12, „ztiš pin 8“ a znovu „počkej 200${NBSP}ms“.`,
       "Do „jinak“ dej zhasnutí pinu 12 a „ztiš pin 8“.",

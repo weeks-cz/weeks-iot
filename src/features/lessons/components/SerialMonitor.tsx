@@ -35,7 +35,7 @@ export function SerialMonitor({ lines, ran }: { lines: string[]; ran: boolean })
       </p>
       <pre
         ref={box}
-        className="h-32 overflow-y-auto px-3 py-2 font-mono text-sm leading-relaxed text-accent-300"
+        className="h-32 overflow-y-auto whitespace-pre-wrap break-words px-3 py-2 font-mono text-sm leading-relaxed text-accent-300"
         aria-live="off"
         tabIndex={0}
         aria-label="Výpis ze sériového monitoru"

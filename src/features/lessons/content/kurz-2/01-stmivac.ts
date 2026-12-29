@@ -124,7 +124,7 @@ void loop() {
     "Přepočítej ho na jas: int jas = map(hodnota, 0, 1023, 0, 255);",
     "Pošli jas do LED: analogWrite(led, jas); – digitalWrite by uměl jen zapnout a vypnout.",
     "Chceš vidět, co knoflík posílá? Serial.println(jas); a pod to delay(100);",
-    "Zkus v map() prohodit 0 a 255 na konci. Co teď dělá knoflík?",
+    "Až ti to projde, zkus v map() prohodit 0 a 255 na konci. Co teď dělá knoflík? Kontroly to pak neberou – chtějí, ať jas s knoflíkem roste – tak to vrať zpátky.",
   ],
 
   solution: `int knoflik = A0;
@@ -160,7 +160,7 @@ void loop() {
       "Do „pak pořád dokola“ dej blok „jas pinu 9 na“.",
       "Do jeho okénka vlož „přepočítej … z 0 až 1023 na 0 až 255“ a do okénka přepočtu „přečti analogový pin A0“.",
       `Pod to dej „počkej 100${NBSP}ms“, ať Arduino nečte knoflík zbytečně často.`,
-      "Zkus v přepočtu prohodit 0 a 255. Co teď dělá knoflík?",
+      "Až ti to projde, zkus v přepočtu prohodit 0 a 255. Co teď dělá knoflík? Kontroly to pak neberou – chtějí, ať jas s knoflíkem roste – tak to vrať zpátky.",
     ],
   },
 

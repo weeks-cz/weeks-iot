@@ -103,13 +103,13 @@ test.describe("telefon – program", () => {
     // Vpravo od popisku musí být místo, kam blok pustit.
     expect(label.x + label.width + 60).toBeLessThan(host.x + host.width);
 
-    // Prst za levý horní roh bloku musí chytit blok, ne neviditelný posuvník.
-    const block = (await page.locator(".blocklyFlyout .blocklyDraggable").first().boundingBox())!;
-    const hit = await page.evaluate(
-      ([x, y]) => document.elementFromPoint(x, y)?.getAttribute("class") ?? "",
-      [block.x + 8, block.y + 12] as const,
-    );
-    expect(hit).not.toContain("Scrollbar");
+    // Bloky jsou tlačítka nad programem; klepnutí blok položí do plochy.
+    const chips = page.getByRole("list", { name: "Bloky" }).getByRole("button");
+    await expect(chips).toHaveCount(2);
+    const blocks = page.locator(".blocklyBlockCanvas > .blocklyDraggable");
+    const before = await blocks.count();
+    await chips.first().tap();
+    await expect(blocks).toHaveCount(before + 1);
 
     // Po úspěchu musí být vidět svítící LED i tlačítko dál, ne jen tlačítko.
     while (await hint.count()) await hint.first().click();

@@ -5,7 +5,7 @@ import { ButtonLink } from "@/components/ui/Button";
 import { Alert, MonoLabel } from "@/components/ui/Surface";
 import { HeroCircuit } from "@/components/landing/HeroCircuit";
 import { SITE } from "@/lib/site";
-import { firstPlayableLesson, getCourseOutline } from "@/features/courses/queries";
+import { firstPlayableLesson, followUpCourse, getCourseOutline } from "@/features/courses/queries";
 
 export const metadata: Metadata = {
   /* `absolute` schválně: kořenový layout má šablonu "%s | Weeks Učebna",
@@ -81,7 +81,14 @@ export default async function HomePage({
 
   /* Osnova se čte serverově a jen s bezpečnými sloupci — RLS by jinak
      nepublikované lekce skryla a kurz by vypadal jako jediná lekce. */
-  const outline = await getCourseOutline("iot");
+  const [outline, nextCourse] = await Promise.all([
+    getCourseOutline("iot"),
+    /* Kurz 2 se ukáže, jen když je zveřejněný; do té doby stránka beze změny. */
+    followUpCourse("iot").catch((error: unknown) => {
+      console.error("[home] navazující kurz se nenačetl", error);
+      return null;
+    }),
+  ]);
   const lessons = outline?.lessons ?? [];
   const firstLesson = firstPlayableLesson(outline);
   const startHref = firstLesson ? `/kurz/iot/${firstLesson.slug}` : "/kurz/iot";
@@ -191,7 +198,7 @@ export default async function HomePage({
             </dl>
           </div>
 
-          {/* Místo fotky obvod z první lekce, který opravdu bliká —
+          {/* Místo fotky obvod z první lekce s rozsvícenou LED –
               přesně to, co dítě za dvacet minut postaví. Neinteraktivní:
               kdo na něj klikne, má skončit v lekci, ne v ukázce. */}
           <div className="lg:col-span-5">
@@ -347,6 +354,18 @@ export default async function HomePage({
               );
             })}
           </ol>
+
+          {nextCourse && (
+            <div className="flex flex-col gap-4 rounded-md border border-ink bg-white p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6 lg:col-span-8 lg:col-start-5">
+              <div>
+                <MonoLabel className="mb-1">Kurz 2 · navazuje</MonoLabel>
+                <p className="font-display text-lg font-semibold text-ink">{nextCourse.title}</p>
+              </div>
+              <ButtonLink href={nextCourse.href} variant="outline" className="shrink-0">
+                Prohlédnout kurz <ArrowRight aria-hidden="true" className="size-4" />
+              </ButtonLink>
+            </div>
+          )}
         </div>
       </section>
 
@@ -396,7 +415,7 @@ export default async function HomePage({
         <div className="section-container relative flex flex-col items-start gap-8 py-16 sm:py-20 lg:flex-row lg:items-center lg:justify-between">
           <div>
             <h2 className="heading-2 mb-3 max-w-xl text-balance text-ink">
-              Za dvacet minut ti bude blikat první LEDka
+              Za dvacet minut ti bude svítit první LEDka
             </h2>
             <p className="text-lg text-ink/75">Bez účtu, bez instalace. Stačí prohlížeč.</p>
           </div>

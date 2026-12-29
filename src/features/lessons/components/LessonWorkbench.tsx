@@ -805,8 +805,13 @@ export function LessonWorkbench({
               editorem by karta odsunula bloky pod okraj obrazovky; na
               mobilu (jeden sloupec) zůstává úkol první, jak má. */}
           <div
-            className={`grid gap-4 lg:items-start ${
-              mode === "blocks" ? "lg:grid-cols-[minmax(0,1fr)_22rem]" : "lg:grid-cols-2"
+            /* Sloupce minmax(0, …): implicitní sloupec `auto` rostl podle
+               nejširšího nezalomitelného textu (sériový monitor) a stránka
+               byla na 390px telefonu široká 420 px. */
+            className={`grid grid-cols-[minmax(0,1fr)] gap-4 lg:items-start ${
+              mode === "blocks"
+                ? "lg:grid-cols-[minmax(0,1fr)_22rem]"
+                : "lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]"
             }`}
           >
             <div className="lg:col-start-2 lg:row-start-1">
@@ -1079,7 +1084,7 @@ export function LessonWorkbench({
               {run?.silent && (
                 <Alert tone="warning" title="Program zatím nic nedělá" className="run-feedback">
                   {mode === "blocks"
-                    ? "Přetáhni bloky z nabídky do „na začátku jednou“ a „pak pořád dokola“ — co leží jinde, nic nedělá."
+                    ? "Bloky patří do „na začátku jednou“ a „pak pořád dokola“ – co leží jinde, nic nedělá."
                     : run.silent.message}
                 </Alert>
               )}

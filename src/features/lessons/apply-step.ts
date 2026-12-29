@@ -15,6 +15,7 @@ import {
   powerRailFor,
 } from "./board-plan";
 import type { WiringStep } from "./wiring-steps";
+import { usableEnds } from "./free-spots";
 
 /**
  * Provedení jednoho kroku zapojení za dítě.
@@ -72,10 +73,8 @@ export function applyStep(circuit: Circuit, step: WiringStep): Circuit {
      – typicky lišta +. Bez toho by krok „Zapoj za mě“ nic neudělal
      a dítě by v zapojení uvízlo. */
   const taken = occupiedSockets(circuit);
-  const free = (refs: PinRef[]) => {
-    const open = refs.filter((r) => !taken.has(pinKey(r.compId, r.pinName)));
-    return open.length > 0 ? open : sameNetHoles(circuit, refs, taken);
-  };
+  const free = (refs: PinRef[]) =>
+    usableEnds(circuit, refs, taken).pins.filter((r) => !taken.has(pinKey(r.compId, r.pinName)));
   const pair = closestPair(circuit, free(step.from), free(step.to));
   if (!pair) return circuit;
 
@@ -83,40 +82,6 @@ export function applyStep(circuit: Circuit, step: WiringStep): Circuit {
     ...circuit,
     wires: [...circuit.wires, ...wiresFor(circuit, pair[0], pair[1], step.to)],
   };
-}
-
-/**
- * Volná místa ve stejné síti jako obsazený pin Arduina.
- *
- * Síť je elektricky totéž místo: drátek do dírky na liště +, která už vede
- * na 5V, je stejný spoj jako drátek přímo na 5V. Přednost mají dírky desky;
- * když žádná není (dítě vedlo 5V rovnou k fotorezistoru vedle desky), vezme
- * se nožička součástky v téže síti – ta víc drátků unese.
- */
-function sameNetHoles(circuit: Circuit, refs: PinRef[], taken: ReadonlySet<string>): PinRef[] {
-  const arduinoRefs = refs.filter((r) => isArduinoPin(circuit, r));
-  if (arduinoRefs.length === 0) return [];
-  const nets = resolveNets(circuit);
-  const linked = (key: string) =>
-    arduinoRefs.some((r) => nets.connected(key, pinKey(r.compId, r.pinName)));
-
-  const board = findBoard(circuit);
-  if (board) {
-    const holes = getComponentSpec("breadboard-half")
-      .pins.map((p) => p.name)
-      .filter((name) => !taken.has(pinKey(board.id, name)) && linked(pinKey(board.id, name)))
-      .map((name): PinRef => ({ compId: board.id, pinName: name }));
-    if (holes.length > 0) return holes;
-  }
-
-  const legs: PinRef[] = [];
-  for (const comp of circuit.comps) {
-    if (comp.type === "arduino-uno" || comp.type === "breadboard-half") continue;
-    for (const pin of getComponentSpec(comp.type).pins) {
-      if (linked(pinKey(comp.id, pin.name))) legs.push({ compId: comp.id, pinName: pin.name });
-    }
-  }
-  return legs;
 }
 
 /** Vodorovná poloha pinu Arduina, nad kterým má součástka ležet. */

@@ -219,3 +219,19 @@ describe("smazání a výchozí stav", () => {
     expect(s1.circuit.comps).toHaveLength(1);
   });
 });
+
+describe("mazání", () => {
+  const uno: CircuitComponent = { id: "uno", type: "arduino-uno", x: 0, y: 300, rotation: 0 };
+
+  it("Arduino se smazat nedá – v paletě není a bez něj by šlo jen začít znovu", () => {
+    const s0 = start({ comps: [board, uno], wires: [] });
+    const s1 = builderReducer(s0, { type: "DELETE_COMPONENT", id: "uno" });
+    expect(s1.circuit.comps.map((c) => c.id)).toEqual(["bb", "uno"]);
+  });
+
+  it("ostatní součástky smazat jde", () => {
+    const s0 = start({ comps: [board, uno, led("l", 300, 0)], wires: [] });
+    const s1 = builderReducer(s0, { type: "DELETE_COMPONENT", id: "l" });
+    expect(s1.circuit.comps.map((c) => c.id)).toEqual(["bb", "uno"]);
+  });
+});

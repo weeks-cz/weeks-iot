@@ -75,7 +75,7 @@ export const chytraLampicka: Lesson = {
         from: { role: "arduino", pin: "5V" },
         to: { role: "knoflik", pin: "terminal-b" },
         hint:
-          "VCC knoflíku spoj s lištou + na breadboardu a lištu s 5V. Z lišty si pak napětí vezme i senzor.",
+          "VCC knoflíku spoj s 5V. Nejlíp přes lištu +: 5V na lištu, z lišty na VCC – z lišty si pak napětí vezme i senzor.",
       },
       {
         from: { role: "knoflik", pin: "terminal-a" },
@@ -91,7 +91,7 @@ export const chytraLampicka: Lesson = {
         from: { role: "arduino", pin: "5V" },
         to: { role: "senzor", pin: "vcc" },
         hint:
-          "VCC senzoru potřebuje taky 5V. Pin 5V už je zabraný, tak ho spoj s lištou +, kam 5V vede.",
+          "VCC senzoru potřebuje taky 5V, stejně jako knoflík.",
       },
       {
         from: { role: "senzor", pin: "gnd" },
