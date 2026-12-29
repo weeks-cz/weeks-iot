@@ -22,6 +22,14 @@ export default function LessonPreviewIndex() {
         Lekce přímo z kódu, bez databáze. Nic se tu nezapisuje – slouží ke kontrole obsahu
         před nasazením.
       </p>
+      <p className="mb-8">
+        <Link
+          href="/nahled/ucet"
+          className="font-semibold text-primary-600 underline underline-offset-4 hover:text-primary-700"
+        >
+          Přehled pro rodiče a měsíční e-mail
+        </Link>
+      </p>
 
       <div className="space-y-8">
         {Object.entries(COURSES).map(([course, lessons]) => (

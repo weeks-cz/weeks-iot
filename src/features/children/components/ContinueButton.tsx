@@ -22,10 +22,13 @@ export function ContinueButton({
   childId,
   hasPin,
   isLocked,
+  variant = "primary",
 }: {
   childId: string;
   hasPin: boolean;
   isLocked: boolean;
+  /** `outline`, když je tlačítek na stránce víc a žádné není hlavní. */
+  variant?: "primary" | "outline";
 }) {
   const [state, submit, pending] = useActionState(switchChildAction, EMPTY);
 
@@ -39,7 +42,7 @@ export function ContinueButton({
 
   if (hasPin) {
     return (
-      <ButtonLink href={`/ucim-se/prepnout?dite=${childId}`} size="sm" fullWidth>
+      <ButtonLink href={`/ucim-se/prepnout?dite=${childId}`} size="sm" variant={variant} fullWidth>
         Pokračovat
       </ButtonLink>
     );
@@ -49,7 +52,7 @@ export function ContinueButton({
     <form action={submit}>
       <input type="hidden" name="childId" value={childId} />
       <input type="hidden" name="pin" value="" />
-      <Button type="submit" size="sm" fullWidth loading={pending}>
+      <Button type="submit" size="sm" variant={variant} fullWidth loading={pending}>
         Pokračovat
       </Button>
       {state.error && (

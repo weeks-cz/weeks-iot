@@ -26,8 +26,8 @@ export function CampCard({
   const nabidka = offer.city ? CAMP_CITIES[offer.city].nabidka : "skutečné Arduino a 3D tisk";
   const sentence =
     offer.kind === "soon"
-      ? `Příměstský tábor ${where} — skutečné Arduino a 3D tisk, termíny připravujeme.`
-      : `Příměstský tábor ${where} — ${nabidka}.`;
+      ? `Příměstský tábor ${where} – skutečné Arduino a 3D tisk, termíny připravujeme.`
+      : `Příměstský tábor ${where} – ${nabidka}.`;
   const tile = size === "tile";
 
   return (
