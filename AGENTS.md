@@ -356,6 +356,11 @@ Mobile-first od 320 px. Dotykové cíle minimálně 44 px.
   `List-Unsubscribe` + `List-Unsubscribe-Post` na `/api/odhlasit/` (POST
   odhlásí sám, RFC 8058). Odhlášení je nový řádek ledgeru s `granted = false`.
   Nový obchodní e-mail? Obal šablonu `withAccountUnsubscribe`.
+- **Série pro nové rodiče je vypnutá** (`features/parent-series`). Zapne ji jen
+  `NEW_PARENT_EMAILS_FROM=RRRR-MM-DD` v prostředí `production`; sérii dostanou
+  účty dokončené od toho dne a u nich nahradí `nudge` a `camp`. Cokoli jiného
+  znamená vypnuto. Kroky drží `email_log`, id kroku se nikdy nemění. Termíny
+  a ceny v `camps.ts` jsou opis z weeks-web `turnusy.ts` a nic je nehlídá.
 - **Server-side Meta CAPI** (`CompleteRegistration` v `onboarding/actions.ts`)
   se posílá JEN s marketingovým souhlasem z onboardingu (`marketing-v3`).
 - **`/tabor` je vypnutý.** Routa vrací 404, pokud není `TABOR_ENABLED=1`.

@@ -7,6 +7,9 @@ import {
   accountUnsubscribeToken,
   withAccountUnsubscribe,
 } from "@/features/email-unsubscribe/links";
+import { parentSeriesStart } from "@/features/parent-series/config";
+import { safeRunParentSeries } from "@/features/parent-series/jobs";
+import { replacedLegacySteps } from "@/features/parent-series/plan";
 import {
   COURSE_SLUG,
   SEQUENCE,
@@ -71,6 +74,13 @@ export async function GET(request: Request) {
      zaloguje a jde do odpovědi jako `deviceLink: { error }`. */
   const deviceLink = await safeRunDeviceLinkJobs({ dryRun });
 
+  /* Série pro nové rodiče (`features/parent-series`). Bez data
+     v NEW_PARENT_EMAILS_FROM je vypnutá: nic nečte, nezapíše ani neodešle
+     a odpověď i sekvence níž jsou stejné jako bez ní. */
+  const seriesStart = parentSeriesStart();
+  const series = await safeRunParentSeries({ dryRun });
+  const jobs = { deviceLink, ...(series ? { parentSeries: series } : {}) };
+
   const service = createServiceClient();
   const results = { sent: 0, skipped: 0, failed: 0, missed: 0 };
   /* Do výpisu jde maskovaná adresa, ne skutečná. Na kontrolu „komu by to
@@ -91,7 +101,7 @@ export async function GET(request: Request) {
       ...(dryRun ? { dryRun: true } : {}),
       ...results,
       note: "žádné dokončené účty",
-      deviceLink,
+      ...jobs,
     });
   }
 
@@ -157,6 +167,15 @@ export async function GET(request: Request) {
     const sentSteps = new Set(
       SEQUENCE.map((s) => s.id).filter((id) => already.has(`${parent.id}:${id}`)),
     );
+    /* Kroky, které u nového rodiče nahrazuje série, se berou jako vyřízené. */
+    for (const id of replacedLegacySteps(
+      { accountType: parent.account_type, completedAt: parent.onboarding_completed_at! },
+      catchment.has(parent.region_code ?? ""),
+      seriesStart,
+      sentSteps.has("nudge"),
+    )) {
+      sentSteps.add(id);
+    }
     const { send, missed } = planSequence(ageDays, sentSteps);
 
     /* Prošvihnuté kroky se zapíšou, aby se o ně cron už nepokoušel,
@@ -266,6 +285,6 @@ export async function GET(request: Request) {
 
   console.info("[cron/email-sequence]", { dryRun, ...results });
   return NextResponse.json(
-    dryRun ? { dryRun: true, ...results, plan, deviceLink } : { ...results, deviceLink },
+    dryRun ? { dryRun: true, ...results, plan, ...jobs } : { ...results, ...jobs },
   );
 }
