@@ -4,7 +4,7 @@
 -- (src/features/lessons/content/kurz-3/), databáze drží osnovu: pořadí,
 -- publikaci a id lekce pro cizí klíč postupu.
 --
--- Zatím tři lekce ze šesti v osnově. Než tahle migrace poprvé poběží na
+-- Zatím čtyři lekce ze šesti v osnově. Než tahle migrace poprvé poběží na
 -- ostré databázi, smí se další řádky přidávat sem; potom už vlastní migrací.
 --
 -- Pořadí nasazení:
@@ -46,7 +46,8 @@ from public.courses c
 cross join (values
   ('bzucak-pro-dva', 'Bzučák pro dva', 'Naučíš se položit druhou otázku, když na první přijde „ne“.', 1, 'beginner-buzzer-button', 25),
   ('laser', 'Laser', 'Zjistíš, že číslo z opakování může být i výška tónu.', 2, 'beginner-buzzer-button', 20),
-  ('starter-zavodu', 'Startér závodu', 'Naučíš se použít opakování jako počítadlo: přesně třikrát a dost.', 3, 'beginner-traffic-light', 25)
+  ('starter-zavodu', 'Startér závodu', 'Naučíš se použít opakování jako počítadlo: přesně třikrát a dost.', 3, 'beginner-traffic-light', 25),
+  ('tajna-zona', 'Tajná zóna', 'Naučíš se vložit podmínku do podmínky a hlídat, jestli je číslo mezi dvěma hranicemi.', 4, 'beginner-potentiometer', 25)
 ) as v(slug, title, summary, order_index, legacy_task_id, minutes)
 where c.slug = 'iot-3'
 on conflict (course_id, slug) do update

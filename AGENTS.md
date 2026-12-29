@@ -197,6 +197,11 @@ kontroly, které vzorové řešení neprojde, a startovní kód, co se nepřelo�
   `pinInputs`.
 - **Kontroly tlačítkových lekcí mačkají roli (`pressed`), ne pin.** Vnucený
   `pinInputs` pustí i obvod s trvale uzemněným pinem.
+- **Zapomenuté „jinak“ pozná jen vstup, který se během běhu změní.** Kontrola
+  s knoflíkem na jednom místě začíná se zhasnutou LED, takže chybějící zhasnutí
+  neuvidí. `release` pustí tlačítka, `sensorsThen` otočí senzory; `verify`
+  pak u `sensorsThen` dostane jen snímky po změně. Živý náhled tuhle chybu
+  neukáže nikdy, protože každý posun jezdce pouští program od začátku.
 - **Editor musí barvit komentáře.** Dokud byl text jednobarevný, dítě napsalo
   příkaz do řádku, který už `//` měl, a nemělo jak poznat, že jeho program je
   prázdný. Barevný `<pre>` leží pod průhlednou `textarea` — obě vrstvy musí mít

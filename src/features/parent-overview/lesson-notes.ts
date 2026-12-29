@@ -94,6 +94,11 @@ export const LESSON_NOTES: Readonly<Record<string, LessonNote>> = {
     built: "startér závodu",
     ask: "Proč opakování od 0 do 3 proběhne čtyřikrát?",
   },
+  "tajna-zona": {
+    skill: "Hlídat v programu, jestli je číslo mezi dvěma hranicemi",
+    built: "tajná zóna na knoflíku",
+    ask: "Proč na hlídání zóny nestačí jedna otázka?",
+  },
 };
 
 export function lessonNote(slug: string): LessonNote | null {

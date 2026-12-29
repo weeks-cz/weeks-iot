@@ -54,6 +54,29 @@ const SCENARIOS: Scenario[] = [
         .toMatch(/440 880/);
     },
   },
+  {
+    slug: "tajna-zona",
+    places: [{ x: 24, y: 4.7 }, { x: 14.5, y: 2.6 }, { x: 5, y: 11 }],
+    works: async (page, _press, touch) => {
+      const slider = page.getByRole("slider", { name: "Otočení" });
+      const turn = async (percent: number) => {
+        await slider.scrollIntoViewIfNeeded();
+        const b = (await slider.boundingBox())!;
+        // Střed jezdce jede od půlky palce do půlky palce (16 px).
+        const x = b.x + 8 + ((b.width - 16) * percent) / 100;
+        await (touch ? page.touchscreen.tap(x, b.y + b.height / 2) : page.mouse.click(x, b.y + b.height / 2));
+        // Prst míří na procento přesně jen zhruba.
+        await expect.poll(async () => Math.abs(Number(await slider.inputValue()) - percent)).toBeLessThanOrEqual(2);
+      };
+      const lit = () =>
+        page.locator("wokwi-led").last().evaluate((el) => (el as HTMLElement & { value: boolean }).value);
+      expect(await lit()).toBe(false); // jezdec začíná uprostřed, kousek pod zónou
+      for (const [percent, on] of [[64, true], [75, false], [64, true], [50, false]] as const) {
+        await turn(percent);
+        await expect.poll(lit).toBe(on);
+      }
+    },
+  },
 ];
 
 const done = async (page: Page) => (await wiringProgress(page)).done;

@@ -14,6 +14,7 @@ import { chytraLampicka } from "./kurz-2/05-chytra-lampicka";
 import { bzucakProDva } from "./kurz-3/01-bzucak-pro-dva";
 import { laser } from "./kurz-3/02-laser";
 import { starterZavodu } from "./kurz-3/03-starter-zavodu";
+import { tajnaZona } from "./kurz-3/04-tajna-zona";
 
 /**
  * Kurz 1 — Elektronika a IoT.
@@ -76,22 +77,23 @@ export const COURSE_2_LESSONS: Lesson[] = [
 /**
  * Kurz 3 – Herna. ROZESTAVĚNÝ a skrytý.
  *
- * Zatím tři lekce, každá zase jedna nová myšlenka:
+ * Zatím čtyři lekce, každá zase jedna nová myšlenka:
  *
  *   1. druhá otázka  – když přijde „ne“, zeptej se dál (jinak když)
  *   2. zvuk z čísla  – hodnota z opakování jako výška tónu
  *   3. počítadlo     – opakování přesně třikrát
+ *   4. rozmezí       – podmínka v podmínce hlídá od–do
  *
  * Kurz nemá závěrečný projekt ani certifikát
  * (`CERTIFICATES`), v databázi se zakládá nezveřejněný (migrace 017) a
  * žádná obrazovka na něj neodkazuje: lobby, finále, sbírka ani mapa webu
- * ho neznají (`skryty-kurz.test.ts`). Lekce 4 až 6 jsou jen v osnově.
+ * ho neznají (`skryty-kurz.test.ts`). Lekce 5 a 6 jsou jen v osnově.
  *
  * Než se zveřejní: dodat finále a certifikát, zapojit ho za kurz 2
  * (`FOLLOW_UP_COURSE`, lobby, sitemap) a teprve pak přepnout v databázi.
  */
 export const COURSE_3_SLUG = "iot-3";
-export const COURSE_3_LESSONS: Lesson[] = [bzucakProDva, laser, starterZavodu];
+export const COURSE_3_LESSONS: Lesson[] = [bzucakProDva, laser, starterZavodu, tajnaZona];
 
 /** Obsah všech kurzů podle slugu kurzu v databázi. */
 export const COURSES: Readonly<Record<string, Lesson[]>> = {
@@ -134,4 +136,5 @@ export {
   bzucakProDva,
   laser,
   starterZavodu,
+  tajnaZona,
 };

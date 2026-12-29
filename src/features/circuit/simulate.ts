@@ -637,7 +637,7 @@ const MAX_FRAMES = 4000;
  */
 const MAX_CYCLE_MS = 60_000;
 
-/** Kdy nejpozději kontrola s `release` tlačítka pustí, i uprostřed průchodu. */
+/** Kdy nejpozději kontrola s `release` nebo `turnTo` vstupy změní, i uprostřed průchodu. */
 const RELEASE_AFTER_MS = 300;
 
 /**
@@ -667,10 +667,13 @@ export interface RunResult {
   frames: SimulationFrame[];
   diagnostics: PinDiagnostic[];
   /**
-   * Jen u `release`: proběhl po puštění aspoň jeden celý průchod `loop()`?
-   * Když ne, běh skončil na limitu dřív a konec snímků o puštění nic neříká.
+   * Jen u `release` a `turnTo`: proběhl po změně aspoň jeden celý průchod
+   * `loop()`? Když ne, běh skončil na limitu dřív a konec snímků o změně nic
+   * neříká.
    */
   settledAfterRelease?: boolean;
+  /** Snímky od konce toho prvního celého průchodu: co obvod dělá po změně. */
+  settledFrames?: SimulationFrame[];
 }
 
 export interface RunConfig {
@@ -688,6 +691,11 @@ export interface RunConfig {
    * ve smyčce `while`). Jen tak se pozná výstup, který nikdo nevypnul.
    */
   release?: boolean;
+  /**
+   * Nové hodnoty senzorů podle id součástky, ve stejnou chvíli jako
+   * `release`: někdo za běhu otočil knoflíkem.
+   */
+  turnTo?: Map<string, number>;
 }
 
 /**
@@ -734,12 +742,18 @@ export function runProgram(
   refreshInputs();
 
   let released = false;
-  let settledAfterRelease = false;
+  let settledAt: number | null = null;
+  const changesInputs = config.release || config.turnTo !== undefined;
   const release = () => {
-    if (!config.release || released) return;
+    if (!changesInputs || released) return;
     released = true;
-    inputs = { ...inputs, pressed: new Set() };
-    grounded = groundedNets(circuit, nets, new Set());
+    if (config.turnTo) {
+      inputs = { ...inputs, analog: new Map([...(inputs.analog ?? []), ...config.turnTo]) };
+    }
+    if (config.release) {
+      inputs = { ...inputs, pressed: new Set() };
+      grounded = groundedNets(circuit, nets, new Set());
+    }
     refreshInputs();
   };
 
@@ -789,7 +803,12 @@ export function runProgram(
       ok,
       frames,
       diagnostics: diagnostics(),
-      ...(config.release ? { settledAfterRelease } : {}),
+      ...(changesInputs
+        ? {
+            settledAfterRelease: settledAt !== null,
+            settledFrames: settledAt === null ? [] : frames.slice(settledAt),
+          }
+        : {}),
       ...extra,
     };
   };
@@ -826,7 +845,7 @@ export function runProgram(
       if (!interp.runLoopOnce()) break;
       count += 1;
       snapshot();
-      if (startedReleased) settledAfterRelease = true;
+      if (startedReleased) settledAt ??= frames.length - 1;
       release();
     }
   } catch (e) {

@@ -149,10 +149,11 @@ export function runLessonChecks(
     const run = runProgram(source, circuit, {
       iterations: check.iterations,
       release: check.release,
+      turnTo: check.sensorsThen && toSensors(check.sensorsThen, ctx),
       pinInputs: toPinInputs(check),
       inputs: {
         pressed: toPressed(check, ctx),
-        analog: toSensors(check, ctx),
+        analog: toSensors(check.sensors, ctx),
       },
     });
     collect(run);
@@ -171,9 +172,9 @@ export function runLessonChecks(
 
     outcomes.push({
       label: check.label,
-      /* Běh, který došel na limit dřív, než se puštění projevilo, nic
+      /* Běh, který došel na limit dřív, než se změna vstupu projevila, nic
          nedokazuje. Fungující program za to nesmí dostat křížek. */
-      passed: run.settledAfterRelease === false || check.verify(run.frames, ctx),
+      passed: run.settledAfterRelease === false || check.verify(check.sensorsThen ? run.settledFrames! : run.frames, ctx),
       hint: check.hint,
       blockHint: check.blockHint,
       frames: run.frames,
@@ -218,9 +219,9 @@ function toPinInputs(check: LessonCheck): Map<number, number> {
 }
 
 /** Hodnoty senzorů z kontroly, přeložené z rolí na id součástek. */
-function toSensors(check: LessonCheck, ctx: CheckContext): Map<string, number> {
+function toSensors(values: Record<string, number> = {}, ctx: CheckContext): Map<string, number> {
   const out = new Map<string, number>();
-  for (const [role, value] of Object.entries(check.sensors ?? {})) {
+  for (const [role, value] of Object.entries(values)) {
     const id = ctx.comp(role);
     if (id) out.set(id, value);
   }

@@ -53,6 +53,13 @@ export interface LessonCheck {
    * ztišení nejde poznat.
    */
   release?: boolean;
+  /**
+   * Na co se senzory ze `sensors` během běhu otočí. Pro otázku „zhasne to,
+   * když ze zóny vyjedu?“ – s knoflíkem na jednom místě po celý běh nejde
+   * poznat zapomenuté „jinak“. `verify` pak dostane jen snímky z doby, kdy
+   * už program novou hodnotu přečetl.
+   */
+  sensorsThen?: Record<string, number>;
   /** Kolik průchodů `loop()` spočítat, než se výsledek posoudí. */
   iterations?: number;
   /**
