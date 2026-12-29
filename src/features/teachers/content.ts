@@ -43,7 +43,7 @@ export const LESSON_PLAN = [
   {
     minutes: 5,
     title: "Otevření lekce",
-    body: "Děti otevřou ucebna.weeks.cz, odmítnou nebo přijmou cookies a kliknou na „Zkusit první lekci“.",
+    body: "Děti otevřou ucebna.weeks.cz, zavřou lištu cookies a kliknou na „Zkusit první lekci“.",
   },
   {
     minutes: 12,
@@ -89,7 +89,7 @@ export const FAQ = [
   },
   {
     q: "Co se ukládá o dětech, které účet nemají?",
-    a: "Rozdělaný obvod a program zůstávají jen v prohlížeči daného počítače. Nám prohlížeč pošle náhodný identifikátor, kterou lekci někdo začal a dokončil a odkud na stránku přišel. Jméno, e-mail ani IP adresu k tomu neukládáme.",
+    a: "Rozdělaný obvod a program zůstávají jen v prohlížeči daného počítače. Nám prohlížeč posílá pod náhodným identifikátorem, odkud návštěva přišla, kterou lekci někdo začal a dokončil, ke kterému kroku došel, jestli si vyžádal nápovědu a jestli program fungoval. Jméno, e-mail ani IP adresu k tomu neukládáme.",
   },
   {
     q: "Uvidím, jak jsou děti daleko?",
