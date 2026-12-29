@@ -1,10 +1,13 @@
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { COURSE_LESSONS } from "@/features/lessons/content";
 import sitemap from "@/app/sitemap";
 import { FAQ, LESSON_NOTES, LESSON_PLAN, MATERIALS } from "../content";
 import { nbsp } from "../typography";
+
+/* Mapa webu se ptá databáze na kurz 2. */
+vi.mock("@/features/courses/queries", () => ({ publicCoursePaths: async () => [] }));
 
 describe("stránka pro učitele", () => {
   it("plán hodiny dá dohromady 45 minut", () => {
@@ -27,8 +30,8 @@ describe("stránka pro učitele", () => {
     expect(JSON.stringify([FAQ, LESSON_NOTES, LESSON_PLAN, MATERIALS])).not.toContain("—");
   });
 
-  it("je v mapě webu", () => {
-    expect(sitemap().some((entry) => entry.url.endsWith("/pro-ucitele/"))).toBe(true);
+  it("je v mapě webu", async () => {
+    expect((await sitemap()).some((entry) => entry.url.endsWith("/pro-ucitele/"))).toBe(true);
   });
 });
 

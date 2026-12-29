@@ -97,7 +97,7 @@ export const FAQ = [
   },
   {
     q: "Jde to na tabletu?",
-    a: "Ano, učebna běží v prohlížeči i na tabletu. Nejpohodlnější je ale počítač s myší. Pokud máte ve třídě tablety, vyzkoušejte si před hodinou první lekci na jednom z nich.",
+    a: "Ano, učebna běží v prohlížeči i na tabletu. Nejpohodlnější je ale počítač s myší. Na telefonu a malém tabletu se bloky vybírají klepnutím na tlačítko a pak se prstem dotáhnou na místo. Pokud máte ve třídě tablety, vyzkoušejte si před hodinou první lekci na jednom z nich.",
   },
   {
     q: "Na počítačích se střídají třídy. Vadí to?",
