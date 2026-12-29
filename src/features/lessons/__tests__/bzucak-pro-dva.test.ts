@@ -97,11 +97,34 @@ describe("co projít nemá", () => {
   });
 });
 
-describe("známá mez kontroly", () => {
-  it("program bez posledního ztišení projde – simulace puštění během běhu nezná", () => {
-    /* Až simulace začne číst vstupy i během běhu, tenhle test spadne.
-       Pak přidej kontrolu puštění a poznámku v lekci smaž. */
-    expect(failed(lesson.solution.replace("noTone(bzucak);", ""))).toEqual([]);
+describe("chybějící ztišení", () => {
+  const PUSTENI = "Po puštění zase ticho";
+
+  it("kód bez noTone neprojde, a to jen kvůli puštění", () => {
+    expect(failed(lesson.solution.replace("noTone(bzucak);", ""))).toEqual([PUSTENI]);
+  });
+
+  it("bloky s prázdným posledním „jinak“ taky ne", () => {
+    const { code: generated } = blocksToArduino(
+      program({
+        setup: [pinMode(8, "OUTPUT"), pinMode(7, "INPUT_PULLUP"), pinMode(4, "INPUT_PULLUP")],
+        loop: [
+          ifElse(
+            compare(digitalRead(7), "==", level("LOW")),
+            [tone(8, 262)],
+            [ifElse(compare(digitalRead(4), "==", level("LOW")), [tone(8, 880)], [])],
+          ),
+        ],
+      }),
+    );
+    expect(failed(generated)).toEqual([PUSTENI]);
+  });
+
+  it("ztišení na začátku loop místo v „jinak“ funguje, takže projde", () => {
+    expect(
+      failed(code(`noTone(8); if (digitalRead(7) == LOW) { tone(8, 262); }
+        else if (digitalRead(4) == LOW) { tone(8, 880); } delay(20);`)),
+    ).toEqual([]);
   });
 });
 

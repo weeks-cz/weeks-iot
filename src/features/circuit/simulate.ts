@@ -623,6 +623,9 @@ const MAX_FRAMES = 4000;
  */
 const MAX_CYCLE_MS = 60_000;
 
+/** Kdy nejpozději kontrola s `release` tlačítka pustí, i uprostřed průchodu. */
+const RELEASE_AFTER_MS = 300;
+
 /**
  * Otisk vizuálního stavu snímku.
  *
@@ -649,6 +652,11 @@ export interface RunResult {
   shortCircuit?: string;
   frames: SimulationFrame[];
   diagnostics: PinDiagnostic[];
+  /**
+   * Jen u `release`: proběhl po puštění aspoň jeden celý průchod `loop()`?
+   * Když ne, běh skončil na limitu dřív a konec snímků o puštění nic neříká.
+   */
+  settledAfterRelease?: boolean;
 }
 
 export interface RunConfig {
@@ -660,6 +668,12 @@ export interface RunConfig {
   inputs?: SimulationInputs;
   /** Hodnoty, které mají číst vstupní piny — z tlačítek a senzorů. */
   pinInputs?: Map<number, number>;
+  /**
+   * Stisknutá tlačítka se během běhu pustí: po prvním průchodu `loop()`,
+   * nebo uvnitř něj po `RELEASE_AFTER_MS` (program smí čekat na puštění
+   * ve smyčce `while`). Jen tak se pozná výstup, který nikdo nevypnul.
+   */
+  release?: boolean;
 }
 
 /**
@@ -694,14 +708,25 @@ export function runProgram(
      dopočítá z obvodu, aby tlačítko doopravdy fungovalo. */
   const forced = config.pinInputs ?? new Map<number, number>();
 
+  let inputs: SimulationInputs = config.inputs ?? {};
+
   const refreshInputs = () => {
-    const fromCircuit = readInputsFromCircuit(circuit, state, config.inputs ?? {});
+    const fromCircuit = readInputsFromCircuit(circuit, state, inputs);
     state.inputs.clear();
     for (const [pin, value] of fromCircuit) state.inputs.set(pin, value);
     for (const [pin, value] of forced) state.inputs.set(pin, value);
   };
 
   refreshInputs();
+
+  let released = false;
+  let settledAfterRelease = false;
+  const release = () => {
+    if (!config.release || released) return;
+    released = true;
+    inputs = { ...inputs, pressed: new Set() };
+    refreshInputs();
+  };
 
   const nets = resolveNets(circuit);
   const frames: SimulationFrame[] = [];
@@ -719,7 +744,9 @@ export function runProgram(
        až je cyklus dost dlouhý, a přehrává se ten úsek. */
     if (state.elapsedMs >= MAX_CYCLE_MS) throw new RunLimitSignal();
 
-    const frame = readFrame(circuit, state, config.inputs, nets);
+    if (state.elapsedMs >= RELEASE_AFTER_MS) release();
+
+    const frame = readFrame(circuit, state, inputs, nets);
     const last = frames.at(-1);
     if (last && visualSignature(last) === visualSignature(frame)) {
       last.serial = frame.serial;
@@ -740,7 +767,13 @@ export function runProgram(
     frames.forEach((frame, i) => {
       frame.durationMs = (frames[i + 1]?.elapsedMs ?? end) - frame.elapsedMs;
     });
-    return { ok, frames, diagnostics: diagnostics(), ...extra };
+    return {
+      ok,
+      frames,
+      diagnostics: diagnostics(),
+      ...(config.release ? { settledAfterRelease } : {}),
+      ...extra,
+    };
   };
 
   /* Co program udělal jinak, než by udělala deska. Hlásí se až na konci —
@@ -771,9 +804,12 @@ export function runProgram(
       count < maxIterations &&
       (count < minIterations || state.elapsedMs < MAX_CYCLE_MS)
     ) {
+      const startedReleased = released;
       if (!interp.runLoopOnce()) break;
       count += 1;
       snapshot();
+      if (startedReleased) settledAfterRelease = true;
+      release();
     }
   } catch (e) {
     if (e instanceof RunLimitSignal) {

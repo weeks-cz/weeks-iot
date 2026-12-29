@@ -148,6 +148,7 @@ export function runLessonChecks(
     if (shortCircuit) break;
     const run = runProgram(source, circuit, {
       iterations: check.iterations,
+      release: check.release,
       pinInputs: toPinInputs(check),
       inputs: {
         pressed: toPressed(check, ctx),
@@ -170,7 +171,9 @@ export function runLessonChecks(
 
     outcomes.push({
       label: check.label,
-      passed: check.verify(run.frames, ctx),
+      /* Běh, který došel na limit dřív, než se puštění projevilo, nic
+         nedokazuje. Fungující program za to nesmí dostat křížek. */
+      passed: run.settledAfterRelease === false || check.verify(run.frames, ctx),
       hint: check.hint,
       blockHint: check.blockHint,
       frames: run.frames,

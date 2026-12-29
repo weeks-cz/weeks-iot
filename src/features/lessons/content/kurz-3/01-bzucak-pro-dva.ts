@@ -1,4 +1,4 @@
-import { buzzerMaxFrequency, buzzerSounded, type Lesson } from "../../types";
+import { buzzerMaxFrequency, buzzerSilentAtEnd, buzzerSounded, type Lesson } from "../../types";
 import {
   compare,
   digitalRead,
@@ -31,11 +31,11 @@ const HIGH_MIN = 600;
  * a celá lekce jde prstem na telefonu.
  *
  * ── Co kontrola neumí ──────────────────────────────────────────────────────
- * Program bez posledního „ztiš“ projde. Na skutečné desce by hrál i po
- * puštění tlačítka, jenže simulace má stisk po celý běh stejný a po každém
- * stisku i puštění začíná znovu, takže ten rozdíl nevidí. Proto poslední
- * „ztiš“ říkají úkol i nápovědy. Stejně tak se nedá poznat, kdo zmáčkl
- * dřív – lekce to dítěti neslibuje.
+ * Kdo zmáčkl dřív – lekce to dítěti neslibuje.
+ *
+ * Chybějící poslední „ztiš“ pozná bod „Po puštění zase ticho“ (`release`).
+ * Živý náhled ne: po každém stisku i puštění začíná znovu, takže v něm
+ * bzučák ztichne sám. Nápověda bodu to proto dítěti říká.
  */
 export const bzucakProDva: Lesson = {
   slug: "bzucak-pro-dva",
@@ -238,6 +238,19 @@ void loop() {
       pressed: ["hrac1", "hrac2"],
       verify: (frames) => buzzerSounded(frames),
       hint: "Když drží oba, má hrát ten, na koho se program ptá jako na prvního.",
+    },
+    {
+      label: "Po puštění zase ticho",
+      iterations: 3,
+      pressed: ["hrac1"],
+      release: true,
+      verify: buzzerSilentAtEnd,
+      hint:
+        "Skutečný bzučák hraje, dokud mu program neřekne dost. Tady sice po puštění ztichne sám, " +
+        "ale na stole by pískal dál. Do posledního else patří noTone(bzucak);",
+      blockHint:
+        "Skutečný bzučák hraje, dokud mu program neřekne dost. Tady sice po puštění ztichne sám, " +
+        "ale na stole by pískal dál. Do posledního „jinak“ patří „ztiš pin 8“.",
     },
   ],
 };
