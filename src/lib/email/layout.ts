@@ -34,7 +34,28 @@ export interface EmailButton {
   url: string;
 }
 
+/** Obrázek pod nadpisem. Absolutní adresa, JPG nebo PNG (Outlook neumí WebP). */
+export interface EmailImage {
+  src: string;
+  alt: string;
+  width: number;
+  height: number;
+}
+
+/** Řádek přehledu, třeba termín: „12.–16. července“, název, místo. */
+export interface EmailRow {
+  label: string;
+  title: string;
+  detail: string;
+}
+
 export interface EmailContent {
+  /** Obrázek mezi nadpisem a textem. E-mail musí dávat smysl i bez něj. */
+  image?: EmailImage;
+  /** Přehled za odstavci. */
+  rows?: EmailRow[];
+  /** Odstavce za přehledem, před tlačítkem. */
+  closing?: string[];
   preheader: string;
   heading: string;
   /** Odstavce. Prochází escapováním — HTML se sem nevkládá. */
@@ -50,16 +71,54 @@ export interface EmailContent {
   secondaryLink?: { label: string; url: string };
 }
 
+function paragraphHtml(text: string): string {
+  return `<p style="margin:0 0 16px;font-size:16px;line-height:1.6;color:${INK_500};">${escapeHtml(text)}</p>`;
+}
+
+/* Pozadí a písmo na obrázku platí pro `alt`: blokované obrázky jsou ve
+   schránkách běžné a popisek pak musí být čitelný. */
+function imageHtml(image: EmailImage | undefined): string {
+  if (!image) return "";
+  return `<img src="${escapeHtml(image.src)}" alt="${escapeHtml(image.alt)}" width="${image.width}" height="${image.height}"
+       style="display:block;width:100%;max-width:${image.width}px;height:auto;margin:0 0 20px;border:0;border-radius:4px;background:${PAPER};font-size:14px;line-height:1.5;color:${INK_500};">`;
+}
+
+function rowsHtml(rows: EmailRow[] | undefined): string {
+  if (!rows?.length) return "";
+  const cells = rows
+    .map(
+      ({ label, title, detail }) =>
+        `<tr><td style="padding:12px 0;border-top:1px solid rgba(12,14,26,0.12);font-size:16px;line-height:1.5;color:${INK_500};">
+           <span style="white-space:nowrap;font-weight:700;color:${INK};">${escapeHtml(label)}</span><br>
+           <span style="color:${INK};">${escapeHtml(title)}</span><br>
+           <span style="font-size:14px;">${escapeHtml(detail)}</span>
+         </td></tr>`,
+    )
+    .join("");
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"
+       style="margin:0 0 20px;border-bottom:1px solid rgba(12,14,26,0.12);">${cells}</table>`;
+}
+
+/** Přehled a závěrečné odstavce. Bez nich prázdný řetězec. */
+function overviewHtml(content: EmailContent): string {
+  return rowsHtml(content.rows) + (content.closing ?? []).map(paragraphHtml).join("");
+}
+
+function overviewText(content: EmailContent): string[] {
+  const rows = (content.rows ?? []).map((r) => `${r.label}: ${r.title}, ${r.detail}`);
+  return [...(rows.length ? ["", ...rows, ""] : []), ...(content.closing ?? [])];
+}
+
 export function renderEmail(content: EmailContent): string {
   const { preheader, heading, paragraphs, details, button, afterButton, footnote, secondaryLink } =
     content;
 
-  const body = paragraphs
+  const body = imageHtml(content.image) + paragraphs
     .map(
       (text) =>
         `<p style="margin:0 0 16px;font-size:16px;line-height:1.6;color:${INK_500};">${escapeHtml(text)}</p>`,
     )
-    .join("");
+    .join("") + overviewHtml(content);
 
   const detailsHtml = (details ?? [])
     .map(
@@ -164,7 +223,7 @@ export function renderEmail(content: EmailContent): string {
 
 /** Textová verze. Bez ní část filtrů hodnotí e-mail hůř. */
 export function renderEmailText(content: EmailContent): string {
-  const lines = [content.heading, "", ...content.paragraphs];
+  const lines = [content.heading, "", ...content.paragraphs, ...overviewText(content)];
 
   for (const { label, text } of content.details ?? []) {
     lines.push("", `${label} ${text}`);
