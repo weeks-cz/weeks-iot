@@ -4,7 +4,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Maximize2, Minimize2, Minus, Plus, RotateCcw, RotateCw, Trash2 } from "lucide-react";
 import { Palette } from "./Palette";
 import { Plane } from "./Plane";
-import { canRotate, useBuilderReducer } from "./state";
+import { canDeleteComponent, canRotate, useBuilderReducer } from "./state";
+import { SafeToolButton } from "./SafeToolButton";
 import { ensureVisible, fitCircuit } from "./fit";
 import { clampPan, contentBounds, zoomAt } from "./view";
 import { useWokwiElements } from "./useWokwiElements";
@@ -13,6 +14,9 @@ import { getComponentSpec } from "../components";
 import { isRotatable } from "../pins";
 import type { Circuit, ComponentType, PinRef } from "../types";
 import type { SimulationFrame } from "../simulate";
+
+/** Výška spodní lišty ovládání nad plochou (tlačítka 44 px + okraj). */
+const CONTROLS_HEIGHT = 60;
 
 interface Props {
   palette: ComponentType[];
@@ -201,12 +205,38 @@ export function CircuitBuilder({
       highlightPins,
       { width: rect.width, height: rect.height },
       { zoom: state.zoom, pan: state.pan },
+      { bottomInset: bare ? 0 : CONTROLS_HEIGHT },
     );
     if (pan) dispatch({ type: "SET_PAN", pan });
     /* Závisí jen na TOM, KTERÉ piny se zvýrazňují — ne na výřezu samotném,
        jinak by se efekt spouštěl po vlastním posunu donekonečna. */
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ready, readOnly, highlightKey]);
+
+  /* Drátek začal na jednom ze zvýrazněných pinů → teď musí být vidět cíl.
+     Na telefonu se oba konce do výřezu nevejdou a plocha napřed ukáže
+     začátek (`ensureVisible`); bez tohohle by cíl zůstal pod okrajem. */
+  const wireFromKey = state.wireFrom ? `${state.wireFrom.compId}#${state.wireFrom.pinName}` : "";
+
+  useEffect(() => {
+    const from = state.wireFrom;
+    if (!ready || readOnly || !from || !highlightPins?.length) return;
+    if (!highlightPins.some((p) => p.compId === from.compId && p.pinName === from.pinName)) return;
+    const targets = highlightPins.filter((p) => p.compId !== from.compId);
+
+    const el = viewportRef.current;
+    if (!el || targets.length === 0) return;
+    const rect = el.getBoundingClientRect();
+    const pan = ensureVisible(
+      state.circuit,
+      targets,
+      { width: rect.width, height: rect.height },
+      { zoom: state.zoom, pan: state.pan },
+      { bottomInset: bare ? 0 : CONTROLS_HEIGHT },
+    );
+    if (pan) dispatch({ type: "SET_PAN", pan });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready, readOnly, wireFromKey]);
 
   /* Po zvětšení i zmenšení se výřez srovná — jinak obvod zůstane někde
      v rohu úplně jinak velké plochy. */
@@ -267,7 +297,9 @@ export function CircuitBuilder({
       : null;
   const selectedLabel =
     state.selection?.kind === "component"
-      ? "součástku"
+      ? selectedComp && canDeleteComponent(selectedComp.type)
+        ? "součástku"
+        : null
       : state.selection?.kind === "wire"
         ? "drátek"
         : null;
@@ -332,10 +364,12 @@ export function CircuitBuilder({
               klávesa Delete není. */}
           {!bare && (
             <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 p-2">
-              <div className="pointer-events-auto flex flex-wrap items-end gap-1">
+              {/* Obal je průhledný pro dotyk, klepnutí berou jen tlačítka.
+                  Obal je širší než tlačítka a na tabletu jeho prázdná část
+                  spolkla klepnutí na pin pod ním. */}
+              <div className="pointer-events-none flex flex-wrap items-end gap-1 [&>*]:pointer-events-auto">
                 {selectedLabel && !readOnly && (
-                  <button
-                    type="button"
+                  <SafeToolButton
                     onClick={() =>
                       dispatch(
                         state.selection?.kind === "component"
@@ -346,22 +380,23 @@ export function CircuitBuilder({
                     className="flex min-h-11 items-center gap-2 rounded-md border border-ink bg-paper px-3.5 text-sm font-semibold text-ink shadow-hard-sm hover:bg-danger-50"
                   >
                     <Trash2 className="h-4 w-4 text-danger-600" aria-hidden="true" />
-                    Smazat {selectedLabel}
-                  </button>
+                    {/* Na telefonu jen ikona: s textem se lišta zalomila do
+                        tří řádků a zakryla spodní piny Arduina. */}
+                    <span className="sr-only sm:not-sr-only">Smazat {selectedLabel}</span>
+                  </SafeToolButton>
                 )}
 
                 {rotatable && !readOnly && selectedComp && (
                   <>
-                    <button
-                      type="button"
+                    <SafeToolButton
                       onClick={() => dispatch({ type: "ROTATE", id: selectedComp.id })}
                       disabled={rotationBlocked}
                       title={rotationBlocked ? "Tady se otočit nedá — nožička by padla do obsazené dírky." : "Otočit o čtvrt kola (R)"}
                       className="flex min-h-11 items-center gap-2 rounded-md border border-ink bg-paper px-3.5 text-sm font-semibold text-ink shadow-hard-sm hover:bg-primary-50 disabled:opacity-40"
                     >
                       <RotateCw className="h-4 w-4 text-primary-700" aria-hidden="true" />
-                      Otočit
-                    </button>
+                      <span className="sr-only sm:not-sr-only">Otočit</span>
+                    </SafeToolButton>
                     {rotationBlocked && (
                       <span className="max-w-[16rem] rounded-md bg-paper/90 px-2 py-1 text-xs leading-snug text-danger-700">
                         Otočit nejde: nožička by padla do obsazené dírky.
@@ -377,7 +412,7 @@ export function CircuitBuilder({
                     className="flex min-h-11 items-center gap-2 rounded-md border border-ink/30 bg-paper px-3.5 text-sm font-medium text-ink-500 hover:border-ink hover:text-ink"
                   >
                     <RotateCcw className="h-4 w-4" aria-hidden="true" />
-                    Začít znovu
+                    <span className="sr-only sm:not-sr-only">Začít znovu</span>
                   </button>
                 )}
 

@@ -15,6 +15,7 @@ import { parentCampOffer } from "@/features/camp/parent-offer";
 import { CERTIFICATES } from "@/features/certificates/content";
 import type { Circuit } from "@/features/circuit/types";
 import { childBuilds } from "@/features/collection/queries";
+import { followUpCourse } from "@/features/courses/queries";
 
 interface Params {
   slug: string;
@@ -138,6 +139,16 @@ export default async function LessonPage({ params }: { params: Promise<Params> }
         ])
       : [null, {}];
 
+  /* Navazující kurz pro finále. Jen tam, kde se finále může ukázat
+     (poslední lekce nebo poslední chybějící), a jen zveřejněný kurz. */
+  const nextCourse =
+    mayFinishCourse || data.publishedSlugs.at(-1) === lekce
+      ? await followUpCourse(slug).catch((error: unknown) => {
+          console.error("[lekce] navazující kurz se nenačetl", error);
+          return null;
+        })
+      : null;
+
   /* Přihlášený se vrací domů (lobby nebo výběr profilu), ne na přehled
      kurzu — ten je pro něj jen mezikrok. Anonym zůstává u kurzu. */
   const viewer = toViewer(auth.user, activeChild);
@@ -210,6 +221,7 @@ export default async function LessonPage({ params }: { params: Promise<Params> }
           nick={activeChild?.nick ?? null}
           campOffer={campOffer}
           savedCircuits={savedCircuits}
+          nextCourse={nextCourse}
         />
       </div>
     </main>

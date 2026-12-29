@@ -135,6 +135,10 @@ export function builderReducer(state: BuilderState, action: BuilderAction): Buil
     }
 
     case "DELETE_COMPONENT": {
+      /* Arduino se smazat nedá: v paletě není, takže by se nedalo vrátit,
+         a na telefonu ho jedno nešťastné klepnutí na pin mazalo. */
+      const target = state.circuit.comps.find((c) => c.id === action.id);
+      if (!target || !canDeleteComponent(target.type)) return state;
       const comps = state.circuit.comps.filter((c) => c.id !== action.id);
       /* Drátky visící ve vzduchu po smazané součástce nedávají smysl. Tím
          se odpojí i součástky zapíchnuté do smazané desky — stojí dál,
@@ -316,4 +320,12 @@ function samePin(a: PinRef, b: PinRef): boolean {
 
 export function useBuilderReducer(initial: Circuit) {
   return useReducer(builderReducer, initial, initBuilderState);
+}
+
+/**
+ * Dá se součástka smazat? Arduino ne: je v každé lekci od začátku, v paletě
+ * chybí, a bez něj by šlo jen „Začít znovu“.
+ */
+export function canDeleteComponent(type: string): boolean {
+  return type !== "arduino-uno";
 }

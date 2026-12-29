@@ -41,6 +41,10 @@ export const lesson1: Lesson = {
     "Nejdřív obvod poskládáš, pak napíšeš tři řádky kódu. Až to bude sedět, LED se rozsvítí přímo tady na obrazovce.",
   ],
 
+  quickStart:
+    "Poskládáš obvod ze tří součástek a pak do něj pošleš program ze dvou bloků. " +
+    "Poradíme ti každý krok.",
+
   concept: {
     title: "Proč tam musí být rezistor",
     body:

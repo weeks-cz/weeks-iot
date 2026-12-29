@@ -189,7 +189,12 @@ export function Plane({
   }, [state.wireFrom, state.armed, state.selection, dispatch, onEscape, readOnly]);
 
   /** Poslední puštění bylo z palety — `click`, který po něm prohlížeč
-      pošle, nesmí začít drátek ani nic vybrat. */
+      pošle, nesmí začít drátek ani nic vybrat.
+
+      Ten `click` ale do plochy většinou nedorazí: tah začal v paletě, takže
+      ho prohlížeč pošle společnému předkovi, a na dotyku nepošle nic. Příznak
+      proto ruší i začátek dalšího gesta. Bez toho spolkl první klepnutí na
+      pin po každé položené součástce a dítěti „nešel“ drátek. */
   const justDropped = useRef(false);
 
   const planePoint = useCallback(
@@ -289,6 +294,7 @@ export function Plane({
      výřez, ale změřit ho potřebujeme tak jako tak. */
   const onPointerDownCapture = useCallback(
     (e: React.PointerEvent) => {
+      justDropped.current = false;
       const onEmpty = e.target === e.currentTarget || e.target === planeRef.current;
 
       gesture.current = {
@@ -488,6 +494,7 @@ export function Plane({
   return (
     <div
       ref={viewportRef}
+      data-lesson-surface=""
       /* Ruka při tahu řeší CSS, ne stav. */
       className="absolute inset-0 touch-none overflow-hidden bg-paper-soft active:cursor-grabbing"
       style={{

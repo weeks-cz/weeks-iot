@@ -71,6 +71,14 @@ hlavičku nevidí a postup se nezapisuje (`needsChildProfile`).
 **Anonym měří stejně jako přihlášený.** Bez `lesson_start` od anonyma
 neexistuje jmenovatel hlavní metriky a brána 1 se nedá vyhodnotit.
 
+**`lesson_start` je otevřená stránka, ne začátek.** Vyrobí ho i robot, který umí
+JavaScript. Kdo opravdu začal, říká `lesson_engaged` (první klepnutí nebo tah);
+kam došel, `lesson_step` (`lessons/milestones.ts`) a `lesson_run`. Tyhle tři se
+posílají JEN u nepřihlášených (`ANONYMOUS_ONLY_EVENTS`): souhlasy účtu kroky
+neuvádějí. Kdo je chce i u účtů, mění znění souhlasu a verzi. Zásady slibují,
+že o zařízení nic dalšího neukládáme – mobil/počítač do událostí nepatří.
+Testy v prohlížeči musí blokovat `/rest/v1/`: preview i lokál míří na produkci.
+
 **Odemykání obsahu za hvězdičky se nezavádí.** Je to překážka postavená přímo
 do metriky, kterou maximalizujeme.
 
@@ -139,6 +147,10 @@ kontroly, které vzorové řešení neprojde, a startovní kód, co se nepřelo�
   musí propagovat zvlášť (`conductivePairs` v `simulate.ts`).
 - **Ikony v `public/cad/palette/` jsou prázdné 1×1 pixely.** Paleta místo nich
   kreslí skutečnou Wokwi součástku. Nespoléhej na `spec.paletteIcon`.
+- **`click` po tahu z palety do plochy nedorazí** (jde společnému předkovi, na
+  dotyku vůbec). Příznak `justDropped` proto ruší i další `pointerdown`.
+- **`touch-pan-x sm:touch-pan-y` se v Tailwindu 4 sčítá**, nepřepisuje. Tah pak
+  prohlížeč zruší (`pointercancel`). Piš `[touch-action:…]`.
 - **Prohlížeč pošle po každém tahu ještě `click`.** Bez měření vzdálenosti
   gesta začne posun součástky zároveň kreslit drátek.
 - **Zapíchnutí do breadboardu spojuje podle POLOHY.** Piny na téže souřadnici
@@ -226,10 +238,31 @@ kontroly, které vzorové řešení neprojde, a startovní kód, co se nepřelo�
 - **Zapoj za mě** bere jen volné piny Arduina (`wiresFor` / `freeHoleInColumn`).
   Zem jde lištou −, napájení lištou +. Když je pin už obsazený (5V je jen
   jeden, lampička má dva senzory), vezme se volná dírka nebo nožička v téže
-  síti (`sameNetHoles`, `powerSource`). Referenční obvod v takovém případě
-  řetězí drátek z druhého konce už zapojeného (`reference-circuit.ts`).
-  Referenční zapojení rozděluje tři GND piny. Test `trench.test.ts` projde
-  všechny lekce a hlídá zkrat.
+  síti (`usableEnds` ve `free-spots.ts`, `powerSource`). Referenční obvod
+  v takovém případě řetězí drátek z druhého konce už zapojeného
+  (`reference-circuit.ts`). Referenční zapojení rozděluje tři GND piny.
+  Test `trench.test.ts` projde všechny lekce a hlídá zkrat.
+- **Blikající tečky průvodce berou totéž `usableEnds`.** Obsazený pin
+  nebliká; místo něj blikají nejbližší volná místa v téže síti (nejvýš tři
+  dírky, nebo jedna nožička), ne dírky schované pod součástkou, a text
+  kroku dostane `SAME_NET_NOTE`. Kdo jde jen po tečkách, musí dojít
+  ke konci – hlídá to `po-teckach.test.ts`.
+
+### Dotyk
+
+- **Kresba Wokwi nedostává události ukazatele.** Potenciometr na
+  `touchstart` volá `preventDefault`, prohlížeč pak nepošle `click`
+  a klepnutí na jeho nožičku drátek nedokončilo. Události bere průhledná
+  plocha `data-hit-area` nad kresbou (`PlacedComponent`).
+- **Arduino nejde smazat** (`canDeleteComponent`, reducer to odmítne
+  i klávesou). Lišta s „Smazat“ a „Otočit“ se vykreslí pod prstem, který
+  zrovna vybral součástku; `SafeToolButton` proto počítá jen klik, jehož
+  `pointerdown` začal na tlačítku. Obal lišty je pro dotyk průhledný,
+  klepnutí berou jen tlačítka.
+- **Výřez počítá se spodní lištou** (`ensureVisible(…, { bottomInset })`).
+  Tečka pod ovládáním zoomu je pro prst neviditelná.
+- **E2E dotyk:** `e2e/kurz2-dotyk.spec.ts` (390 px a tablet), myš po tahu
+  z palety `e2e/kurz2-mys.spec.ts`.
 
 ## Bloky
 
@@ -256,6 +289,16 @@ zastaví syntaxe dřív, než pochopí, co program dělá).
 - **Ikony Blockly jsou v `public/blockly/`.** Výchozí CDN CSP nepustí.
 - Kód → bloky neumí převést zpátky: přepínač se zeptá, když dítě kód
   upravilo, a jeho úpravy pak zahodí.
+- **Telefon (editor užší než 560 px) nemá nabídku Blockly.** Svislá
+  zabrala skoro celou plochu, vodorovná se prstem neposouvala. Bloky jsou
+  tlačítka nad programem (`chipLabel` z `definitions.ts`); klepnutí vloží
+  blok viditelně do plochy a dítě ho dotáhne. Tlačítko jedná na
+  `pointerup`. V emulaci dotyku (Playwright/CDP) se po tahu bloku puštěném
+  bez zastavení `click` dalšího klepnutí ztrácel; na skutečném zařízení
+  neověřeno, „Spustit“ a ostatní tlačítka na `click` dál stojí.
+- **Stav plochy jde ven jen přes `workspaceState`.** Blockly ho skládá
+  z objektů bez prototypu a React je do serverové akce nepošle (odejde
+  „$T“, výtvor se neuloží). `serialize.test.ts` to hlídá Reactím kodérem.
 
 ## Přihlášení Googlem
 
@@ -296,6 +339,10 @@ Mobile-first od 320 px. Dotykové cíle minimálně 44 px.
   dětskou routu, přidá ji i tam.
 - **Do GA jde jen whitelist** (`GA_PARAMS` v `vendors.ts`) a jen funnel
   události. Zápis do našeho Supabase se nemění — `track()` pošle vždy jako dřív.
+- **Kurz 2 se ukazuje až po zveřejnění.** Finále kurzu 1, hlavní stránka
+  (`followUpCourse`), sbírka (`collectionCourses`) a sitemap
+  (`publicCoursePaths`, obnova po hodině) se ptají databáze; nezveřejněný
+  kurz nevrátí nic a obrazovky zůstanou, jak byly.
 - **Obchodní e-maily účtům nesou odhlášení jedním kliknutím**
   (`features/email-unsubscribe`). Token je podepsané id rodiče (účel
   `account-unsub`, secret `DEVICE_LINK_SECRET`), odkaz v patičce vede na

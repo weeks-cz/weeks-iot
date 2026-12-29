@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Alert, Card, MonoLabel } from "@/components/ui/Surface";
 import {
   markLessonCompleted,
@@ -8,6 +8,7 @@ import {
 } from "@/features/anon-session/storage";
 import { EVENT, track, trackOnce } from "@/features/analytics/track";
 import { LessonWorkbench } from "@/features/lessons/components/LessonWorkbench";
+import type { LessonMilestone } from "@/features/lessons/milestones";
 import { lessonBySlug } from "@/features/lessons/content";
 import { saveLessonProgressAction } from "@/features/progress/actions";
 import { celebrationAfter, lessonsDoneAfter } from "@/features/progress/course-done";
@@ -75,6 +76,8 @@ interface Props {
    * nakreslí vzorová zapojení.
    */
   savedCircuits?: Record<string, Circuit>;
+  /** Zveřejněný navazující kurz pro finále; jinak null. */
+  nextCourse?: { href: string; title: string } | null;
 }
 
 export function LessonRunner({
@@ -92,6 +95,7 @@ export function LessonRunner({
   nick = null,
   campOffer = null,
   savedCircuits = {},
+  nextCourse = null,
 }: Props) {
   const [completed, setCompleted] = useState(false);
   /* Jestli se výtvor uložil do sbírky — oslava po lekci podle toho řekne
@@ -110,7 +114,7 @@ export function LessonRunner({
      a certifikátem (viz `celebrationAfter`). */
   const hasFinale = Object.hasOwn(CERTIFICATES, courseSlug);
 
-  /* Zaznamenání začátku. Tohle je nález N4 — bez lesson_start neexistuje
+  /* Zaznamenání otevření. Tohle je nález N4 — bez lesson_start neexistuje
      jmenovatel metriky brány 1 a dokončení se nedá spočítat vůbec. */
   useEffect(() => {
     markLessonStarted(courseSlug, lessonSlug);
@@ -131,6 +135,31 @@ export function LessonRunner({
       });
     }
   }, [courseSlug, lessonSlug, lessonOrder, isAuthenticated]);
+
+  /* Začátek práce, ne otevření stránky (viz `events.ts`). `trackOnce` hlídá,
+     aby každá z nich odešla za záložku nejvýš jednou. Jen nepřihlášení:
+     přihlášenému se obsluha ani nepředá a `track` ho hlídá znovu
+     (`ANONYMOUS_ONLY_EVENTS`). */
+  const where = { course: courseSlug, lesson: lessonSlug, order: lessonOrder };
+  const lessonKey = `${courseSlug}/${lessonSlug}`;
+  const handleEngaged = useCallback(() => {
+    void trackOnce(EVENT.LESSON_ENGAGED, lessonKey, {
+      course: courseSlug,
+      lesson: lessonSlug,
+      order: lessonOrder,
+    });
+  }, [lessonKey, courseSlug, lessonSlug, lessonOrder]);
+  const handleMilestone = useCallback(
+    (step: LessonMilestone) => {
+      void trackOnce(EVENT.LESSON_STEP, `${lessonKey}:${step}`, {
+        course: courseSlug,
+        lesson: lessonSlug,
+        order: lessonOrder,
+        step,
+      });
+    },
+    [lessonKey, courseSlug, lessonSlug, lessonOrder],
+  );
 
   /* Po dokončení se fokus přesune na zeď. Bez toho zůstane u tlačítka,
      které zmizelo, a čtečka ani klávesnice nemají kam navázat. */
@@ -283,6 +312,7 @@ export function LessonRunner({
           zapsatHref={
             isAuthenticated && needsChildProfile ? zapsatHref(courseSlug, lessonSlug) : undefined
           }
+          nextCourse={nextCourse}
         />
       </div>
     );
@@ -309,6 +339,15 @@ export function LessonRunner({
       profileId={profileId}
       onSolved={handleSolved}
       onContinue={handleContinue}
+      onEngaged={isAuthenticated ? undefined : handleEngaged}
+      onMilestone={isAuthenticated ? undefined : handleMilestone}
+      onRun={
+        isAuthenticated
+          ? undefined
+          : ({ passed, attempt, mode }) => {
+              void track(EVENT.LESSON_RUN, { ...where, passed, attempt, mode });
+            }
+      }
       onHint={(kind, index) => {
         void track(EVENT.LESSON_HINT, {
           course: courseSlug,

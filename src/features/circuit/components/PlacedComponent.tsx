@@ -126,6 +126,11 @@ export function PlacedComponent({
          výřezu. Kliknutí ale propustíme, protože ho vyhodnocuje plocha. */
       e.stopPropagation();
 
+      /* Rozdělaný drátek: dotyk míří na pin (dokončí ho plocha), ne na
+         součástku. Výběr by po dokončení zůstal viset a lišta „Smazat /
+         Otočit“ by na telefonu zakryla spodní piny Arduina. */
+      if (wireFrom) return;
+
       dispatch({ type: "SELECT", target: { kind: "component", id: comp.id } });
 
       /* Zapíchnuté díly se berou v okamžiku tahu, ne při každém pohybu:
@@ -180,7 +185,7 @@ export function PlacedComponent({
       window.addEventListener("pointerup", up);
       window.addEventListener("pointercancel", up);
     },
-    [carriedBy, comp.id, comp.x, comp.y, dispatch, holdable, onPress, readOnly, resolveMove, zoom],
+    [carriedBy, comp.id, comp.x, comp.y, dispatch, holdable, onPress, readOnly, resolveMove, wireFrom, zoom],
   );
 
   /* Custom element se v TSX chová jako komponenta. React 19 předá `ref`
@@ -232,8 +237,20 @@ export function PlacedComponent({
       {/* Kresba se posouvá zvlášť od pinů: nožičky Wokwi prvků skoro nikdy
           neleží na mřížce, tak stojí na mřížce piny a kresba se přisune
           k nim. Posun je v přirozených jednotkách — škáluje se zvlášť. */}
+      {/* Kresba nebere ukazatel vůbec. Wokwi potenciometr si na dotyku
+          volá `preventDefault()` (otáčí knoflíkem) a prohlížeč pak nepošle
+          `click`, na kterém stojí klepnutí na pin – na telefonu i tabletu
+          nešlo zapojit žádnou jeho nožičku. Knoflík se v lekci ovládá
+          jezdcem, ne kresbou. Za tělo se součástka chytá přes průhlednou
+          plochu stejně velkou jako kresba. */}
       <div
+        aria-hidden="true"
+        data-hit-area=""
         className="absolute"
+        style={{ left: drawn.x, top: drawn.y, width: drawn.w, height: drawn.h }}
+      />
+      <div
+        className="pointer-events-none absolute"
         style={{
           left: 0,
           top: 0,

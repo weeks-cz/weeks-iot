@@ -23,7 +23,7 @@ const NBSP = "\u00a0";
  *
  * Kontroly se ptají na rozsah, ne na přesné číslo. Pevný tón (440 pořád)
  * neprojde bodem „nahoře vysoko“; přepočet do jiného rozumného rozsahu
- * (třeba 100–1000) projde.
+ * (třeba 100–1000 nebo 100–4000, jak radí nápověda) projde.
  */
 export const theremin: Lesson = {
   slug: "theremin",
@@ -185,9 +185,13 @@ void loop() {
       label: "Knoflík napůl: tón je mezi",
       iterations: 3,
       pinInputs: { 14: 512 },
+      /* Strop je volný schválně: nápovědy radí zkusit jiný rozsah a dítě
+         sáhne i po 100 až 4000 (napůl asi 2 050 Hz). S dřívějším stropem
+         1 500 Hz tahle rada kontrolou neprošla. Hluboko a vysoko hlídají
+         body „dole“ a „nahoře“. */
       verify: (frames) => {
         const hz = buzzerMaxFrequency(frames);
-        return hz >= 300 && hz <= 1500;
+        return hz >= 300 && hz <= 3000;
       },
       hint: "Napůl otočený knoflík má hrát něco mezi hlubokým a vysokým tónem. Přepočítáváš celý rozsah 0 až 1023?",
       blockHint:

@@ -8,6 +8,8 @@ import { expect, test } from "@playwright/test";
  */
 
 test("anonym vyřeší první lekci a lobby ho vrátí k dalšímu kroku", async ({ page }) => {
+  /* Bez tohohle test posílal události do databáze, na kterou míří .env. */
+  await page.route(/\/rest\/v1\//, (route) => route.abort());
   await page.goto("/kurz/iot/rozsvit-ledku/");
   await expect(page.getByRole("heading", { level: 1, name: "Rozsviť LEDku" })).toBeVisible({
     timeout: 60_000,
@@ -19,8 +21,7 @@ test("anonym vyřeší první lekci a lobby ho vrátí k dalšímu kroku", async
     await cookies.getByRole("button", { name: "Odmítnout vše" }).click();
   }
 
-  // Zadání → Součástky → Zapojení.
-  await page.getByRole("button", { name: /Jdu na to/ }).click();
+  // Zadání (se součástkami) → Zapojení.
   await page.getByRole("button", { name: /Jdu zapojovat/ }).click();
   await expect(page.getByRole("heading", { name: "Zapoj obvod" })).toBeVisible();
 
@@ -30,7 +31,7 @@ test("anonym vyřeší první lekci a lobby ho vrátí k dalšímu kroku", async
     await wiringHint.first().click();
   }
   const assist = page.getByRole("button", { name: "Zapoj tenhle krok za mě" });
-  const next = page.getByRole("button", { name: /Napsat program/ });
+  const next = page.getByRole("button", { name: /Napsat program/ }).filter({ visible: true });
   for (let i = 0; i < 20 && !(await next.count()); i++) {
     await assist.click();
   }

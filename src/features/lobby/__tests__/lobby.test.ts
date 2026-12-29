@@ -13,6 +13,7 @@ vi.mock("@/features/collection/components/CircuitThumb", () => ({
 
 import { heroCopy, plural } from "../copy";
 import {
+  collectionCourses,
   coursePath,
   heroState,
   lobbyBuilds,
@@ -230,6 +231,7 @@ describe("LobbyHero — serverová obálka", () => {
           camp: null,
           stats,
           nextCourse: null,
+          collection: [],
         },
         childId: "c1",
         nick: "Lukáš",
@@ -288,6 +290,7 @@ describe("navazující kurz po dokončení", () => {
           camp: null,
           stats,
           nextCourse,
+          collection: [],
         },
         childId: "c1",
         nick: "Lukáš",
@@ -434,5 +437,30 @@ describe("plural", () => {
       "lekcí",
       "lekcí",
     ]);
+  });
+});
+
+describe("sbírka a navazující kurz", () => {
+  const lesson = (slug: string, done: boolean) => ({
+    slug,
+    title: slug,
+    order: 1,
+    minutes: 15,
+    done,
+  });
+  const main = { course: { slug: "iot" }, path: [lesson("rozsvit-ledku", true)] };
+
+  it("nezveřejněný kurz 2 (osnova nepřišla) sbírka nezná", () => {
+    expect(collectionCourses(main, null)).toEqual([main]);
+  });
+
+  it("zveřejněný kurz 2 bez hotové lekce sbírku nerozšíří", () => {
+    const next = { course: { slug: "iot-2" }, path: [lesson("stmivac", false)] };
+    expect(collectionCourses(main, next)).toEqual([main]);
+  });
+
+  it("zveřejněný kurz 2 s hotovou lekcí je ve sbírce za kurzem 1", () => {
+    const next = { course: { slug: "iot-2" }, path: [lesson("stmivac", true)] };
+    expect(collectionCourses(main, next).map((c) => c.course.slug)).toEqual(["iot", "iot-2"]);
   });
 });
