@@ -39,7 +39,13 @@ export function PublicFooter() {
           </p>
         </div>
 
-        <nav aria-label="Právní informace" className="flex flex-wrap gap-x-5 gap-y-2 text-sm">
+        <nav aria-label="Patička" className="flex flex-wrap gap-x-5 gap-y-2 text-sm">
+          <Link
+            href="/pro-ucitele"
+            className="text-ink-500 underline underline-offset-4 hover:text-ink"
+          >
+            Pro učitele
+          </Link>
           <Link href="/podminky" className="text-ink-500 underline underline-offset-4 hover:text-ink">
             Podmínky užití
           </Link>

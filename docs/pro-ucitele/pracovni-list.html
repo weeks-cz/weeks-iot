@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<!-- Jeden zdroj pro list i řešení: ?reseni=1 doplní odpovědi. -->
+<html lang="cs"><head><meta charset="UTF-8"><title>Pracovní list: Rozsviť LEDku (lekce 1)</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styl.css">
+<style>
+.page{font-size:13px;line-height:1.42;color:#000}
+header{border-color:#000}
+h1{font-size:23px;margin:3.5mm 0 0;color:#000}
+h2{font-size:15px;color:#000;margin:0 0 1.2mm}
+section{margin-top:2.7mm}
+.jmeno{display:flex;gap:6mm;margin-top:2.5mm}
+.jmeno span{flex:1;border-bottom:1px solid #000;padding-bottom:1px}
+.jmeno span+span{flex:.4}
+.par{display:grid;grid-template-columns:42mm 1fr;gap:1mm 6mm}
+.par div{display:flex;align-items:center;gap:2.5mm;min-height:6.8mm}
+.box{flex:none;width:7mm;height:6.6mm;border:1.3px solid #000;border-radius:1mm;display:grid;place-items:center;font-weight:700}
+.obvod{display:grid;grid-template-columns:86mm 1fr;gap:6mm;align-items:start}
+.pic{position:relative;border:1.3px solid #000;border-radius:1.5mm;overflow:hidden}
+.pic img,.pic svg{display:block;width:100%}
+.pic svg{position:absolute;inset:0;height:100%}
+.kroky li{list-style:none;padding-left:7mm;margin-bottom:1.5mm}
+.kroky li::before{width:4mm;height:4mm;top:.12em;background:none;border:1.3px solid #000}
+.prog{border:1.5px solid #000;border-radius:1.5mm;padding:2mm 3mm;display:grid;grid-template-columns:36mm 1fr;gap:2mm 3mm;align-items:center}
+.blok{border:1.3px solid #000;border-radius:1mm;padding:1.4mm 3mm;display:flex;align-items:flex-end;gap:2mm;width:fit-content}
+.d{display:inline-block;border-bottom:1.3px solid #000;min-width:11mm;text-align:center;height:1.45em}
+.d.l{min-width:32mm}
+.radek{display:flex;gap:2mm;align-items:flex-end;margin-top:1.8mm;min-height:6.2mm}
+.radek i{flex:1;border-bottom:1px solid #000;font-style:normal;min-height:1.45em}
+.navic{border:1.3px dashed #000;border-radius:1.5mm;padding:2.4mm 3.5mm}
+.o{visibility:hidden;font-weight:700}
+.jen{display:none}
+.reseni .o{visibility:visible}
+.reseni .jen{display:block}
+.reseni .jmeno{display:none}
+.reseni section{margin-top:2.2mm}
+.pozn{margin-top:2.6mm;border-left:3px solid #000;padding-left:3mm;font-size:11.5px;line-height:1.45}
+</style></head><body><div class="page">
+<header><img src="img/weeks-logo.png" alt="" style="filter:grayscale(1) contrast(1.4) brightness(.6)"><span class="name" style="color:#000">Weeks<small style="color:#000">UČEBNA</small></span><span class="r" style="color:#000"><b id="typ">Pracovní list k lekci 1</b><br>ucebna.weeks.cz</span></header>
+<h1 id="nadpis">Rozsviť LEDku</h1>
+<div class="jmeno"><span>Jméno:</span><span>Třída:</span></div>
+
+<section><h2>1. Co je co? Doplň písmeno.</h2><div class="par">
+<div><span class="box"><span class="o">C</span></span>Arduino</div><div><b>A</b> Deska plná dírek, do kterých se zapichují součástky.</div>
+<div><span class="box"><span class="o">A</span></span>breadboard</div><div><b>B</b> Brzdí proud, aby se LED nespálila.</div>
+<div><span class="box"><span class="o">D</span></span>LED</div><div><b>C</b> Malý počítač. Běží v něm program.</div>
+<div><span class="box"><span class="o">B</span></span>rezistor</div><div><b>D</b> Světélko. Proud pustí jen jedním směrem.</div>
+</div></section>
+
+<section><h2>2. Zapoj obvod v učebně. Pak dokresli do obrázku tři drátky.</h2><div class="obvod">
+<div class="pic"><img src="img/obvod.png" alt="LED a rezistor na desce, pod nimi Arduino">
+<svg viewBox="0 0 1176 860" font-family="Outfit" font-weight="800" font-size="50" stroke="#fff" stroke-width="10" paint-order="stroke" text-anchor="middle"><text x="332" y="300">−</text><text x="446" y="322">+</text></svg>
+<svg viewBox="0 0 1176 860" class="o" fill="none" stroke-linecap="round"><g stroke="#fff" stroke-width="17"><path id="w1" d="M705 682L807 174"/><path id="w2" d="M661 174Q560 250 406 283"/><path id="w3" d="M370 283L483 682"/></g><g stroke="#000" stroke-width="8"><path d="M705 682L807 174"/><path d="M661 174Q560 250 406 283"/><path d="M370 283L483 682"/></g>
+<g font-family="Outfit" font-weight="700" font-size="34" fill="#000" stroke="none" text-anchor="middle"><g fill="#fff" stroke="#000" stroke-width="4"><circle cx="757" cy="428" r="27"/><circle cx="545" cy="240" r="27"/><circle cx="427" cy="482" r="27"/></g><text x="757" y="440">1</text><text x="545" y="252">2</text><text x="427" y="494">3</text></g></svg></div>
+<div><p style="margin-bottom:2mm">Odškrtni, co už máš:</p><ul class="kroky">
+<li>LED leží na desce</li><li>rezistor leží na desce</li><li>drátek 1: pin 8 → rezistor</li><li>drátek 2: druhá nožička rezistoru → LED + (delší nožička)</li><li>drátek 3: LED − (kratší nožička) → GND</li></ul>
+<p>Hotovo máš, když učebna napíše „Obvod sedí“.</p></div></div></section>
+
+<section><h2>3. Jaký program rozsvítil LED? Doplň bloky.</h2><div class="prog">
+<b>na začátku jednou</b><div class="blok">nastav pin <span class="d"><span class="o">8</span></span> jako <span class="d l"><span class="o">výstup</span></span></div>
+<b>pak pořád dokola</b><div class="blok">na pin <span class="d"><span class="o">8</span></span> pošli <span class="d l"><span class="o">HIGH (zapnuto)</span></span></div></div></section>
+
+<section><h2>4. Pokus: přepni v bloku HIGH na LOW a klikni na Spustit.</h2>
+<div class="radek">Můj tip, co udělá LED:<i><span class="o">každý tip je v pořádku</span></i></div>
+<div class="radek">Co se opravdu stalo:<i><span class="o">LED nesvítí, LOW znamená vypnuto</span></i></div>
+<p style="margin-top:1.5mm">Pak vrať HIGH a spusť program znovu.</p></section>
+
+<section><h2>5. Proč je v obvodu rezistor? Odpověz celou větou.</h2><div class="radek"><i><span class="o">Rezistor brzdí proud. Bez něj by LED dostala moc proudu a spálila by se.</span></i></div></section>
+
+<section class="navic"><h2>Úkol navíc</h2>
+<div>Pod bloky rozbal „Takhle to vypadá v kódu“. Který řádek zapíná LED? Opiš ho:</div><div class="radek"><i><span class="o">digitalWrite(8, HIGH);</span></i></div>
+<div style="margin-top:1.8mm">Vytáhni blok „nastav pin 8 jako výstup“ z programu ven a klikni na Spustit. Co učebna napíše?</div><div class="radek"><i><span class="o">Pin 8 není nastavený jako výstup.</span></i></div>
+<div style="margin-top:1.5mm">Pak blok vrať na místo a spusť program znovu.</div></section>
+
+<div class="jen pozn"><b>Pro učitele.</b> Úkol 2: jinde položené součástky nevadí, důležité je, odkud kam drátky vedou. Rezistor smí být i mezi LED − a GND a drátek může končit v kterémkoli ze tří pinů GND. Úkol 4: učebna v tu chvíli napíše, že LED nesvítí, a to je tu správně. Úkol navíc: bez tohoto bloku Arduino neví, že má pin 8 ovládat, a LED nesvítí. Po vrácení bloku zase svítí.</div>
+<footer style="color:#000"><span id="pata">Lekce: ucebna.weeks.cz → „Zkusit první lekci“, bez registrace</span><span>Weeks učebna</span></footer>
+</div><script>if(new URLSearchParams(location.search).has("reseni")){document.body.classList.add("reseni");typ.textContent="Řešení pro učitele";nadpis.textContent="Rozsviť LEDku: řešení pracovního listu";document.title="Řešení pracovního listu: Rozsviť LEDku (lekce 1)"}</script></body></html>

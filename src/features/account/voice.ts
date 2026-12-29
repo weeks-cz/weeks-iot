@@ -30,7 +30,7 @@ export interface AccountVoice {
 const GUARDIAN: AccountVoice = {
   formal: true,
   nav: { overview: "Přehled", profiles: "Profily dětí", consents: "Souhlasy" },
-  overviewHeading: "Kdo se dneska učí?",
+  overviewHeading: "Jak to jde v učebně",
   profilesHeading: "Profily dětí",
   profilesLead:
     "Každé dítě má svůj postup a své projekty. PIN je nepovinný — hodí se, " +
@@ -43,7 +43,7 @@ const GUARDIAN: AccountVoice = {
 const SELF: AccountVoice = {
   formal: false,
   nav: { overview: "Přehled", profiles: "Můj profil", consents: "Souhlasy" },
-  overviewHeading: "Pokračuj v učení",
+  overviewHeading: "Tvůj postup",
   profilesHeading: "Můj profil",
   profilesLead:
     "Tvůj postup a tvoje projekty. PIN je nepovinný — hodí se, když počítač " +

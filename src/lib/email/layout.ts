@@ -39,7 +39,11 @@ export interface EmailContent {
   heading: string;
   /** Odstavce. Prochází escapováním — HTML se sem nevkládá. */
   paragraphs: string[];
+  /** Odstavce s tučným začátkem, za `paragraphs`. Popisek je včetně dvojtečky. */
+  details?: { label: string; text: string }[];
   button?: EmailButton;
+  /** Věta s odkazem pod tlačítkem. Pro druhou, vedlejší akci. */
+  afterButton?: { text: string; link: { label: string; url: string } };
   /** Drobný text pod tlačítkem, typicky platnost odkazu. */
   footnote?: string;
   /** Druhotný odkaz pod drobným textem, typicky odhlášení. Popisek i URL se escapují. */
@@ -47,7 +51,8 @@ export interface EmailContent {
 }
 
 export function renderEmail(content: EmailContent): string {
-  const { preheader, heading, paragraphs, button, footnote, secondaryLink } = content;
+  const { preheader, heading, paragraphs, details, button, afterButton, footnote, secondaryLink } =
+    content;
 
   const body = paragraphs
     .map(
@@ -55,6 +60,19 @@ export function renderEmail(content: EmailContent): string {
         `<p style="margin:0 0 16px;font-size:16px;line-height:1.6;color:${INK_500};">${escapeHtml(text)}</p>`,
     )
     .join("");
+
+  const detailsHtml = (details ?? [])
+    .map(
+      ({ label, text }) =>
+        `<p style="margin:0 0 16px;font-size:16px;line-height:1.6;color:${INK_500};"><strong style="color:${INK};">${escapeHtml(label)}</strong> ${escapeHtml(text)}</p>`,
+    )
+    .join("");
+
+  const afterButtonHtml = afterButton
+    ? `<p style="margin:8px 0 16px;font-size:16px;line-height:1.6;color:${INK_500};">${escapeHtml(afterButton.text)}
+         <a href="${escapeHtml(afterButton.link.url)}" style="color:${INK};font-weight:600;text-decoration:underline;">${escapeHtml(afterButton.link.label)}</a>
+       </p>`
+    : "";
 
   const buttonHtml = button
     ? `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:24px 0;">
@@ -116,7 +134,9 @@ export function renderEmail(content: EmailContent): string {
             ${escapeHtml(heading)}
           </h1>
           ${body}
+          ${detailsHtml}
           ${buttonHtml}
+          ${afterButtonHtml}
           ${footnoteHtml}
           ${secondaryHtml}
         </td></tr>
@@ -146,8 +166,16 @@ export function renderEmail(content: EmailContent): string {
 export function renderEmailText(content: EmailContent): string {
   const lines = [content.heading, "", ...content.paragraphs];
 
+  for (const { label, text } of content.details ?? []) {
+    lines.push("", `${label} ${text}`);
+  }
+
   if (content.button) {
     lines.push("", `${content.button.label}: ${content.button.url}`);
+  }
+  if (content.afterButton) {
+    const { text, link } = content.afterButton;
+    lines.push("", text, `${link.label}: ${link.url}`);
   }
   if (content.footnote) {
     lines.push("", content.footnote);

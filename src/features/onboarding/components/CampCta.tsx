@@ -41,7 +41,7 @@ export function CampCta({
       <h2 className="heading-3 mb-3">Zatím jezdíme jen v Praze a Karlových Varech</h2>
 
       <p className="mb-5 max-w-prose leading-relaxed text-ink-500">
-        Do vašeho kraje se s táborem zatím nedostaneme. Napište nám ale své město —
+        Do vašeho kraje se s táborem zatím nedostaneme. Napište nám ale své město –
         podle toho, kde je zájem, se rozhodujeme, kam expandovat.
       </p>
 
