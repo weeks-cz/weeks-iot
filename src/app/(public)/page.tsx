@@ -83,7 +83,7 @@ export default async function HomePage({
 }) {
   const params = await searchParams;
 
-  /* Osnovy se čtou serverově a jen s bezpečnými sloupci — RLS by jinak
+  /* Osnovy se čtou serverově a jen s bezpečnými sloupci – RLS by jinak
      nepublikované lekce skryla. Nezveřejněný kurz v seznamu není, takže
      se nikde níž nezapočítá ani neukáže. */
   const courses = await publishedCourses();
@@ -92,7 +92,7 @@ export default async function HomePage({
   const firstLesson = firstPlayableLesson(courses.find((c) => c.slug === "iot") ?? null);
   const startHref = firstLesson ? `/kurz/iot/${firstLesson.slug}` : "/kurz/iot";
 
-  /* Pás pod herem se skládá z názvů lekcí — co v něm běží, to v kurzech
+  /* Pás pod herem se skládá z názvů lekcí – co v něm běží, to v kurzech
      opravdu je. Natvrdo napsaný seznam by dřív nebo později sliboval
      lekci, která neexistuje. */
   const ticker = [
