@@ -159,6 +159,35 @@ describe("nezveřejněný kurz 3", () => {
     expect(JSON.stringify(after)).toContain(FIRST.slug);
   });
 
+  /* Kód jde ven dřív než migrace 017: kurz je v COURSES, ale databáze ho nezná. */
+  it("bez migrace 017 funguje všechno jako dřív", async () => {
+    db.courses = db.courses!.filter((c) => c.slug !== COURSE_3_SLUG);
+    db.lessons = db.lessons!.filter((l) => l.course_id !== `c-${COURSE_3_SLUG}`);
+
+    await expect(course(COURSE_3_SLUG)).rejects.toMatchObject(NOT_FOUND);
+    await expect(lesson(COURSE_3_SLUG, FIRST.slug)).rejects.toMatchObject(NOT_FOUND);
+    expect(await getCourseOutline(COURSE_3_SLUG)).toBeNull();
+    expect(await followUpCourse(COURSE_2_SLUG)).toBeNull();
+
+    const home = renderToStaticMarkup(await HomePage({ searchParams: Promise.resolve({}) }));
+    expect(home).toContain(`/kurz/${COURSE_2_SLUG}`);
+    expectNoTrace(home);
+    const urls = (await sitemap()).map((e) => e.url).join("\n");
+    expect(urls).toContain(`/kurz/${COURSE_2_SLUG}/`);
+    expectNoTrace(urls);
+
+    const data = await getLobbyData(
+      { id: "dite", nick: "Tonda" } as Parameters<typeof getLobbyData>[0],
+      "rodic",
+    );
+    expect(data.stats).toEqual({ lessons: 12, builds: 12, certificates: 2 });
+    expectNoTrace(JSON.stringify(data));
+
+    const overview = (await loadChildOverviews(["dite"])).get("dite");
+    expect(JSON.stringify(overview)).toContain(COURSE_2_SLUG);
+    expectNoTrace(JSON.stringify(overview));
+  });
+
   it("náhled lekcí z kódu na produkci neběží", () => {
     expect(lessonPreviewAllowed({ VERCEL_ENV: "production" })).toBe(false);
   });

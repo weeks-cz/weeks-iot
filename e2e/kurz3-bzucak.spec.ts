@@ -4,10 +4,10 @@ import { wiringProgress } from "./wiring";
 /**
  * Kurz 3, lekce 1 „Bzučák pro dva“ – celý průchod jako dítě.
  *
- * Zapojuje se jen podle blikajících teček: žádná nápověda, žádné „Zapoj za
- * mě“ ani vložené řešení. Program se píše do režimu Kód, protože tažení bloků
- * mezi sebou je závislé na vnitřnostech Blockly; že bloky dají stejný program,
- * hlídají testy lekce.
+ * Zapojuje se jen podle blikajících teček: žádná nápověda ani „Zapoj za mě“.
+ * Hotový program se vloží do režimu Kód – skládání z bloků tenhle test
+ * NEzkouší (tažení závisí na vnitřnostech Blockly); že bloky dají stejný
+ * program, hlídají testy lekce.
  *
  * Běží na `/nahled` (kurz je skrytý a náhled databázi nepotřebuje) a zahodí
  * každý zápis.
@@ -104,11 +104,14 @@ for (const [name, viewport, touch] of [
       for (let step = PLACES.length; step < total; step++) {
         await page.waitForTimeout(350); // výřez dojíždí k dalšímu kroku
         await centreSurface();
+        await expect.poll(async () => (await dots(page)).length).toBeGreaterThan(0);
         const from = (await dots(page))[0]!;
         await tap(from.x, from.y);
         await expect(page.getByRole("button", { name: /^Zrušit drátek/ })).toHaveCount(1);
         await page.waitForTimeout(350);
-        const to = (await dots(page)).find((d) => d.comp !== from.comp)!;
+        const target = async () => (await dots(page)).find((d) => d.comp !== from.comp);
+        await expect.poll(target).toBeTruthy();
+        const to = (await target())!;
         await tap(to.x, to.y);
         await expect.poll(() => done(page)).toBe(step + 1);
       }
