@@ -163,7 +163,7 @@ describe("CourseFinale — čísla a tábor", () => {
   });
 });
 
-describe("CourseFinale — navazující kurz", () => {
+describe("CourseFinale – navazující kurz", () => {
   const next = { href: "/kurz/iot-2", title: "Elektronika a IoT 2" };
 
   it("dokud kurz 2 není zveřejněný, zůstává „Další kurz chystáme“", () => {
