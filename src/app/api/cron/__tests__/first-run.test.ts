@@ -79,10 +79,10 @@ const request = (id: string, createdAt: Date, over: Row = {}): Row => ({
 });
 const before = (days: number, now = FIRST_RUN) => new Date(now.getTime() - days * DAY);
 
-const run = async () =>
+const run = async (query = "") =>
   (
     await GET(
-      new Request("https://ucebna.example/api/cron/email-sequence/", {
+      new Request(`https://ucebna.example/api/cron/email-sequence/${query}`, {
         headers: { authorization: "Bearer cron" },
       }),
     )
@@ -137,6 +137,22 @@ describe("první běh po opravě cesty cronu", () => {
     await run();
     expect(await run()).toMatchObject({ sent: 0, missed: 0 });
     expect(send).not.toHaveBeenCalled();
+  });
+
+  it("dryRun=1 ukáže stejné počty, ale nic neodešle a nezmění", async () => {
+    tables.device_link_requests = [
+      request("1", before(3)),
+      request("2", before(95), { marketing_consent: false }),
+    ];
+    const snapshot = JSON.stringify(tables);
+    expect(await run("?dryRun=1")).toMatchObject({
+      dryRun: true,
+      sent: 0,
+      missed: 52,
+      deviceLink: { reminded: 1, anonymized: 1 },
+    });
+    expect(send).not.toHaveBeenCalled();
+    expect(JSON.stringify(tables)).toBe(snapshot);
   });
 
   it("sekvence začne jen účtům, které jsou v okně kroku", async () => {
