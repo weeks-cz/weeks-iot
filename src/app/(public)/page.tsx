@@ -5,7 +5,9 @@ import { ButtonLink } from "@/components/ui/Button";
 import { Alert, MonoLabel } from "@/components/ui/Surface";
 import { HeroCircuit } from "@/components/landing/HeroCircuit";
 import { SITE } from "@/lib/site";
-import { firstPlayableLesson, followUpCourse, getCourseOutline } from "@/features/courses/queries";
+import { HomeCourse } from "@/features/courses/components/HomeCourse";
+import { firstPlayableLesson, publishedCourses } from "@/features/courses/queries";
+import { coursesLabel, courseTotals, hoursLabel, lessonsLabel } from "@/features/courses/totals";
 
 export const metadata: Metadata = {
   /* `absolute` schválně: kořenový layout má šablonu "%s | Weeks Učebna",
@@ -52,7 +54,7 @@ const KROKY = [
  * Pro rodiče. Jen to, co učebna opravdu dělá a co se dá ukázat —
  * stejné pravidlo jako pás „Co máte jisté" na weeks.cz.
  */
-const JISTOTY = [
+const jistoty = (lessonCount: number) => [
   {
     icon: Baby,
     title: "Do 15 let zakládá účet rodič",
@@ -63,14 +65,16 @@ const JISTOTY = [
   {
     icon: Gift,
     title: "Lekce jsou zdarma",
-    body: "Celý kurz, bez platební zdi mezi dítětem a obsahem. První lekce nechce ani účet.",
+    body:
+      (lessonCount >= 5 ? `Všech ${lessonsLabel(lessonCount)}` : "Všechny") +
+      ", bez platební zdi mezi dítětem a obsahem. První nechce ani účet.",
   },
   {
     icon: ShieldCheck,
     title: "Minimum údajů",
     body: "Přezdívka a datum narození dítěte. Žádné jméno, adresa ani fotografie.",
   },
-] as const;
+];
 
 export default async function HomePage({
   searchParams,
@@ -79,24 +83,23 @@ export default async function HomePage({
 }) {
   const params = await searchParams;
 
-  /* Osnova se čte serverově a jen s bezpečnými sloupci — RLS by jinak
-     nepublikované lekce skryla a kurz by vypadal jako jediná lekce. */
-  const [outline, nextCourse] = await Promise.all([
-    getCourseOutline("iot"),
-    /* Kurz 2 se ukáže, jen když je zveřejněný; do té doby stránka beze změny. */
-    followUpCourse("iot").catch((error: unknown) => {
-      console.error("[home] navazující kurz se nenačetl", error);
-      return null;
-    }),
-  ]);
-  const lessons = outline?.lessons ?? [];
-  const firstLesson = firstPlayableLesson(outline);
+  /* Osnovy se čtou serverově a jen s bezpečnými sloupci — RLS by jinak
+     nepublikované lekce skryla. Nezveřejněný kurz v seznamu není, takže
+     se nikde níž nezapočítá ani neukáže. */
+  const courses = await publishedCourses();
+  const totals = courseTotals(courses);
+  const hours = hoursLabel(totals.minutes);
+  const firstLesson = firstPlayableLesson(courses.find((c) => c.slug === "iot") ?? null);
   const startHref = firstLesson ? `/kurz/iot/${firstLesson.slug}` : "/kurz/iot";
 
-  /* Pás pod herem se skládá z názvů lekcí — co v něm běží, to v kurzu
+  /* Pás pod herem se skládá z názvů lekcí — co v něm běží, to v kurzech
      opravdu je. Natvrdo napsaný seznam by dřív nebo později sliboval
      lekci, která neexistuje. */
-  const ticker = [...lessons.filter((l) => l.isPublished).map((l) => l.title), "Bloky i kód", "Běží v prohlížeči"];
+  const ticker = [
+    ...courses.flatMap((c) => c.lessons.filter((l) => l.isPublished).map((l) => l.title)),
+    "Bloky i kód",
+    "Běží v prohlížeči",
+  ];
 
   return (
     <main>
@@ -121,7 +124,17 @@ export default async function HomePage({
         <div className="section-container relative grid items-center gap-12 py-16 sm:py-20 lg:grid-cols-12 lg:py-24">
           <div className="lg:col-span-7">
             <p className="mb-5 font-mono text-xs font-semibold uppercase tracking-[0.2em] text-accent-400">
-              Online učebna Weeks · pro děti od 9 let
+              {/* Dvě části po jednom řádku: na telefonu se zalomí mezi nimi. */}
+              <span className="inline-block">Učebna pro děti od{"\u00a0"}9{"\u00a0"}let</span>
+              {totals.lessons > 0 && (
+                <>
+                  {" "}
+                  <span className="hidden sm:inline">· </span>
+                  <span className="inline-block">
+                    {`${coursesLabel(totals.courses)}, ${lessonsLabel(totals.lessons)} zdarma`}
+                  </span>
+                </>
+              )}
             </p>
 
             <h1 className="heading-1 mb-6 text-balance text-paper">
@@ -176,19 +189,27 @@ export default async function HomePage({
               </Link>
             </p>
 
-            <dl className="mt-10 flex flex-wrap gap-x-10 gap-y-4 border-t border-paper/15 pt-6">
-              <div>
-                <dt className="mono-label-dark mb-1">Kurz</dt>
-                <dd className="font-display text-lg font-semibold">
-                  {outline?.title ?? "Elektronika a IoT"}
-                </dd>
-              </div>
-              {lessons.length > 0 && (
+            <dl className="mt-10 flex flex-wrap gap-x-6 gap-y-4 sm:gap-x-10 border-t border-paper/15 pt-6">
+              {totals.lessons > 0 && (
+                <>
+                  <div>
+                    <dt className="mono-label-dark mb-1">Kurzů</dt>
+                    <dd className="font-display text-lg font-semibold tabular-nums">
+                      {totals.courses}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="mono-label-dark mb-1">Lekcí</dt>
+                    <dd className="font-display text-lg font-semibold tabular-nums">
+                      {totals.lessons}
+                    </dd>
+                  </div>
+                </>
+              )}
+              {hours && (
                 <div>
-                  <dt className="mono-label-dark mb-1">Lekcí</dt>
-                  <dd className="font-display text-lg font-semibold tabular-nums">
-                    {lessons.length}
-                  </dd>
+                  <dt className="mono-label-dark mb-1">Celkem</dt>
+                  <dd className="font-display text-lg font-semibold">{hours}</dd>
                 </div>
               )}
               <div>
@@ -229,7 +250,11 @@ export default async function HomePage({
         aria-hidden="true"
         className="overflow-hidden border-b border-ink bg-cta-400 py-2.5 text-ink"
       >
-        <div className="ticker-track flex whitespace-nowrap font-mono text-xs font-semibold uppercase tracking-[0.25em]">
+        {/* Doba podle počtu položek, ať delší pás neběží rychleji. */}
+        <div
+          className="ticker-track flex whitespace-nowrap font-mono text-xs font-semibold uppercase tracking-[0.25em]"
+          style={{ animationDuration: `${ticker.length * 3.5}s` }}
+        >
           {[0, 1].map((copy) => (
             <span key={copy} className="flex shrink-0 items-center">
               {ticker.map((item) => (
@@ -287,85 +312,18 @@ export default async function HomePage({
         </div>
       </section>
 
-      {/* ── Kurz ─────────────────────────────────────────────────────── */}
+      {/* ── Kurzy ────────────────────────────────────────────────────── */}
       <section className="border-y border-ink bg-paper-soft">
-        <div className="section-container grid gap-10 py-16 sm:py-24 lg:grid-cols-12">
-          <div className="lg:col-span-4">
-            <div className="lg:sticky lg:top-24">
-              <MonoLabel className="mb-3">Kurz 1</MonoLabel>
-              <h2 className="heading-2 mb-4 text-balance">
-                {outline?.title ?? "Elektronika a IoT"}
-              </h2>
-              {outline?.summary && (
-                <p className="leading-relaxed text-ink-500">{outline.summary}</p>
-              )}
-            </div>
-          </div>
-
-          {/* Publikovaná lekce je celá odkaz. Řádek s hover efektem, na
-              který se nedá kliknout, působí rozbitě. */}
-          <ol className="divide-y divide-ink/10 overflow-hidden rounded-md border border-ink bg-white shadow-hard lg:col-span-8">
-            {lessons.map((lesson) => {
-              const isStart = lesson.id === firstLesson?.id;
-              const body = (
-                <div className="flex items-start gap-5 p-5 sm:p-6">
-                  <span className="w-10 shrink-0 font-mono text-2xl font-semibold tabular-nums text-ink-300">
-                    {String(lesson.orderIndex).padStart(2, "0")}
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <div className="mb-1 flex flex-wrap items-center gap-x-3 gap-y-1">
-                      <h3 className="font-display text-lg font-semibold text-ink">
-                        {lesson.title}
-                      </h3>
-                      {isStart && (
-                        <span className="rounded-sm border border-cta-600 bg-cta-50 px-2 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-cta-800">
-                          Začni tady · bez účtu
-                        </span>
-                      )}
-                      {!lesson.isPublished && (
-                        <span className="font-mono text-xs text-ink-300">připravujeme</span>
-                      )}
-                    </div>
-                    {lesson.summary && (
-                      <p className="leading-relaxed text-ink-500">{lesson.summary}</p>
-                    )}
-                  </div>
-                  {lesson.estimatedMinutes && (
-                    <span className="hidden shrink-0 font-mono text-xs text-ink-300 sm:block">
-                      {lesson.estimatedMinutes} min
-                    </span>
-                  )}
-                </div>
-              );
-
-              return (
-                <li key={lesson.id}>
-                  {lesson.isPublished ? (
-                    <Link
-                      href={`/kurz/iot/${lesson.slug}`}
-                      className="group block transition-colors hover:bg-accent-50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ink"
-                    >
-                      {body}
-                    </Link>
-                  ) : (
-                    <div className="opacity-60">{body}</div>
-                  )}
-                </li>
-              );
-            })}
-          </ol>
-
-          {nextCourse && (
-            <div className="flex flex-col gap-4 rounded-md border border-ink bg-white p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6 lg:col-span-8 lg:col-start-5">
-              <div>
-                <MonoLabel className="mb-1">Kurz 2 · navazuje</MonoLabel>
-                <p className="font-display text-lg font-semibold text-ink">{nextCourse.title}</p>
-              </div>
-              <ButtonLink href={nextCourse.href} variant="outline" className="shrink-0">
-                Prohlédnout kurz <ArrowRight aria-hidden="true" className="size-4" />
-              </ButtonLink>
-            </div>
-          )}
+        <div className="section-container flex flex-col gap-16 py-16 sm:gap-24 sm:py-24">
+          {courses.map((course, i) => (
+            <HomeCourse
+              key={course.id}
+              outline={course}
+              position={i + 1}
+              total={courses.length}
+              startLessonId={firstLesson?.id}
+            />
+          ))}
         </div>
       </section>
 
@@ -378,7 +336,7 @@ export default async function HomePage({
           <h2 className="heading-2 mb-12 text-balance">Co máte jisté</h2>
 
           <div className="grid gap-10 md:grid-cols-3 md:gap-8">
-            {JISTOTY.map((item) => (
+            {jistoty(totals.lessons).map((item) => (
               <div key={item.title}>
                 <div className="mb-5 flex h-16 w-16 items-center justify-center rounded-md border border-trust-600 bg-white text-trust-600">
                   <item.icon className="h-8 w-8" aria-hidden="true" />

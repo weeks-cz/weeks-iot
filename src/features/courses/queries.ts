@@ -1,6 +1,6 @@
 import "server-only";
 import { createClient, createServiceClient } from "@/lib/supabase/server";
-import { COURSE_2_SLUG } from "@/features/lessons/content";
+import { COURSES, COURSE_2_SLUG } from "@/features/lessons/content";
 
 /**
  * Osnova kurzu pro veřejné stránky.
@@ -72,6 +72,23 @@ export async function getCourseOutline(slug: string): Promise<CourseOutline | nu
     lessons: mapped,
     publishedCount: mapped.filter((l) => l.isPublished).length,
   };
+}
+
+/**
+ * Osnovy všech zveřejněných kurzů s aspoň jednou otevřenou lekcí, v pořadí
+ * registru `COURSES`. Skrytý kurz tu není, i když má lekce publikované.
+ * Když se jeden kurz nenačte, ostatní zůstanou.
+ */
+export async function publishedCourses(): Promise<CourseOutline[]> {
+  const outlines = await Promise.all(
+    Object.keys(COURSES).map((slug) =>
+      getCourseOutline(slug).catch((error: unknown) => {
+        console.error(`[courses] osnova kurzu ${slug} se nenačetla`, error);
+        return null;
+      }),
+    ),
+  );
+  return outlines.filter((o): o is CourseOutline => o !== null && o.publishedCount > 0);
 }
 
 /** První lekce, kterou jde otevřít. Cíl tlačítka „Zkusit zdarma". */
