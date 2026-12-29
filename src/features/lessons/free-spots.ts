@@ -22,11 +22,35 @@ export function usableEnds(
   circuit: Circuit,
   refs: PinRef[],
   taken: ReadonlySet<string> = occupiedSockets(circuit),
+  /* Druhý konec drátku. Náhradních míst bývá hodně (celá lišta, nožičky
+     tří součástek) a blikat všechna mate – nechají se ta nejbližší. */
+  near: PinRef[] = [],
 ): { pins: PinRef[]; sameNet: boolean } {
   const open = refs.filter((r) => !taken.has(pinKey(r.compId, r.pinName)));
   if (open.length > 0 || refs.length === 0) return { pins: open, sameNet: false };
-  const alt = sameNetSpots(circuit, refs, taken);
+  const spots = sameNetSpots(circuit, refs, taken);
+  /* Dírky jsou si rovné (kterákoli na liště), nožička se ukáže jen jedna:
+     čtyři blikající nožičky na čtyřech součástkách vypadají jako úkol
+     spojit je mezi sebou. */
+  const onBoard = spots[0] && circuit.comps.find((c) => c.id === spots[0]!.compId)?.type === "breadboard-half";
+  const alt = nearest(circuit, spots, near, onBoard ? MAX_SAME_NET_SPOTS : 1);
   return alt.length > 0 ? { pins: alt, sameNet: true } : { pins: refs, sameNet: false };
+}
+
+const MAX_SAME_NET_SPOTS = 3;
+
+function nearest(circuit: Circuit, spots: PinRef[], near: PinRef[], limit: number): PinRef[] {
+  const pos = (ref: PinRef) => {
+    const comp = circuit.comps.find((c) => c.id === ref.compId);
+    return comp ? resolvePinPosition(comp, ref.pinName) : null;
+  };
+  const anchors = near.map(pos).filter((p): p is { x: number; y: number } => p !== null);
+  if (anchors.length === 0) return spots.slice(0, limit);
+  const dist = (ref: PinRef) => {
+    const p = pos(ref);
+    return p ? Math.min(...anchors.map((a) => Math.hypot(a.x - p.x, a.y - p.y))) : Infinity;
+  };
+  return [...spots].sort((a, b) => dist(a) - dist(b)).slice(0, limit);
 }
 
 /**

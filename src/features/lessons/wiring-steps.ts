@@ -158,8 +158,8 @@ export function wiringSteps(circuit: Circuit, spec: WiringSpec): WiringStep[] {
 
   /* Blikat má jen to, kam se drátek opravdu zapíchne (viz `usableEnds`). */
   const taken = occupiedSockets(circuit);
-  const ends = (refs: PinRef[], done: boolean) =>
-    done ? { pins: refs, sameNet: false } : usableEnds(circuit, refs, taken);
+  const ends = (refs: PinRef[], done: boolean, near: PinRef[] = []) =>
+    done ? { pins: refs, sameNet: false } : usableEnds(circuit, refs, taken, near);
   const withNote = (detail: string | undefined, ...sides: { sameNet: boolean }[]) =>
     sides.some((s) => s.sameNet) ? [detail, SAME_NET_NOTE].filter(Boolean).join(" ") : detail;
 
@@ -236,8 +236,8 @@ export function wiringSteps(circuit: Circuit, spec: WiringSpec): WiringStep[] {
 
     /* Spoj bez mezičlánku je jeden drátek a jeden krok. */
     if (via.length === 0) {
-      const a = ends(fromPins, satisfied);
-      const b = ends(toPins, satisfied);
+      const a = ends(fromPins, satisfied, toPins);
+      const b = ends(toPins, satisfied, a.pins);
       steps.push(
         connectStep({
           instruction: `${fromWhat} → ${toWhat}`,
@@ -274,7 +274,7 @@ export function wiringSteps(circuit: Circuit, spec: WiringSpec): WiringStep[] {
           ),
       );
 
-    const firstFrom = ends(fromPins, firstDone);
+    const firstFrom = ends(fromPins, firstDone, viaPins);
     steps.push(
       connectStep({
         instruction: `${fromWhat} → ${viaLabel}`,
@@ -314,7 +314,7 @@ export function wiringSteps(circuit: Circuit, spec: WiringSpec): WiringStep[] {
         )
       : [];
 
-    const secondTo = ends(toPins, satisfied);
+    const secondTo = ends(toPins, satisfied, freePins.length > 0 ? freePins : viaPins);
     steps.push(
       connectStep({
         instruction: `${viaLabel} → ${toWhat}`,
