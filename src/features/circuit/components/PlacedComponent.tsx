@@ -111,7 +111,11 @@ export function PlacedComponent({
         e.stopPropagation();
         onPress?.(comp.id, true);
 
-        const release = () => {
+        /* Jen prst, který tlačítko drží. Dva hráči mačkají dvě tlačítka
+           najednou a zvednutí jednoho prstu nesmí pustit i to druhé. */
+        const held = e.pointerId;
+        const release = (ev: PointerEvent) => {
+          if (ev.pointerId !== held) return;
           onPress?.(comp.id, false);
           window.removeEventListener("pointerup", release);
           window.removeEventListener("pointercancel", release);
