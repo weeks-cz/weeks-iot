@@ -186,6 +186,21 @@ export function markLessonCompleted(
   return write({ ...session, lessons });
 }
 
+/**
+ * Zapomene jednu lekci, kterou už drží účet.
+ *
+ * Volat AŽ po potvrzeném zápisu, stejně jako `clearAnonSession`. Ostatní
+ * lekce zůstávají: můžou patřit sourozenci a o těch rozhoduje rodič.
+ */
+export function forgetLesson(courseSlug: string, lessonSlug: string): void {
+  const session = readAnonSession();
+  if (!session) return;
+  const lessons = session.lessons.filter(
+    (l) => l.courseSlug !== courseSlug || l.lessonSlug !== lessonSlug,
+  );
+  if (lessons.length !== session.lessons.length) write({ ...session, lessons });
+}
+
 export function hasCompletedAnyLesson(session: AnonSession | null): boolean {
   return Boolean(session?.lessons.some((l) => l.completedAt));
 }
