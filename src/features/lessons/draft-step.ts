@@ -2,6 +2,7 @@ import type { Circuit } from "@/features/circuit/types";
 import type { LessonStep } from "@/features/lobby/model";
 import type { LessonDraft } from "./draft";
 import type { Lesson } from "./types";
+import { sameCode } from "./same-code";
 import { lessonSeedCircuit } from "./seed-circuit";
 import { currentStep, wiringSteps } from "./wiring-steps";
 
@@ -23,7 +24,7 @@ export function draftStep(lesson: Lesson, draft: LessonDraft | null): LessonStep
 
   const wiringDone = currentStep(wiringSteps(draft.circuit, lesson.wiring)) === null;
   if (wiringDone) {
-    const codeChanged = draft.code !== lesson.starterCode;
+    const codeChanged = !sameCode(draft.code, lesson.starterCode);
     const blocksChanged =
       draft.blocks !== undefined && !sameContent(draft.blocks, lesson.blocks.starter);
     /* Obvod, který je hotový už ve výchozím stavu, na program neukazuje —

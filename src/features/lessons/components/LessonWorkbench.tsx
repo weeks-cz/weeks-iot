@@ -29,6 +29,7 @@ import { applyStep } from "../apply-step";
 import { clearDraft, loadDraft, saveDraft } from "../draft";
 import { draftStep } from "../draft-step";
 import { runLessonChecks, type LessonRunResult } from "../run-check";
+import { sameCode } from "../same-code";
 import { lessonSeedCircuit } from "../seed-circuit";
 import { vocabularyFor } from "../vocabulary";
 import { currentStep, wiringSteps } from "../wiring-steps";
@@ -205,7 +206,7 @@ export function LessonWorkbench({
     /* Netknutá lekce se neukládá — jinak by se konceptem stalo i to, že
        ji dítě jen otevřelo a zavřelo. */
     const untouched =
-      code === lesson.starterCode && circuit === seed && blocks === lesson.blocks.starter;
+      sameCode(code, lesson.starterCode) && circuit === seed && blocks === lesson.blocks.starter;
     if (!restored.current && untouched) return;
     saveDraft(lesson.slug, { code, circuit, blocks }, profileId);
   }, [lesson.slug, profileId, lesson.starterCode, lesson.blocks.starter, code, circuit, blocks, seed]);
@@ -244,7 +245,7 @@ export function LessonWorkbench({
   }
 
   function switchToBlocks(confirmed = false) {
-    const edited = generatedCode === null ? code !== lesson.starterCode : code !== generatedCode;
+    const edited = !sameCode(code, generatedCode ?? lesson.starterCode);
     if (edited && !confirmed) {
       setConfirmBlocks(true);
       return;

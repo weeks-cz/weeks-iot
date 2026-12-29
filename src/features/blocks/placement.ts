@@ -6,7 +6,8 @@
  * neviděl, protože ležely přesně pod jinými.
  *
  * Hledá se volné místo odspoda: nahoře je program, do kterého se bloky
- * přetahují, a ten má zůstat odkrytý.
+ * přetahují, a ten má zůstat odkrytý. Volající předává plochu BEZ posuvníků:
+ * blok pod nimi by prst nechytil.
  */
 
 export interface Box {

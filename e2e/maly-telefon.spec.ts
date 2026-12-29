@@ -150,6 +150,41 @@ test.describe("nízký telefon", () => {
   });
 });
 
+/* Nový blok ležel spodkem pod vodorovným posuvníkem plochy. Kdo ho chytil
+   za střed nebo níž, chytil posuvník a blok zůstal ležet. */
+for (const viewport of [PHONE.viewport, { width: 390, height: 844 }]) {
+  test.describe(`nový blok ${viewport.width}×${viewport.height}`, () => {
+    test.use({ ...PHONE, viewport });
+
+    test("jde chytit za střed i za spodní část", async ({ page }) => {
+      test.setTimeout(120_000);
+      await openProgram(page);
+      const chips = page.getByRole("list", { name: "Bloky" }).getByRole("button");
+      await expect(chips.first()).toBeVisible({ timeout: 20_000 });
+      const blocks = page.locator(".blocklyBlockCanvas > .blocklyDraggable");
+      const missed: string[] = [];
+      for (let i = 0; i < (await chips.count()); i++) {
+        for (const part of [0.5, 0.7]) {
+          await chips.nth(i).tap();
+          await expect(blocks).toHaveCount(2);
+          await settled(page);
+          const box = (await blocks.last().locator(".blocklyPath").first().boundingBox())!;
+          const trash = (await page.locator(".blocklyTrash").boundingBox())!;
+          const bin: [number, number] = [trash.x + trash.width / 2, trash.y + trash.height / 2];
+          // Vysoký blok má uprostřed díru na příkazy, drží se za levý okraj.
+          const x = box.x + (box.height > 60 ? 6 : 14);
+          await touchDrag(page, [x, box.y + box.height * part], bin);
+          if ((await blocks.count()) === 1) continue;
+          missed.push(`${await chips.nth(i).innerText()} v ${part * 100} %`);
+          await touchDrag(page, [x, box.y + 8], bin);
+          await expect(blocks).toHaveCount(1);
+        }
+      }
+      expect(missed).toEqual([]);
+    });
+  });
+}
+
 test.describe("tablet", () => {
   test.use({ viewport: { width: 820, height: 1180 }, hasTouch: true, isMobile: true });
 

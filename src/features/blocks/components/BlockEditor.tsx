@@ -203,13 +203,16 @@ export function BlockEditor({ initial, palette, onChange, pushState, height = 46
     void Blockly.renderManagement.finishQueuedRenders().then(() => {
       if (placed.isDisposed()) return;
       const view = ws.getMetricsManager().getViewMetrics(true);
+      /* Posuvníky leží přes spodní a pravý okraj plochy a berou dotyk
+         blokům pod sebou. Lupa je nezmenšuje, proto přepočet měřítkem. */
+      const bar = Blockly.Scrollbar.scrollbarThickness / ws.scale;
       const spot = freeSpot(
         placed.getHeightWidth(),
         {
           left: view.left,
           top: view.top,
-          right: view.left + view.width,
-          bottom: view.top + view.height,
+          right: view.left + view.width - bar,
+          bottom: view.top + view.height - bar,
         },
         ws
           .getTopBlocks(false)
