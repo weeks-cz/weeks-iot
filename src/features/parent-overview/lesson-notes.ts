@@ -79,6 +79,11 @@ export const LESSON_NOTES: Readonly<Record<string, LessonNote>> = {
     built: "chytrá lampička",
     ask: "Co rozhoduje, jestli lampička svítí, a co jak moc?",
   },
+  "bzucak-pro-dva": {
+    skill: "Rozlišit v programu dvě tlačítka a každému dát jiný tón",
+    built: "bzučák pro dva hráče",
+    ask: "Čí tón hraje, když tlačítka drží oba hráči, a proč?",
+  },
 };
 
 export function lessonNote(slug: string): LessonNote | null {

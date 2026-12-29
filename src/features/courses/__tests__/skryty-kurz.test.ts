@@ -49,6 +49,7 @@ import LessonPage from "@/app/(public)/kurz/[slug]/[lekce]/page";
 import { followUpCourse, getCourseOutline, publicCoursePaths } from "../queries";
 import { COURSES, COURSE_2_SLUG, COURSE_3_SLUG } from "@/features/lessons/content";
 import { getLobbyData } from "@/features/lobby/queries";
+import { loadChildOverviews } from "@/features/parent-overview/queries";
 import { lessonPreviewAllowed } from "@/features/lessons/preview";
 import { renderToStaticMarkup } from "react-dom/server";
 
@@ -145,6 +146,17 @@ describe("nezveřejněný kurz 3", () => {
     expect(data.collection.map((c) => c.course.slug)).toEqual(["iot", COURSE_2_SLUG]);
     expect(data.stats).toEqual({ lessons: 12, builds: 12, certificates: 2 });
     expectNoTrace(JSON.stringify(data));
+  });
+
+  it("přehled pro rodiče ho vynechá, i když je v COURSES", async () => {
+    const overview = (await loadChildOverviews(["dite"])).get("dite");
+    expect(overview).toBeTruthy();
+    expect(JSON.stringify(overview)).toContain(COURSE_2_SLUG);
+    expectNoTrace(JSON.stringify(overview));
+
+    publish(COURSE_3_SLUG, true);
+    const after = (await loadChildOverviews(["dite"])).get("dite");
+    expect(JSON.stringify(after)).toContain(FIRST.slug);
   });
 
   it("náhled lekcí z kódu na produkci neběží", () => {

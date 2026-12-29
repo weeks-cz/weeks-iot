@@ -3,7 +3,7 @@ import { campOfferFor } from "@/features/camp/offer";
 import { CERTIFICATES } from "@/features/certificates/content";
 import { earnedCertificate } from "@/features/certificates/eligibility";
 import type { EarnedCertificate } from "@/features/certificates/queries";
-import { COURSES } from "@/features/lessons/content";
+import { COURSES, COURSE_2_SLUG } from "@/features/lessons/content";
 import { applyStep } from "@/features/lessons/apply-step";
 import { referenceCircuit } from "@/features/lessons/reference-circuit";
 import { lessonSeedCircuit } from "@/features/lessons/seed-circuit";
@@ -210,7 +210,11 @@ function builtCircuit(lesson: Lesson): Circuit {
 }
 
 export function previewAccount(state: PreviewState) {
-  const courseEntries = Object.entries(COURSES).filter(([slug]) => slug === "iot" || state.course2);
+  /* Náhled hraje databázi: zveřejněný je kurz 1 a podle stavu kurz 2. Další
+     kurzy v kódu (kurz 3) zveřejněné nejsou, v účtu by tedy nebyly. */
+  const courseEntries = Object.entries(COURSES).filter(
+    ([slug]) => slug === "iot" || (slug === COURSE_2_SLUG && state.course2),
+  );
   const courses: OverviewCourseInput[] = courseEntries.map(([slug, lessons]) => ({
     slug,
     title: COURSE_TITLES[slug] ?? slug,
