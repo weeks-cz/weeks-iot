@@ -71,6 +71,14 @@ hlavičku nevidí a postup se nezapisuje (`needsChildProfile`).
 **Anonym měří stejně jako přihlášený.** Bez `lesson_start` od anonyma
 neexistuje jmenovatel hlavní metriky a brána 1 se nedá vyhodnotit.
 
+**`lesson_start` je otevřená stránka, ne začátek.** Vyrobí ho i robot, který umí
+JavaScript. Kdo opravdu začal, říká `lesson_engaged` (první klepnutí nebo tah);
+kam došel, `lesson_step` (`lessons/milestones.ts`) a `lesson_run`. Tyhle tři se
+posílají JEN u nepřihlášených (`ANONYMOUS_ONLY_EVENTS`): souhlasy účtu kroky
+neuvádějí. Kdo je chce i u účtů, mění znění souhlasu a verzi. Zásady slibují,
+že o zařízení nic dalšího neukládáme – mobil/počítač do událostí nepatří.
+Testy v prohlížeči musí blokovat `/rest/v1/`: preview i lokál míří na produkci.
+
 **Odemykání obsahu za hvězdičky se nezavádí.** Je to překážka postavená přímo
 do metriky, kterou maximalizujeme.
 
@@ -139,6 +147,10 @@ kontroly, které vzorové řešení neprojde, a startovní kód, co se nepřelo�
   musí propagovat zvlášť (`conductivePairs` v `simulate.ts`).
 - **Ikony v `public/cad/palette/` jsou prázdné 1×1 pixely.** Paleta místo nich
   kreslí skutečnou Wokwi součástku. Nespoléhej na `spec.paletteIcon`.
+- **`click` po tahu z palety do plochy nedorazí** (jde společnému předkovi, na
+  dotyku vůbec). Příznak `justDropped` proto ruší i další `pointerdown`.
+- **`touch-pan-x sm:touch-pan-y` se v Tailwindu 4 sčítá**, nepřepisuje. Tah pak
+  prohlížeč zruší (`pointercancel`). Piš `[touch-action:…]`.
 - **Prohlížeč pošle po každém tahu ještě `click`.** Bez měření vzdálenosti
   gesta začne posun součástky zároveň kreslit drátek.
 - **Zapíchnutí do breadboardu spojuje podle POLOHY.** Piny na téže souřadnici

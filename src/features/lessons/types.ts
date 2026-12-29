@@ -91,6 +91,13 @@ export interface Lesson {
 
   /** Zadání. Krátké odstavce, žádná zeď textu. */
   brief: string[];
+  /**
+   * Krátký začátek: úvod a součástky na jedné obrazovce, tlačítko do
+   * zapojování hned pod první větou a vysvětlení až pod ním. Jen pro první
+   * lekci – dvě obrazovky čtení před prvním klepnutím měly tlačítko pod
+   * okrajem na notebooku i na telefonu.
+   */
+  quickStart?: string;
   /** Nová věc, kterou lekce zavádí. Vysvětlená jednou a pořádně. */
   concept: { title: string; body: string } | null;
 

@@ -165,6 +165,16 @@ export default async function HomePage({
                 Jak to funguje
               </a>
             </div>
+            {/* Ze skupin a reklam přichází rodič na telefonu; lekce je pro dítě
+                u počítače. Odkaz na počítač umí `/pro-rodice`. */}
+            <p className="mt-3 sm:hidden">
+              <Link
+                href="/pro-rodice"
+                className="inline-flex min-h-11 items-center font-semibold text-paper underline decoration-paper/40 underline-offset-4"
+              >
+                Jste rodič? Pošleme vám odkaz na počítač
+              </Link>
+            </p>
 
             <dl className="mt-10 flex flex-wrap gap-x-10 gap-y-4 border-t border-paper/15 pt-6">
               <div>
@@ -188,7 +198,7 @@ export default async function HomePage({
             </dl>
           </div>
 
-          {/* Místo fotky obvod z první lekce, který opravdu bliká —
+          {/* Místo fotky obvod z první lekce s rozsvícenou LED –
               přesně to, co dítě za dvacet minut postaví. Neinteraktivní:
               kdo na něj klikne, má skončit v lekci, ne v ukázce. */}
           <div className="lg:col-span-5">
@@ -405,7 +415,7 @@ export default async function HomePage({
         <div className="section-container relative flex flex-col items-start gap-8 py-16 sm:py-20 lg:flex-row lg:items-center lg:justify-between">
           <div>
             <h2 className="heading-2 mb-3 max-w-xl text-balance text-ink">
-              Za dvacet minut ti bude blikat první LEDka
+              Za dvacet minut ti bude svítit první LEDka
             </h2>
             <p className="text-lg text-ink/75">Bez účtu, bez instalace. Stačí prohlížeč.</p>
           </div>

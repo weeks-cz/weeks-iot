@@ -1,6 +1,7 @@
 import "server-only";
 import { createServiceClient } from "@/lib/supabase/server";
 import { TARGET_MAX_AGE, TARGET_MIN_AGE } from "@/features/onboarding/schema";
+import { actor, firstLessonActors } from "./first-lesson";
 import { summarizeDeviceLink, type DeviceLinkStats } from "./device-link-stats";
 
 /**
@@ -66,7 +67,10 @@ export interface MetricsSnapshot {
   range: Range;
   registered: StatValue;
   inTargetGroup: StatValue;
+  /** Dokončili / OTEVŘELI lekci 1. Jmenovatel obsahuje i roboty. */
   lessonCompletion: StatValue;
+  /** Dokončili / ZAČALI (první skutečná akce), jen bez přihlášení. Od nasazení `lesson_engaged`. */
+  engagedCompletion: StatValue;
   weeklyReturn: StatValue;
   funnel: FunnelStage[];
   bySource: BarItem[];
@@ -145,14 +149,8 @@ export async function getMetrics(range: Range): Promise<MetricsSnapshot> {
   /* ── Hlavní metrika brány ───────────────────────────────────────────────
      Jmenovatel MUSÍ zahrnout anonymy — to je celý nález N4. Proto se
      počítá z událostí, ne z tabulky progress. */
-  const actor = (e: { anon_id: string | null; parent_id: string | null }) =>
-    e.anon_id ?? e.parent_id ?? "";
-  const startedFirst = new Set(
-    ev.filter((e) => e.type === "lesson_start" && String(e.props?.order) === "1").map(actor),
-  );
-  const completedFirst = new Set(
-    ev.filter((e) => e.type === "lesson_complete" && String(e.props?.order) === "1").map(actor),
-  );
+  const { opened: startedFirst, completed: completedFirst, engaged, engagedCompleted } =
+    firstLessonActors(ev);
 
   /* ── Trychtýř ───────────────────────────────────────────────────────── */
   const uniqueBy = (type: string) =>
@@ -160,7 +158,8 @@ export async function getMetrics(range: Range): Promise<MetricsSnapshot> {
 
   const funnel: FunnelStage[] = [
     { label: "Návštěva", value: uniqueBy("visit_first") },
-    { label: "Začal lekci", value: uniqueBy("lesson_start") },
+    { label: "Otevřel lekci", value: uniqueBy("lesson_start") },
+    { label: "Začal pracovat (bez účtu)", value: uniqueBy("lesson_engaged") },
     { label: "Dokončil lekci", value: uniqueBy("lesson_complete") },
     { label: "Viděl zeď", value: uniqueBy("signup_prompt_view") },
     { label: "Šel se registrovat", value: uniqueBy("signup_start") },
@@ -226,6 +225,7 @@ export async function getMetrics(range: Range): Promise<MetricsSnapshot> {
       of: startedFirst.size,
       target: { fail: 20, gate: 40 },
     },
+    engagedCompletion: { value: engagedCompleted.size, of: engaged.size },
     weeklyReturn: { value: returned.length, of: completed.length, target: { fail: 15, gate: 30 } },
     funnel,
     bySource,

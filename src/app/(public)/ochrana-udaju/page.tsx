@@ -24,7 +24,7 @@ export const metadata: Metadata = {
  */
 export default function PrivacyPage() {
   return (
-    <LegalDoc title="Ochrana osobních údajů" updated="19. 11. 2026">
+    <LegalDoc title="Ochrana osobních údajů" updated="29. 12. 2026">
       <section>
         <h2>Kdo údaje zpracovává</h2>
         <p>
@@ -46,6 +46,12 @@ export default function PrivacyPage() {
           a odkud návštěva přišla: odkazující stránku, označení kampaně v odkazu a to, jestli
           jde o prohlížeč uvnitř aplikace Facebook nebo Instagram. Nic dalšího o vašem
           prohlížeči ani zařízení si neukládáme.
+        </p>
+        <p>
+          U nepřihlášených návštěvníků navíc zaznamenáváme, ke kterému kroku v lekci došli
+          a jestli program po spuštění fungoval. Po přihlášení se tyto kroky neposílají.
+          Identifikátor prohlížeče ale zůstává stejný, takže kroky zaznamenané bez
+          přihlášení by šlo k účtu přiřadit.
         </p>
         <p>
           Stejně zaznamenáváme, jak daleko jste se dostali v registraci: že jste ji otevřeli,

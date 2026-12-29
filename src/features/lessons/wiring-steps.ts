@@ -279,8 +279,8 @@ export function wiringSteps(circuit: Circuit, spec: WiringSpec): WiringStep[] {
       connectStep({
         instruction: `${fromWhat} → ${viaLabel}`,
         detail: withNote(
-          `Veď drátek z ${longHint(fromPart, conn.from.pin)} na kteroukoli nožičku. ` +
-            "Na tom, kterou stranou součástka leží, nezáleží.",
+          `Začni tady: ${longHint(fromPart, conn.from.pin)}. Skonči na kterékoli nožičce ` +
+            "další součástky, na straně nezáleží.",
           firstFrom,
         ),
         from: firstFrom.pins,
@@ -319,7 +319,7 @@ export function wiringSteps(circuit: Circuit, spec: WiringSpec): WiringStep[] {
       connectStep({
         instruction: `${viaLabel} → ${toWhat}`,
         detail: withNote(
-          `Z DRUHÉ nožičky veď drátek na ${longHint(toPart, conn.to.pin)}. ${conn.hint}`,
+          `Začni z DRUHÉ nožičky, té volné. Skonči tady: ${longHint(toPart, conn.to.pin)}. ${conn.hint}`,
           secondTo,
         ),
         from: freePins.length > 0 ? freePins : viaPins,
@@ -462,9 +462,10 @@ function describe(part: PartSpec, pin: string): string {
   return `${part.label} ${short}`;
 }
 
-/** Celá věta pod instrukci — tam už na skloňování místo je. */
+/** Delší popis konce drátku. V prvním pádu, proto za dvojtečku („Skonči tady: …“). */
 function longHint(part: PartSpec, pin: string): string {
-  return `${pinLabel(part.type, pin)} na součástce „${part.label}"`;
+  const label = pinLabel(part.type, pin);
+  return part.type === "arduino-uno" ? `${label} na Arduinu` : `${part.label}, ${label}`;
 }
 
 /**

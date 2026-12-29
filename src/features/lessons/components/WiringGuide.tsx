@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Check } from "lucide-react";
 import { MonoLabel } from "@/components/ui/Surface";
 import type { WiringStep } from "../wiring-steps";
@@ -9,6 +9,14 @@ interface Props {
   steps: WiringStep[];
   /** Krok, na kterém dítě právě je. Null = hotovo. */
   current: WiringStep | null;
+}
+
+interface CurrentProps extends Props {
+  /** Co udělat, když je hotovo (tlačítko dál). Bez něj se dítě na telefonu
+      dozvědělo „Hotovo!“, ale tlačítko měl o dvě obrazovky níž. */
+  next?: ReactNode;
+  /** Pomoc po chvíli bez postupu. Sedí u kroku, ne až pod plochou. */
+  help?: ReactNode;
 }
 
 /**
@@ -30,7 +38,7 @@ function doneCount(steps: WiringStep[]): number {
   return steps.filter((s) => s.done).length;
 }
 
-export function CurrentStep({ steps, current }: Props) {
+export function CurrentStep({ steps, current, next, help }: CurrentProps) {
   const index = current ? steps.indexOf(current) : steps.length;
   const done = doneCount(steps);
 
@@ -54,6 +62,7 @@ export function CurrentStep({ steps, current }: Props) {
         <p className="step-instruction text-trust-800">
           Hotovo! Obvod sedí. Teď mu řekneš, co má dělat.
         </p>
+        {next}
       </div>
     );
   }
@@ -66,17 +75,19 @@ export function CurrentStep({ steps, current }: Props) {
             Krok {index + 1} z {steps.length}
           </MonoLabel>
         </span>
-        <span className="text-right text-sm font-medium text-ink-500">
-          {current.kind === "place"
-            ? "přetáhni součástku z nabídky na plochu"
-            : "klepni na jednu blikající tečku a pak na druhou"}
-        </span>
       </div>
 
       {/* Klíč vynutí nové vykreslení, takže animace naskočí i tehdy, když
           se změnil jen text uvnitř téhož prvku. */}
       <p key={beat} className="step-instruction animate-slide-in text-ink">
         {current.instruction}
+      </p>
+      {/* Co udělat rukama. Dřív drobně šedě v rohu – a „pin 8 → rezistor“
+          samo o sobě neříká, že se má na něco klepnout. */}
+      <p className="mt-1 font-semibold leading-snug text-primary-700">
+        {current.kind === "place"
+          ? "Chytni součástku v nabídce a přetáhni ji na desku."
+          : "Klepni na jednu blikající tečku a pak na druhou."}
       </p>
 
       {current.warning ? (
@@ -91,6 +102,7 @@ export function CurrentStep({ steps, current }: Props) {
           <p className="mt-1.5 max-w-prose leading-relaxed text-ink-500">{current.detail}</p>
         )
       )}
+      {help}
     </div>
   );
 }
